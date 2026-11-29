@@ -1,16 +1,13 @@
-from django.contrib import messages
 from django.shortcuts import render
-from django.urls import reverse_lazy
 from django.views.generic import TemplateView
-from django.views.generic.edit import FormView
 
-from .forms import ComplaintForm
+from journal.content import NewsCard
 
-from .content import FeatureCard, Milestone, NewsCard, TeamMember
+from .content import FeatureCard, Milestone, TeamMember
 
 
 class HomeView(TemplateView):
-    template_name = "home.html"
+    template_name = "pages/home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -63,7 +60,7 @@ class HomeView(TemplateView):
 
 
 class AboutView(TemplateView):
-    template_name = "about.html"
+    template_name = "pages/about.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -89,7 +86,7 @@ class AboutView(TemplateView):
 
 
 class HistoryView(TemplateView):
-    template_name = "about_history.html"
+    template_name = "pages/about_history.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -107,7 +104,7 @@ class HistoryView(TemplateView):
 
 
 class TeamView(TemplateView):
-    template_name = "about_team.html"
+    template_name = "pages/about_team.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -120,7 +117,7 @@ class TeamView(TemplateView):
 
 
 class ManagementView(TemplateView):
-    template_name = "management.html"
+    template_name = "pages/management.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -133,7 +130,7 @@ class ManagementView(TemplateView):
 
 
 class ContactsView(TemplateView):
-    template_name = "contacts.html"
+    template_name = "pages/contacts.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -152,35 +149,8 @@ class ContactsView(TemplateView):
         return context
 
 
-class ComplaintView(FormView):
-    template_name = "complaint.html"
-    form_class = ComplaintForm
-    success_url = reverse_lazy("complaint")
-
-    def form_valid(self, form):
-        form.save()
-        messages.success(
-            self.request,
-            "Скаргу успішно надіслано. Дякуємо, що допомагаєте нам ставати кращими.",
-        )
-        return super().form_valid(form)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(
-            {
-                "active_page": "complaint",
-                "complaint_data": {
-                    "title": "Форма скарги",
-                    "description": "Розкажіть, що сталося, — ми уважно розглянемо ваше звернення.",
-                },
-            }
-        )
-        return context
-
-
 class EducationView(TemplateView):
-    template_name = "news_education.html"
+    template_name = "pages/news_education.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Apiary, Article, Category, Product, Review
+from .models import Category, Product, Review
 
 
 @admin.register(Category)
@@ -15,20 +15,6 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ("name", "category", "price")
     list_filter = ("category",)
     search_fields = ("name", "description")
-
-
-@admin.register(Apiary)
-class ApiaryAdmin(admin.ModelAdmin):
-    list_display = ("name", "location", "hive_count", "established_year")
-    search_fields = ("name", "location")
-
-
-@admin.register(Article)
-class ArticleAdmin(admin.ModelAdmin):
-    list_display = ("title", "is_published")
-    list_filter = ("is_published",)
-    search_fields = ("title", "excerpt", "content")
-    prepopulated_fields = {"slug": ("title",)}
 
 
 @admin.register(Review)

@@ -2,14 +2,12 @@ from django.http import Http404
 from django.shortcuts import render
 from django.views.generic import DetailView, ListView
 
-from main.content import ApiaryCard, NewsCard
-
-from .models import Apiary, Article, Category, Product
+from .models import Category, Product
 
 
 class ProductListView(ListView):
     model = Product
-    template_name = "products.html"
+    template_name = "catalog/products.html"
     context_object_name = "products"
 
     def get_queryset(self):
@@ -141,7 +139,7 @@ class ProductListView(ListView):
 
 class ProductCategoryView(ListView):
     model = Category
-    template_name = "product_categories.html"
+    template_name = "catalog/product_categories.html"
     context_object_name = "categories"
 
     def get_queryset(self):
@@ -171,7 +169,7 @@ class ProductCategoryView(ListView):
 
 class ProductDetailView(DetailView):
     model = Product
-    template_name = "product_detail.html"
+    template_name = "catalog/product_detail.html"
     context_object_name = "product"
 
     def get(self, request, *args, **kwargs):
@@ -186,69 +184,4 @@ class ProductDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["active_page"] = "products"
-        return context
-
-
-class ApiaryListView(ListView):
-    model = Apiary
-    template_name = "apiaries.html"
-    context_object_name = "apiaries"
-
-    def get_queryset(self):
-        return Apiary.objects.all()
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if not context["apiaries"]:
-            context["apiaries"] = [
-                ApiaryCard("Пасіка ROGER HONEY", "Одеська область", "Невелика пасіка для щоденних спостережень, сезонної роботи та уважного догляду за бджолиними сім'ями.", 7),
-            ]
-        context.update(
-            {
-                "active_page": "apiaries",
-                "apiary_data": {
-                    "title": "Наші пасіки",
-                    "description": "Кожна пасіка має власні умови, сезонні особливості та щоденну історію.",
-                    "is_database_content": Apiary.objects.exists(),
-                },
-            }
-        )
-        return context
-
-
-class NewsListView(ListView):
-    model = Article
-    template_name = "news.html"
-    context_object_name = "news_items"
-
-    def get_queryset(self):
-        return Article.objects.filter(is_published=True)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        articles = context["news_items"]
-        if articles:
-            context["news_items"] = [
-                NewsCard(
-                    f"{index:02d}",
-                    "НОТАТКА З ПАСІКИ",
-                    "СТАТТЯ",
-                    article.title,
-                    article.excerpt,
-                    article.slug,
-                )
-                for index, article in enumerate(articles, start=1)
-            ]
-        else:
-            context["news_items"] = [
-                NewsCard("01", "СЕЗОННІСТЬ", "ВЕСНА", "Перші теплі дні на пасіці", "Після зимового спокою починається новий природний цикл. Бджоли поступово повертаються до активного життя.", "first-warm-days"),
-                NewsCard("02", "СПОСТЕРЕЖЕННЯ", "БДЖОЛИ", "Життя всередині вулика", "Як організована бджолина сім'я, чим займаються робочі бджоли та чому кожна з них важлива.", "life-inside-the-hive"),
-                NewsCard("03", "ПРОДУКТИ ПАСІКИ", "МЕД", "Від квітки до меду", "Нектар, бджоли, стільники та щоденна робота пасічника — історія знайомого золотого продукту.", "from-flower-to-honey"),
-            ]
-        context.update(
-            {
-                "active_page": "news",
-                "journal_data": {"items": context["news_items"], "count": len(context["news_items"])},
-            }
-        )
         return context

@@ -3,7 +3,10 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Apiary, Article, Category, Product, Review
+from apiaries.models import Apiary
+from journal.models import Article
+
+from .models import Category, Product, Review
 from .templatetags.company_filters import format_price
 
 
