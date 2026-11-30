@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAdminCategories } from "../../../features/admin-categories/model/useAdminCategories";
 import { CategoryManagement } from "../../../features/admin-categories/ui/CategoryManagement";
@@ -92,7 +93,7 @@ export function AdminPage() {
               <strong>Додати товар</strong>
               <small>Назва, ціна, категорія та фото</small>
             </div>
-            <b>↗</b>
+            <b><ArrowIcon direction="up-right" /></b>
           </button>
           <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=categories")}>
             <span>⌘</span>
@@ -100,7 +101,7 @@ export function AdminPage() {
               <strong>Створити категорію</strong>
               <small>Впорядкувати каталог товарів</small>
             </div>
-            <b>↗</b>
+            <b><ArrowIcon direction="up-right" /></b>
           </button>
         </div>
         <div className="admin-overview-card admin-health-card">

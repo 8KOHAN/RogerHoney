@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "./EducationPage.css";
 import "../../../shared/ui/SubsectionCards.css";
 import { Link } from "react-router-dom";
@@ -40,7 +41,7 @@ export function EducationPage() {
               ))
             }
           </div>
-          <Link className="underlined-link" to="/news/">Повернутися до щоденника <span>↗</span></Link>
+          <Link className="underlined-link" to="/news/">Повернутися до щоденника <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>

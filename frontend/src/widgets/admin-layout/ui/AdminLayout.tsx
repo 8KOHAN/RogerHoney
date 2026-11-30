@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import { NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import "./AdminLayout.css";
@@ -42,7 +43,7 @@ export function AdminLayout() {
               >
                 <span>{item.icon}</span>
                 {item.label}
-                <b aria-hidden="true">↗</b>
+                <b aria-hidden="true"><ArrowIcon direction="up-right" /></b>
               </NavLink>
             ))
           }
@@ -58,7 +59,7 @@ export function AdminLayout() {
             className="admin-signout"
             onClick={() => void handleLogout()}
             aria-label="Вийти із системи"
-          >↗</button>
+          ><ArrowIcon direction="up-right" /></button>
         </div>
       </aside>
       <div className="admin-main-column">
@@ -69,7 +70,7 @@ export function AdminLayout() {
           </div>
           <div className="admin-topbar-actions">
             <span className="admin-live-indicator">СИСТЕМА АКТИВНА</span>
-            <NavLink to="/" className="admin-site-link">Відкрити сайт ↗</NavLink>
+            <NavLink to="/" className="admin-site-link">Відкрити сайт <ArrowIcon direction="up-right" /></NavLink>
           </div>
         </header>
         <main className="admin-content">

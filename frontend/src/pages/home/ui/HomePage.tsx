@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "../../../shared/ui/SubsectionCards.css";
 import "./HomePage.css";
 import { Link } from "react-router-dom";
@@ -37,14 +38,14 @@ export function HomePage() {
           <h1 className="reveal">Там, де<br />народжується<br /><em>справжній мед.</em></h1>
           <p className="hero-description reveal">Світ бджіл, аромат квітів, тепло сонця і щоденна праця, яка перетворюється на щось по-справжньому особливе.</p>
           <div className="hero-actions reveal">
-            <a href="#our-world" className="button button-honey">Відкрити наш світ <span>↘</span></a>
-            <Link to="/about/" className="hero-text-link">Історія пасіки <span>↗</span></Link>
+            <a href="#our-world" className="button button-honey">Відкрити наш світ <span><ArrowIcon direction="down-right" /></span></a>
+            <Link to="/about/" className="hero-text-link">Історія пасіки <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
         </div>
         <div className="hero-vertical">A LITTLE WORLD OF BEES</div>
         <div className="hero-bottom wrap">
           <span>МЕД · ПИЛОК · БДЖОЛИ</span>
-          <a href="#our-world" className="scroll-indicator">ГОРТАЙТЕ НИЖЧЕ <span>↓</span></a>
+          <a href="#our-world" className="scroll-indicator">ГОРТАЙТЕ НИЖЧЕ <span><ArrowIcon direction="down" /></span></a>
           <span>ROGER HONEY © 2026</span>
         </div>
         <div className="hero-orb hero-orb-one" />
@@ -59,7 +60,7 @@ export function HomePage() {
               <span className="intro-small">ROGER HONEY — ПАСІКА З ДУШЕЮ</span>
               <p className="intro-lead">За кожною баночкою меду стоїть набагато більше, ніж здається на перший погляд.</p>
               <p>Весняні обльоти, перші квіти, тисячі маленьких польотів, робота бджолиної сім'ї та уважність пасічника. Саме з таких моментів складається життя нашої пасіки.</p>
-              <Link to="/about/" className="underlined-link">Більше про нас <span>↗</span></Link>
+              <Link to="/about/" className="underlined-link">Більше про нас <span><ArrowIcon direction="up-right" /></span></Link>
             </div>
           </div>
           <div className="intro-bottom-line">
@@ -74,7 +75,7 @@ export function HomePage() {
           <span className="film-label">02 / ТАМ, ДЕ ВСЕ ПОЧИНАЄТЬСЯ</span>
           <h2>Тиша пасіки.<br /><em>Мільйони маленьких справ.</em></h2>
           <p>Кожна бджолина сім'я живе своїм ритмом. І кожен день на пасіці — це нова історія.</p>
-          <Link to="/apiaries/" className="underlined-link">Зазирнути на пасіку <span>↗</span></Link>
+          <Link to="/apiaries/" className="underlined-link">Зазирнути на пасіку <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
         <div className="film-caption">ROGER HONEY / THE LIFE OF AN APIARY</div>
       </section>
@@ -94,7 +95,7 @@ export function HomePage() {
                 <span>ЗОЛОТО ПАСІКИ</span>
                 <h3>Мед</h3>
                 <p>Сонце, квіти та праця тисяч бджіл.</p>
-                <b>↗</b>
+                <b><ArrowIcon direction="up-right" /></b>
               </div>
             </Link>
             <Link to="/products/" className="product-card product-pollen reveal">
@@ -103,7 +104,7 @@ export function HomePage() {
                 <span>ЕНЕРГІЯ КВІТІВ</span>
                 <h3>Пилок</h3>
                 <p>Маленькі різнокольорові частинки великого світу природи.</p>
-                <b>↗</b>
+                <b><ArrowIcon direction="up-right" /></b>
               </div>
             </Link>
             <Link to="/news/" className="product-card product-bees reveal">
@@ -112,7 +113,7 @@ export function HomePage() {
                 <span>СЕРЦЕ ПАСІКИ</span>
                 <h3>Бджоли</h3>
                 <p>Найдивовижніші працівниці цього світу.</p>
-                <b>↗</b>
+                <b><ArrowIcon direction="up-right" /></b>
               </div>
             </Link>
           </div>
@@ -125,7 +126,7 @@ export function HomePage() {
           <span className="film-label">04 / THE LITTLE WORKERS</span>
           <h2>Маленька бджола.<br /><em>Величезний світ.</em></h2>
           <p>Їхня праця майже непомітна. Але без неї світ навколо нас був би зовсім іншим.</p>
-          <Link to="/news/" className="button button-light">Дослідити світ бджіл <span>↗</span></Link>
+          <Link to="/news/" className="button button-light">Дослідити світ бджіл <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
       <section className="news-section section-space">
@@ -150,12 +151,12 @@ export function HomePage() {
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
                   </div>
-                  <span className="news-entry-arrow">↗</span>
+                  <span className="news-entry-arrow"><ArrowIcon direction="up-right" /></span>
                 </article>
               ))
             }
           </div>
-          <Link to="/news/" className="underlined-link">Усі нотатки <span>↗</span></Link>
+          <Link to="/news/" className="underlined-link">Усі нотатки <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
       <section className="home-values-section section-space">

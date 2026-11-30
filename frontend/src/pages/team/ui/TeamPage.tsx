@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "./TeamPage.css";
 import { Link } from "react-router-dom";
 import { PageCover } from "../../../shared/ui/PageCover";
@@ -51,7 +52,7 @@ export function TeamPage() {
               ))
             }
           </div>
-          <Link className="underlined-link" to="/management/">Про роботу пасічника <span>↗</span></Link>
+          <Link className="underlined-link" to="/management/">Про роботу пасічника <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>

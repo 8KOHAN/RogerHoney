@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "../../../shared/ui/SubsectionCards.css";
 import "./AboutPage.css";
 import { Link } from "react-router-dom";
@@ -80,13 +81,13 @@ export function AboutPage() {
               <span>01</span>
               <h3>Історія компанії</h3>
               <p>Як формується досвід і розвивається пасіка.</p>
-              <b>Відкрити сторінку ↗</b>
+              <b>Відкрити сторінку <ArrowIcon direction="up-right" /></b>
             </Link>
             <Link className="subsection-card reveal" to="/about/team/">
               <span>02</span>
               <h3>Наша команда</h3>
               <p>Люди, які щодня дбають про пасіку.</p>
-              <b>Відкрити сторінку ↗</b>
+              <b>Відкрити сторінку <ArrowIcon direction="up-right" /></b>
             </Link>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "../../../shared/ui/EmptyState.css";
 import "./ProductPage.css";
 import { useEffect, useState } from "react";
@@ -72,7 +73,7 @@ export function ProductsPage() {
                 ))
               }
             </select>
-            <Link className="underlined-link" to="/products/categories/">Переглянути категорії <span>↗</span></Link>
+            <Link className="underlined-link" to="/products/categories/">Переглянути категорії <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
           {
             loading && (

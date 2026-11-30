@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "../../../shared/ui/SubsectionCards.css";
 import "./NewsPage.css";
 import { useEffect, useState } from "react";
@@ -80,7 +81,7 @@ export function NewsPage() {
                     <h3>{article.title}</h3>
                     <p>{article.excerpt}</p>
                   </div>
-                  <span className="news-entry-arrow">↗</span>
+                  <span className="news-entry-arrow"><ArrowIcon direction="up-right" /></span>
                 </article>
               ))
             }
@@ -103,7 +104,7 @@ export function NewsPage() {
             </div>
             <p>Окрема добірка матеріалів про бджіл, медоносні рослини та продукти пасіки.</p>
           </div>
-          <Link className="button button-honey" to="/news/education/">Перейти до матеріалів <span>↗</span></Link>
+          <Link className="button button-honey" to="/news/education/">Перейти до матеріалів <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>

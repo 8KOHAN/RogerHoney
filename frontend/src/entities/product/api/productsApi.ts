@@ -7,6 +7,11 @@ function toFormData(input: ProductInput): FormData {
   formData.append("description", input.description);
   formData.append("price", input.price);
   formData.append("category", String(input.category));
+  formData.append("variants", JSON.stringify(input.variants));
+  formData.append("gallery_order", JSON.stringify(input.galleryOrder));
+
+  input.galleryFiles.forEach((file) => formData.append("gallery_files", file));
+
   if (input.image) formData.append("image", input.image);
   if (input.clear_image) formData.append("clear_image", "true");
   return formData;

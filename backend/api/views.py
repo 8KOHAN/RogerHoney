@@ -1,6 +1,6 @@
 from django.db.models.deletion import ProtectedError
 from rest_framework import mixins, status, viewsets
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
@@ -20,12 +20,12 @@ from .serializers import (
 
 
 class ProductViewSet(viewsets.ModelViewSet):
-    queryset = Product.objects.select_related("category").all()
+    queryset = Product.objects.select_related("category").prefetch_related("variants", "gallery_images").all()
     serializer_class = ProductSerializer
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
-            return [IsAuthenticated()]
+            return [AllowAny()]
         return [IsAdminRole()]
 
 
@@ -35,7 +35,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
-            return [IsAuthenticated()]
+            return [AllowAny()]
         return [IsAdminRole()]
 
     def destroy(self, request, *args, **kwargs):

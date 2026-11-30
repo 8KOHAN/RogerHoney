@@ -751,3 +751,53 @@
 
 
 }
+
+/* Final mobile-menu overrides: the panel stays opaque and scrolls inside itself. */
+@media (max-width: 900px) {
+    .site-header.is-menu-open {
+        background: #150e08;
+        border-bottom-color: rgba(247, 220, 174, .1);
+    }
+
+    .site-header.is-menu-open .brand,
+    .site-header .menu-toggle {
+        position: relative;
+        z-index: 2;
+    }
+
+    .site-header .main-nav {
+        position: fixed;
+        z-index: 1;
+        inset: 0;
+        display: flex;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: calc(var(--header-height) + 42px) var(--page-gutter) 44px;
+        background: #150e08;
+        background-image: radial-gradient(ellipse at 80% 12%, rgba(154, 81, 19, .16), transparent 28rem);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 240ms ease, visibility 240ms ease, transform 240ms var(--ease-out);
+    }
+
+    .site-header .main-nav.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    body.menu-open {
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+}

@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
@@ -32,7 +33,7 @@ export function LoginPage() {
     <AuthFrame
       title="Раді вас бачити."
       subtitle="Увійдіть, щоб відкрити світ ROGER HONEY."
-      footer={<>Ще не маєте облікового запису? <Link to="/register">Створити акаунт <span>↗</span></Link></>}
+      footer={<>Ще не маєте облікового запису? <Link to="/register">Створити акаунт <span><ArrowIcon direction="up-right" /></span></Link></>}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {
@@ -61,7 +62,7 @@ export function LoginPage() {
         </label>
         <button className="button button-honey auth-submit" type="submit" disabled={isSubmitting || isLoading}>
           {isSubmitting ? "Вхід..." : "Увійти в систему"}
-          <span>↗</span>
+          <span><ArrowIcon direction="up-right" /></span>
         </button>
       </form>
     </AuthFrame>

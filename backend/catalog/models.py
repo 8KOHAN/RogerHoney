@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -31,10 +33,17 @@ class Category(models.Model):
 class Product(models.Model):
     name = models.CharField(max_length=150, verbose_name="Назва")
     description = models.TextField(verbose_name="Опис")
-    price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)], verbose_name="Ціна")
+    # The base price remains for backward compatibility. When variants exist,
+    # the API and product cards use the lowest active variant price.
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        verbose_name="Ціна",
+    )
     # Kept for backwards compatibility with older records that stored an external URL.
     image_url = models.URLField(blank=True, default="", verbose_name="Старе URL зображення")
-    image = models.ImageField(upload_to="products/", blank=True, null=True, verbose_name="Зображення")
+    image = models.ImageField(upload_to="products/", blank=True, null=True, verbose_name="Старе зображення")
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products", verbose_name="Категорія")
 
     class Meta:
@@ -47,13 +56,89 @@ class Product(models.Model):
         ]
 
     def delete(self, *args, **kwargs):
+        legacy_image = self.image
+        for photo in list(self.gallery_images.all()):
+            photo.delete()
+        super().delete(*args, **kwargs)
+        if legacy_image and legacy_image.name:
+            legacy_image.delete(save=False)
+
+    @property
+    def lowest_active_price(self):
+        variants = list(self.variants.all())
+        active_variants = [variant for variant in variants if variant.is_active]
+        candidates = active_variants or variants
+        cheapest = min(candidates, key=lambda variant: (variant.price, variant.sort_order, variant.id)) if candidates else None
+        return cheapest.price if cheapest else self.price
+
+    def __str__(self):
+        return self.name
+
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="variants",
+        verbose_name="Товар",
+    )
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=3,
+        validators=[MinValueValidator(Decimal("0.001"))],
+        verbose_name="Кількість в упаковці",
+    )
+    unit = models.CharField(max_length=20, verbose_name="Одиниця виміру")
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        verbose_name="Ціна варіанта",
+    )
+    sort_order = models.PositiveIntegerField(default=0, verbose_name="Порядок")
+    is_active = models.BooleanField(default=True, verbose_name="Доступний для вибору")
+
+    class Meta:
+        ordering = ("sort_order", "id")
+        verbose_name = "Варіант фасування"
+        verbose_name_plural = "Варіанти фасування"
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="variant_amount_positive"),
+            models.CheckConstraint(condition=Q(price__gt=0), name="variant_price_positive"),
+            models.CheckConstraint(condition=~Q(unit=""), name="variant_unit_not_empty"),
+        ]
+
+    def __str__(self):
+        amount = f"{self.amount.normalize():f}"
+        return f"{self.product.name} — {amount} {self.unit}"
+
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="gallery_images",
+        verbose_name="Товар",
+    )
+    image = models.ImageField(upload_to="products/gallery/", blank=True, null=True, verbose_name="Файл зображення")
+    # Supports legacy URL-only images without downloading third-party files.
+    external_url = models.URLField(max_length=1000, blank=True, default="", verbose_name="Зовнішній URL")
+    sort_order = models.PositiveIntegerField(default=0, verbose_name="Порядок відображення")
+    is_primary = models.BooleanField(default=False, verbose_name="Головне зображення")
+
+    class Meta:
+        ordering = ("sort_order", "id")
+        verbose_name = "Зображення товару"
+        verbose_name_plural = "Галерея товару"
+
+    def delete(self, *args, **kwargs):
         image = self.image
         super().delete(*args, **kwargs)
         if image and image.name:
             image.delete(save=False)
 
     def __str__(self):
-        return self.name
+        return f"Зображення: {self.product.name}"
 
 
 class Review(models.Model):

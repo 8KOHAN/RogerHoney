@@ -1,0 +1,86 @@
+/* Shared native-control replacements used throughout the frontend. */
+html body select:not([multiple]) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='m3 5 4 4 4-4' stroke='%23ffd779' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 14px 14px;
+}
+
+select::-ms-expand {
+    display: none;
+}
+
+input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.shared-arrow-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: middle;
+}
+
+.shared-number-stepper {
+    display: grid;
+    min-height: 42px;
+    grid-template-columns: minmax(0, 1fr) 30px;
+}
+
+.shared-number-stepper > input {
+    min-width: 0;
+    min-height: 42px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.shared-number-stepper-buttons {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    overflow: hidden;
+    border: 1px solid rgba(236, 190, 107, .2);
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+    background: #1d160e;
+}
+
+.shared-number-stepper-buttons button {
+    display: grid;
+    min-width: 0;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e6c77e;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+}
+
+.shared-number-stepper-buttons button + button {
+    border-top: 1px solid rgba(236, 190, 107, .12);
+}
+
+.shared-number-stepper-buttons button:hover:not(:disabled) {
+    background: rgba(236, 190, 107, .12);
+    color: #ffe5a7;
+}
+
+.shared-number-stepper-buttons button:disabled {
+    color: #64523a;
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.shared-number-stepper-buttons .shared-arrow-icon {
+    width: 13px;
+    height: 13px;
+}

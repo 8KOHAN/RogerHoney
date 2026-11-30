@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "./ComplaintPage.css";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
@@ -211,7 +212,7 @@ export function ComplaintPage() {
                 <p>Поля з <span aria-hidden="true">*</span> обов'язкові для заповнення. Ми використаємо контактні дані лише для роботи зі зверненням.</p>
                 <button className="button button-honey complaint-submit" type="submit" disabled={submitting}>
                   {submitting ? "Надсилання..." : "Надіслати скаргу"}
-                  <span>↗</span>
+                  <span><ArrowIcon direction="up-right" /></span>
                 </button>
               </div>
             </form>

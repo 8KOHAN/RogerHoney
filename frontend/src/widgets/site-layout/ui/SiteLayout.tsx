@@ -1,8 +1,9 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "./SiteLayout.css";
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
-import { footerNavigation, publicNavigation } from "../../../shared/config/navigation";
+import { publicNavigation } from "../../../shared/config/navigation";
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
@@ -93,11 +94,23 @@ export function SiteLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    document.body.classList.toggle("menu-open", menuOpen);
+    return () => document.body.classList.remove("menu-open");
+  }, [menuOpen]);
+
+  useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 900) setMenuOpen(false);
+    };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnDesktop);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -118,7 +131,7 @@ export function SiteLayout() {
     <>
       <div className="scroll-progress" data-scroll-progress />
       <div className="site-shell">
-        <header className="site-header" data-header>
+        <header className={`site-header${menuOpen ? " is-menu-open" : ""}`} data-header>
           <Brand />
           <button
             className={`menu-toggle${menuOpen ? " is-open" : ""}`}
@@ -157,11 +170,11 @@ export function SiteLayout() {
               )
             }
             <span className="nav-account">Увійшли як {user?.first_name || user?.username}</span>
-            <button className="nav-logout" type="button" onClick={() => void handleLogout()}>Вийти із системи <span>↗</span></button>
+            <button className="nav-logout" type="button" onClick={() => void handleLogout()}>Вийти із системи <span><ArrowIcon direction="up-right" /></span></button>
           </nav>
           <div className="header-user-actions">
             <span className="header-user-name" title={user?.email}>{user?.first_name || user?.username}</span>
-            <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>Вийти <span>↗</span>
+            <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>Вийти <span><ArrowIcon direction="up-right" /></span>
             </button>
           </div>
         </header>
@@ -174,33 +187,21 @@ export function SiteLayout() {
           <Outlet />
         </main>
         <footer className="site-footer">
-          <div className="footer-top wrap">
+          <div className="footer-main wrap">
             <div className="footer-brand">
               <Brand footer />
               <p>Маленька пасіка. Велика любов до своєї справи.</p>
             </div>
-            <div className="footer-navigation">
-              <span className="footer-label">НАВІГАЦІЯ</span>
-              {
-                footerNavigation.map((item) => (
-                  <Link key={item.to} to={item.to}>{item.label}</Link>
-                ))
-              }
-              {
-                user?.role === "admin" && (
-                  <Link to="/admin/">Адмін-панель</Link>
-                )
-              }
-            </div>
-            <div className="footer-message">
-              <span className="footer-label">ROGER HONEY / ODESA, UKRAINE</span>
-              <h2>Знайомство<br />починається з <em>привіт.</em></h2>
-              <Link to="/contacts/" className="footer-link">Написати нам <span>↗</span></Link>
+            <div className="footer-contact">
+              <span className="footer-label">Є ПИТАННЯ АБО ХОЧЕТЕ ЗАМОВИТИ?</span>
+              <Link to="/contacts/" className="footer-link">
+                Зв’язатися з нами <span><ArrowIcon direction="up-right" /></span>
+              </Link>
             </div>
           </div>
           <div className="footer-bottom wrap">
             <span>© 2026 ROGER HONEY. Усі права захищено.</span>
-            <span>Зроблено з повагою до природи <b>✳</b></span>
+            <span>Одеська область, Україна</span>
           </div>
         </footer>
       </div>

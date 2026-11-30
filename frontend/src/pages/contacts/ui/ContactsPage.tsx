@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "./ContactsPage.css";
 import { Link } from "react-router-dom";
 import { PageCover } from "../../../shared/ui/PageCover";
@@ -27,12 +28,12 @@ export function ContactsPage() {
               <Link to="/products/" className="contact-row">
                 <span>ПРОДУКЦІЯ</span>
                 <strong>Переглянути каталог</strong>
-                <b>↗</b>
+                <b><ArrowIcon direction="up-right" /></b>
               </Link>
               <Link to="/complaint/" className="contact-row">
                 <span>ЗВОРОТНИЙ ЗВ'ЯЗОК</span>
                 <strong>Надіслати звернення</strong>
-                <b>↗</b>
+                <b><ArrowIcon direction="up-right" /></b>
               </Link>
             </div>
           </div>
@@ -41,7 +42,7 @@ export function ContactsPage() {
             <div className="contacts-photo-content">
               <span>ROGER HONEY</span>
               <h3>Смак літа<br />у кожній <em>краплі.</em></h3>
-              <Link to="/news/" className="contacts-photo-link">Читати щоденник <span>↗</span></Link>
+              <Link to="/news/" className="contacts-photo-link">Читати щоденник <span><ArrowIcon direction="up-right" /></span></Link>
             </div>
           </aside>
         </div>

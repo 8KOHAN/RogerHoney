@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "../../../shared/ui/SubsectionCards.css";
 import "../../../shared/ui/EmptyState.css";
 import "./CategoriesPage.css";
@@ -79,12 +80,12 @@ export function CategoriesPage() {
                       </ul>
                     )
                   }
-                  <Link className="category-card-link" to={`/products/?category=${category.id}`}>Переглянути товари <b>↗</b></Link>
+                  <Link className="category-card-link" to={`/products/?category=${category.id}`}>Переглянути товари <b><ArrowIcon direction="up-right" /></b></Link>
                 </article>
               ))
             }
           </div>
-          <Link className="underlined-link" to="/products/">До всього каталогу <span>↗</span></Link>
+          <Link className="underlined-link" to="/products/">До всього каталогу <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>

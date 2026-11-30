@@ -1,3 +1,4 @@
+import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import "./HistoryPage.css";
 import { Link } from "react-router-dom";
 import { PageCover } from "../../../shared/ui/PageCover";
@@ -41,7 +42,7 @@ export function HistoryPage() {
               ))
             }
           </div>
-          <Link className="underlined-link" to="/about/">Повернутися до сторінки компанії <span>↗</span></Link>
+          <Link className="underlined-link" to="/about/">Повернутися до сторінки компанії <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>
