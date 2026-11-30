@@ -1,0 +1,68 @@
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+
+
+class UserManager(BaseUserManager):
+    """Create users with normalized email addresses and safe default roles."""
+
+    use_in_migrations = True
+
+    def create_user(self, username, email, password=None, **extra_fields):
+        if not username:
+            raise ValueError("A username is required.")
+        if not email:
+            raise ValueError("An email address is required.")
+
+        email = self.normalize_email(email).strip().lower()
+        extra_fields.setdefault("role", User.Role.USER)
+        extra_fields.setdefault("loves_bees", False)
+        user = self.model(username=username, email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, username, email, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("role", User.Role.ADMIN)
+        extra_fields.setdefault("loves_bees", True)
+
+        if extra_fields.get("is_staff") is not True:
+            raise ValueError("A superuser must have is_staff=True.")
+        if extra_fields.get("is_superuser") is not True:
+            raise ValueError("A superuser must have is_superuser=True.")
+
+        return self.create_user(username, email, password, **extra_fields)
+
+
+class User(AbstractUser):
+    class Role(models.TextChoices):
+        USER = "user", "Користувач"
+        ADMIN = "admin", "Адміністратор"
+
+    email = models.EmailField(unique=True, verbose_name="Електронна пошта")
+    role = models.CharField(
+        max_length=16,
+        choices=Role.choices,
+        default=Role.USER,
+        db_index=True,
+        verbose_name="Роль",
+    )
+    loves_bees = models.BooleanField(default=False, verbose_name="Любить бджіл")
+
+    objects = UserManager()
+    REQUIRED_FIELDS = ["email"]
+
+    class Meta:
+        verbose_name = "Користувач"
+        verbose_name_plural = "Користувачі"
+
+    def save(self, *args, **kwargs):
+        self.email = (self.email or "").strip().lower()
+        if self.is_superuser:
+            self.role = self.Role.ADMIN
+        self.is_staff = self.role == self.Role.ADMIN or self.is_superuser
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.username
