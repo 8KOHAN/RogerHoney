@@ -1,0 +1,154 @@
+/* Contact page */
+.contacts-section {
+    background: var(--color-bg);
+}
+
+.contacts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.82fr);
+    align-items: stretch;
+    gap: clamp(48px, 8vw, 110px);
+}
+
+.contacts-main h2 {
+    margin-top: 25px;
+}
+
+.contacts-description {
+    max-width: 510px;
+    margin: 28px 0 34px;
+}
+
+.contact-list {
+    border-top: 1px solid var(--color-line);
+}
+
+.contact-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 14px;
+    padding: 19px 0;
+    border-bottom: 1px solid var(--color-line);
+    transition: padding 300ms var(--ease-out), border-color 250ms ease;
+}
+
+.contact-row:not(.contact-row-static):hover {
+    padding-inline: 10px;
+    border-bottom-color: rgba(243, 180, 62, 0.34);
+}
+
+.contact-row > span {
+    color: var(--color-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.contact-row strong {
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.contact-row b {
+    justify-self: end;
+    color: var(--color-honey-light);
+    font-size: 17px;
+    font-weight: 400;
+    transition: transform 250ms var(--ease-out);
+}
+
+.contact-row:not(.contact-row-static):hover b {
+    transform: translate(2px, -2px);
+}
+
+.contacts-photo {
+    position: relative;
+    display: flex;
+    min-height: clamp(450px, 58vw, 690px);
+    align-items: flex-end;
+    overflow: hidden;
+    padding: clamp(25px, 4vw, 42px);
+    border: 1px solid rgba(247, 220, 174, 0.13);
+    border-radius: var(--radius-large);
+    background:
+        linear-gradient(180deg, rgba(15, 9, 5, 0.06), rgba(15, 9, 5, 0.92)),
+        url("https://images.unsplash.com/photo-1642067958050-bfba120a57e2?auto=format&fit=crop&w=1500&q=85") center / cover;
+    box-shadow: var(--shadow-soft);
+    isolation: isolate;
+}
+
+.contacts-photo::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 215, 121, 0.1), transparent 45%);
+    content: "";
+}
+
+.contacts-photo-overlay {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(ellipse at 75% 20%, rgba(243, 180, 62, 0.2), transparent 45%);
+}
+
+.contacts-photo-content > span {
+    color: var(--color-honey-light);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+}
+
+.contacts-photo-content h3 {
+    margin: 17px 0 22px;
+    font-family: var(--font-serif);
+    font-size: clamp(38px, 4.3vw, 56px);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+}
+
+.contacts-photo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-text-soft);
+    font-size: 11px;
+    font-weight: 700;
+    transition: color 240ms ease;
+}
+
+.contacts-photo-link span {
+    color: var(--color-honey-light);
+    transition: transform 240ms var(--ease-out);
+}
+
+.contacts-photo-link:hover {
+    color: var(--color-honey-light);
+}
+
+.contacts-photo-link:hover span {
+    transform: translate(2px, -2px);
+}
+
+.contacts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.82fr);
+  align-items: stretch;
+  gap: clamp(48px, 8vw, 110px);
+}
+
+.contacts-content h2 {
+  margin-top: 25px;
+  font-size: clamp(42px, 5vw, 68px);
+}
+
+.contact-intro {
+  max-width: 510px;
+  margin: 28px 0 34px;
+  color: var(--color-muted);
+}

@@ -1,0 +1,135 @@
+/* Beekeeper page */
+.beekeeper-section {
+    background: var(--color-bg);
+}
+
+.beekeeper-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(48px, 9vw, 126px);
+}
+
+.beekeeper-photo {
+    position: relative;
+    min-height: clamp(490px, 60vw, 710px);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-large);
+
+    background:
+        linear-gradient(
+            180deg,
+            transparent 50%,
+            rgba(15, 9, 5, 0.83)
+        ),
+        url("https://images.pexels.com/photos/702931/pexels-photo-702931.jpeg?auto=compress&cs=tinysrgb&w=1800")
+        center / cover;
+
+    box-shadow: var(--shadow-soft);
+}
+
+.beekeeper-photo::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255, 215, 121, 0.11);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+}
+
+.beekeeper-photo-caption {
+    position: absolute;
+    right: 25px;
+    bottom: 24px;
+    left: 25px;
+    color: rgba(247, 233, 204, 0.8);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.beekeeper-copy h2 {
+    margin-top: 25px;
+}
+
+.beekeeper-copy .beekeeper-lead {
+    margin-top: 28px;
+}
+
+.beekeeper-signature {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 34px;
+    color: var(--color-honey-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.beekeeper-signature > span {
+    width: 36px;
+    height: 1px;
+    background: var(--color-honey);
+}
+
+.beekeeper-signature small {
+    display: block;
+    margin-top: 5px;
+    color: var(--color-muted);
+    font-size: 8px;
+    letter-spacing: 0.16em;
+}
+
+.beekeeper-values {
+    position: relative;
+    padding-block: var(--section-space);
+    background:
+        radial-gradient(ellipse at 80% 10%, rgba(139, 73, 19, 0.14), transparent 32rem),
+        var(--color-surface);
+}
+
+.beekeeper-values h2 {
+    margin-top: 22px;
+    font-size: clamp(44px, 6vw, 78px);
+}
+
+.value-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-top: clamp(50px, 7vw, 78px);
+    border-top: 1px solid var(--color-line-strong);
+}
+
+.value-item {
+    padding: 28px clamp(18px, 3vw, 35px) 0 0;
+}
+
+.value-item + .value-item {
+    padding-left: clamp(18px, 3vw, 35px);
+    border-left: 1px solid var(--color-line-strong);
+}
+
+.value-item > span {
+    color: var(--color-honey);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.value-item h3 {
+    margin: 18px 0 10px;
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 400;
+}
+
+.value-item p {
+    max-width: 280px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.9;
+}

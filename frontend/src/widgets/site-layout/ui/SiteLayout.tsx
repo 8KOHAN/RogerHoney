@@ -1,0 +1,209 @@
+import "./SiteLayout.css";
+import { useEffect, useState } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../../features/auth/model/AuthProvider";
+import { footerNavigation, publicNavigation } from "../../../shared/config/navigation";
+
+function Brand({ footer = false }: { footer?: boolean }) {
+  return (
+    <Link
+      to="/"
+      className={`brand${footer ? " brand-footer" : ""}`}
+      aria-label="ROGER HONEY — головна сторінка"
+    >
+      <span className="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 50 50" fill="none">
+          <path d="M25 3L45 14.5V37L25 48L5 37V14.5L25 3Z" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M25 12L36 18.5V31L25 37.5L14 31V18.5L25 12Z" fill="currentColor" />
+          <circle
+            cx="25"
+            cy="25"
+            r="3"
+            fill="#150e08"
+          />
+        </svg>
+      </span>
+      <span className="brand-text">ROGER <span>HONEY</span><small>FROM THE WORLD OF BEES</small></span>
+    </Link>
+  );
+}
+
+export function SiteLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+    document.documentElement.classList.add("js");
+    const header = document.querySelector<HTMLElement>("[data-header]");
+    const progressBar = document.querySelector<HTMLElement>("[data-scroll-progress]");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const updateScrollState = () => {
+      const root = document.documentElement;
+      const scrollTop = window.scrollY || root.scrollTop || 0;
+      const scrollableHeight = root.scrollHeight - window.innerHeight;
+      const progress = scrollableHeight > 0 ? scrollTop / scrollableHeight : 0;
+      header?.classList.toggle("is-scrolled", scrollTop > 24);
+      if (progressBar) progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    };
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+
+    const canAnimate = !reduceMotion.matches && "IntersectionObserver" in window;
+    const observer = canAnimate
+      ? new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          activeObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -7% 0px", threshold: 0.08 })
+      : null;
+
+    const observeReveals = (container: ParentNode) => {
+      container.querySelectorAll<HTMLElement>(".reveal:not(.is-visible)").forEach((element) => {
+        if (observer) observer.observe(element);
+        else element.classList.add("is-visible");
+      });
+    };
+    observeReveals(document);
+    const mutationObserver = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return;
+        if (node.matches(".reveal:not(.is-visible)")) {
+          if (observer) observer.observe(node);
+          else node.classList.add("is-visible");
+        }
+        observeReveals(node);
+      }));
+    });
+    mutationObserver.observe(document.getElementById("main-content") ?? document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer?.disconnect();
+      mutationObserver.disconnect();
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch {
+      setLogoutError("Не вдалося завершити сеанс. Перевірте з'єднання та спробуйте ще раз.");
+    }
+  };
+
+  const activeLink = (activeRoot: string, path: string) => activeRoot === "/"
+    ? path === "/"
+    : path === activeRoot || path.startsWith(`${activeRoot}/`);
+
+  return (
+    <>
+      <div className="scroll-progress" data-scroll-progress />
+      <div className="site-shell">
+        <header className="site-header" data-header>
+          <Brand />
+          <button
+            className={`menu-toggle${menuOpen ? " is-open" : ""}`}
+            type="button"
+            aria-label={menuOpen ? "Закрити меню" : "Відкрити меню"}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <span />
+            <span />
+          </button>
+          <nav
+            className={`main-nav${menuOpen ? " is-open" : ""}`}
+            id="main-navigation"
+            aria-label="Головна навігація"
+          >
+            {
+              publicNavigation.map((item) => (
+                <Link
+                  key={item.to}
+                  className={activeLink(item.activeRoot, location.pathname) ? "is-active" : ""}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                >{item.label}
+                </Link>
+              ))
+            }
+            {
+              user?.role === "admin" && (
+                <Link
+                  className={activeLink("/admin", location.pathname) ? "is-active" : ""}
+                  to="/admin/"
+                  onClick={() => setMenuOpen(false)}
+                >Адмін-панель</Link>
+              )
+            }
+            <span className="nav-account">Увійшли як {user?.first_name || user?.username}</span>
+            <button className="nav-logout" type="button" onClick={() => void handleLogout()}>Вийти із системи <span>↗</span></button>
+          </nav>
+          <div className="header-user-actions">
+            <span className="header-user-name" title={user?.email}>{user?.first_name || user?.username}</span>
+            <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>Вийти <span>↗</span>
+            </button>
+          </div>
+        </header>
+        <main id="main-content">
+          {
+            logoutError && (
+              <p className="logout-error wrap" role="alert">{logoutError}</p>
+            )
+          }
+          <Outlet />
+        </main>
+        <footer className="site-footer">
+          <div className="footer-top wrap">
+            <div className="footer-brand">
+              <Brand footer />
+              <p>Маленька пасіка. Велика любов до своєї справи.</p>
+            </div>
+            <div className="footer-navigation">
+              <span className="footer-label">НАВІГАЦІЯ</span>
+              {
+                footerNavigation.map((item) => (
+                  <Link key={item.to} to={item.to}>{item.label}</Link>
+                ))
+              }
+              {
+                user?.role === "admin" && (
+                  <Link to="/admin/">Адмін-панель</Link>
+                )
+              }
+            </div>
+            <div className="footer-message">
+              <span className="footer-label">ROGER HONEY / ODESA, UKRAINE</span>
+              <h2>Знайомство<br />починається з <em>привіт.</em></h2>
+              <Link to="/contacts/" className="footer-link">Написати нам <span>↗</span></Link>
+            </div>
+          </div>
+          <div className="footer-bottom wrap">
+            <span>© 2026 ROGER HONEY. Усі права захищено.</span>
+            <span>Зроблено з повагою до природи <b>✳</b></span>
+          </div>
+        </footer>
+      </div>
+    </>
+  );
+}

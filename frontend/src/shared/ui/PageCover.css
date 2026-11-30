@@ -1,0 +1,106 @@
+/* Inner-page cover system */
+.page-cover {
+    position: relative;
+    display: flex;
+    min-height: clamp(600px, 82svh, 850px);
+    align-items: center;
+    isolation: isolate;
+    overflow: clip;
+    padding: calc(var(--header-height) + 90px) 0 145px;
+    background-color: #211409;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+.page-cover::before,
+.page-cover::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+}
+
+.page-cover::before {
+    background:
+        linear-gradient(90deg, rgba(17, 10, 5, 0.93), rgba(17, 10, 5, 0.66) 45%, rgba(17, 10, 5, 0.24) 100%),
+        linear-gradient(0deg, var(--color-bg) 0%, rgba(21, 14, 8, 0.03) 28%, rgba(21, 14, 8, 0.2) 100%);
+}
+
+.page-cover::after {
+    background: linear-gradient(180deg, transparent 66%, var(--color-bg) 100%);
+}
+
+.news-cover {
+    background-image: url("https://images.unsplash.com/photo-1642067958050-bfba120a57e2?auto=format&fit=crop&w=2400&q=85");
+    background-position: center 46%;
+}
+
+.beekeeper-cover {
+    background-image: url("https://images.pexels.com/photos/30990369/pexels-photo-30990369.jpeg?auto=compress&cs=tinysrgb&w=2200");
+    background-position: center 53%;
+}
+
+.about-cover {
+    background-image: url("https://images.unsplash.com/photo-1756830034149-d689f10857a1?auto=format&fit=crop&w=2400&q=85");
+    background-position: center 53%;
+}
+
+.contacts-cover {
+    background-image: url("https://images.pexels.com/photos/1576895/pexels-photo-1576895.jpeg?auto=compress&cs=tinysrgb&w=2200");
+    background-position: center 48%;
+}
+
+.page-cover-overlay {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(ellipse at 76% 44%, rgba(244, 167, 42, 0.12), transparent 34rem);
+    pointer-events: none;
+}
+
+.page-cover-content {
+    position: relative;
+    z-index: 2;
+}
+
+.cover-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 34px;
+    color: var(--color-honey-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+}
+
+.cover-number::before {
+    width: 28px;
+    height: 1px;
+    background: var(--color-honey);
+    content: "";
+}
+
+.page-cover h1 {
+    max-width: 850px;
+    font-size: clamp(62px, 9vw, 118px);
+}
+
+.page-cover-content p {
+    max-width: 490px;
+    margin: 30px 0 0;
+    color: rgba(247, 233, 204, 0.76);
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.products-cover {
+    background-image: url("https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=2400&q=85");
+}
+
+.apiaries-cover {
+    /* Natural, unpainted wooden hives in a tree-filled apiary; no people. */
+    background-image: url("https://images.pexels.com/photos/14199281/pexels-photo-14199281.jpeg?cs=srgb&dl=pexels-slimmars-13-197677686-14199281.jpg&fm=jpg");
+}

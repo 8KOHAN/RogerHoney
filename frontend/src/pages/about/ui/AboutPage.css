@@ -1,0 +1,109 @@
+/* About page */
+.about-intro {
+    background: var(--color-bg);
+}
+
+.about-intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.9fr);
+    gap: clamp(48px, 10vw, 145px);
+}
+
+.about-intro-title h2 {
+    margin-top: 24px;
+}
+
+.about-intro-copy {
+    padding-top: 5px;
+}
+
+.about-wide-photo {
+    min-height: clamp(440px, 60vw, 700px);
+    padding: 110px var(--page-gutter);
+    background-image: url("https://images.pexels.com/photos/1576895/pexels-photo-1576895.jpeg?auto=compress&cs=tinysrgb&w=2400");
+    background-position: center;
+}
+
+.about-wide-photo::before {
+    background: linear-gradient(90deg, rgba(17, 10, 5, 0.9), rgba(17, 10, 5, 0.47) 58%, rgba(17, 10, 5, 0.2));
+}
+
+.about-wide-content {
+    width: min(var(--container-width), 100%);
+    margin-inline: auto;
+}
+
+.about-principles {
+    background: var(--color-bg-soft);
+}
+
+.principle-list {
+    border-top: 1px solid var(--color-line);
+}
+
+.principle-item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: clamp(20px, 4vw, 55px);
+    padding: 27px 0;
+    border-bottom: 1px solid var(--color-line);
+    transition: padding 300ms var(--ease-out), border-color 250ms ease;
+}
+
+.principle-item:hover {
+    padding-inline: 12px;
+    border-bottom-color: rgba(243, 180, 62, 0.34);
+}
+
+.principle-item > span {
+    color: var(--color-honey);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.principle-item h3 {
+    margin: 0 0 5px;
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 400;
+}
+
+.principle-item p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.principle-item b {
+    color: var(--color-honey);
+    font-size: 20px;
+    font-weight: 400;
+    transition: transform 300ms var(--ease-out);
+}
+
+.principle-item:hover b {
+    transform: rotate(45deg);
+}
+
+.about-ending {
+    min-height: clamp(450px, 58vw, 700px);
+    justify-content: center;
+    padding: 120px var(--page-gutter);
+    text-align: center;
+    background-image: url("https://images.unsplash.com/photo-1756830034149-d689f10857a1?auto=format&fit=crop&w=2200&q=85");
+    background-position: center 53%;
+}
+
+.about-ending::before {
+    background: rgba(17, 10, 5, 0.5);
+}
+
+.about-ending-content {
+    width: min(1000px, 100%);
+}
+
+.about-ending-content h2 {
+    margin-inline: auto;
+}

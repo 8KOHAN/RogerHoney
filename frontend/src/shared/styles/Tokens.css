@@ -1,0 +1,132 @@
+/* ROGER HONEY design tokens, reset, and global page foundation. */
+:root {
+    color-scheme: dark;
+    --color-bg: #150e08;
+    --color-bg-soft: #1b120b;
+    --color-surface: #21160e;
+    --color-surface-raised: #291b10;
+    --color-surface-light: #322113;
+    --color-text: #f7e9cc;
+    --color-text-soft: #d8c4a2;
+    --color-muted: #a99576;
+    --color-line: rgba(247, 220, 174, 0.14);
+    --color-line-strong: rgba(247, 220, 174, 0.24);
+    --color-honey: #f3b43e;
+    --color-honey-light: #ffd779;
+    --color-honey-deep: #b86b17;
+    --color-copper: #a95f2c;
+    --font-sans: "DM Sans", sans-serif;
+    --font-serif: "Playfair Display", Georgia, serif;
+    --container-width: 1240px;
+    --page-gutter: clamp(20px, 5.6vw, 88px);
+    --header-height: 96px;
+    --section-space: clamp(88px, 11vw, 156px);
+    --radius-small: 8px;
+    --radius-medium: 18px;
+    --radius-large: 28px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-cinematic: cubic-bezier(0.42, 0, 0.25, 1);
+    --shadow-soft: 0 22px 70px rgba(0, 0, 0, 0.24);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 28px);
+    background: var(--color-bg);
+}
+
+body {
+    min-width: 320px;
+    margin: 0;
+    overflow-x: clip;
+    background:
+        radial-gradient(circle at 82% 7%, rgba(126, 69, 20, 0.11), transparent 30rem),
+        var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+img,
+svg,
+video {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    color: inherit;
+}
+
+::selection {
+    background: var(--color-honey);
+    color: #201307;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-honey-light);
+    outline-offset: 5px;
+}
+
+.site-shell {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+}
+
+.site-shell::before {
+    position: absolute;
+    z-index: -1;
+    top: 24%;
+    left: -320px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: rgba(147, 77, 20, 0.07);
+    content: "";
+    filter: blur(100px);
+    pointer-events: none;
+}
+
+.wrap {
+    width: min(var(--container-width), calc(100% - var(--page-gutter) * 2));
+    margin-inline: auto;
+}
+
+.section-space {
+    padding-block: var(--section-space);
+}
+
+section[id] {
+    scroll-margin-top: calc(var(--header-height) + 22px);
+}

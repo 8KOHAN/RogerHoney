@@ -1,0 +1,8 @@
+.empty-state {
+    grid-column: 1 / -1;
+    padding: 32px;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-medium);
+    color: var(--color-muted);
+    text-align: center;
+}

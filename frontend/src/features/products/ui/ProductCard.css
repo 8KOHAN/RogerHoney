@@ -1,0 +1,109 @@
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.catalog-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 510px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-medium);
+  background: linear-gradient(145deg, rgba(50, 33, 19, 0.7), rgba(28, 19, 12, 0.95));
+  box-shadow: var(--shadow-soft);
+  transition: transform 350ms var(--ease-out), border-color 350ms ease;
+}
+
+.catalog-card:hover {
+  border-color: rgba(243, 180, 62, 0.48);
+  transform: translateY(-5px);
+}
+
+.catalog-card-photo,
+.catalog-card-image {
+  display: block;
+  width: 100%;
+  min-height: 250px;
+  flex: 0 0 250px;
+  object-fit: cover;
+  background: linear-gradient(180deg, transparent, rgba(21, 14, 8, 0.35)), #2b1e12;
+  background-position: center;
+  background-size: cover;
+}
+
+.catalog-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 25px;
+}
+
+.catalog-card-category {
+  color: var(--color-honey);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.catalog-card h3 {
+  margin: 13px 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(25px, 2.4vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.catalog-card-content > p {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.catalog-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.catalog-card-bottom strong {
+  color: var(--color-honey-light);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.catalog-card-bottom a {
+  display: grid;
+  width: 42px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  color: var(--color-honey-light);
+  font-size: 18px;
+  transition: color 250ms ease, background 250ms ease, transform 250ms ease;
+}
+
+.catalog-card-bottom a:hover {
+  background: var(--color-honey);
+  color: var(--color-bg);
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 1050px) {
+  .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .catalog-grid { grid-template-columns: 1fr; }
+  .catalog-card { min-height: 0; }
+  .catalog-card-content { padding: 21px; }
+}

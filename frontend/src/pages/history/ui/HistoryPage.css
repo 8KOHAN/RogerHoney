@@ -1,0 +1,80 @@
+.timeline-section {
+    background: var(--color-bg);
+}
+
+.timeline {
+    position: relative;
+    margin-top: 55px;
+}
+
+.timeline::before {
+    position: absolute;
+    top: 8px;
+    bottom: 10px;
+    left: 115px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--color-honey), rgba(243, 180, 62, 0.08));
+    content: "";
+}
+
+.timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 48px;
+    padding-bottom: 43px;
+}
+
+.timeline-year {
+    padding-top: 1px;
+    color: var(--color-honey);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.timeline-marker {
+    position: absolute;
+    top: 5px;
+    left: 110px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--color-honey);
+    border-radius: 50%;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 5px rgba(243, 180, 62, 0.08);
+}
+
+.timeline-content {
+    padding-left: 4px;
+}
+
+.timeline-content h3 {
+    margin: 0 0 9px;
+    font-family: var(--font-serif);
+    font-size: clamp(23px, 2.6vw, 31px);
+    font-weight: 400;
+}
+
+.timeline-content p {
+    max-width: 670px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+@media (max-width: 600px) {
+    .timeline::before {
+        left: 67px;
+    }
+
+    .timeline-item {
+        grid-template-columns: 45px minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .timeline-marker {
+        left: 62px;
+    }
+}

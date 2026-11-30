@@ -1,0 +1,105 @@
+/* Image sections: gradients at every edge blend the photo into the page */
+.apiary-film,
+.bee-story,
+.journal-image-break,
+.about-wide-photo,
+.about-ending,
+.last-word {
+    position: relative;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    overflow: clip;
+    background-color: var(--color-bg);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+.apiary-film::before,
+.bee-story::before,
+.journal-image-break::before,
+.about-wide-photo::before,
+.about-ending::before,
+.last-word::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+}
+
+.apiary-film::after,
+.bee-story::after,
+.journal-image-break::after,
+.about-wide-photo::after,
+.about-ending::after,
+.last-word::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background:
+        linear-gradient(180deg, var(--color-bg) 0%, transparent 22%, transparent 70%, var(--color-bg) 100%);
+    pointer-events: none;
+}
+
+.apiary-film {
+    min-height: clamp(480px, 67vw, 760px);
+    padding-block: 120px;
+    background-image: url("https://images.pexels.com/photos/30990369/pexels-photo-30990369.jpeg?auto=compress&cs=tinysrgb&w=2400");
+    background-position: center 53%;
+}
+
+.apiary-film::before {
+    background:
+        linear-gradient(90deg, rgba(21, 14, 8, 0.83), rgba(21, 14, 8, 0.36) 65%, rgba(21, 14, 8, 0.5)),
+        linear-gradient(0deg, rgba(21, 14, 8, 0.46), transparent 60%);
+}
+
+.apiary-film-content {
+    padding-block: 45px;
+}
+
+.film-label,
+.apiary-film-content > span,
+.journal-image-text > span,
+.about-wide-content > span,
+.about-ending-content > span,
+.last-word-content > span {
+    display: block;
+    color: var(--color-honey-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+}
+
+.apiary-film h2,
+.bee-story h2,
+.about-wide-content h2,
+.about-ending-content h2,
+.last-word-content h2 {
+    max-width: 950px;
+    margin-top: 27px;
+    font-size: clamp(48px, 7.2vw, 98px);
+}
+
+.apiary-film-content p,
+.bee-story-content p,
+.about-wide-content p {
+    max-width: 430px;
+    margin: 25px 0 0;
+    color: rgba(247, 233, 204, 0.77);
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.film-caption {
+    position: absolute;
+    right: var(--page-gutter);
+    bottom: 38px;
+    color: rgba(247, 233, 204, 0.53);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+}

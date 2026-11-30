@@ -9,3 +9,5 @@
 <img width="1919" height="1079" alt="Снимок экрана 2026-11-15 234139" src="https://github.com/user-attachments/assets/175022cb-e51f-41e0-a039-4cad3f052923" />
 
 <img width="1919" height="1079" alt="Снимок экрана 2026-11-15 234143" src="https://github.com/user-attachments/assets/e8e5cb8a-ca86-4892-8fce-64e2fdf7f5f0" />
+
+<img width="1919" height="1079" alt="зображення" src="https://github.com/user-attachments/assets/ba21872e-b51c-46fb-b3ba-149ae14e3944" />

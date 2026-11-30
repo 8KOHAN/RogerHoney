@@ -1,0 +1,155 @@
+/* Shared typography and section labels */
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+    text-wrap: pretty;
+}
+
+h1,
+h2 {
+    margin-bottom: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.055em;
+    line-height: 1.02;
+}
+
+h1 em,
+h2 em,
+h3 em {
+    color: var(--color-honey-light);
+    font-weight: 400;
+}
+
+.section-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.17em;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.section-label > span {
+    color: var(--color-honey);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.section-label-light {
+    color: rgba(247, 233, 204, 0.62);
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 48px;
+    margin-bottom: clamp(36px, 5vw, 66px);
+}
+
+.section-heading h2 {
+    margin-top: 21px;
+    font-size: clamp(42px, 5.5vw, 74px);
+}
+
+.section-heading > p {
+    max-width: 340px;
+    margin-bottom: 6px;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* Buttons and text links */
+.button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    min-height: 56px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    transition:
+        transform 280ms var(--ease-out),
+        background 280ms ease,
+        color 280ms ease,
+        border-color 280ms ease,
+        box-shadow 280ms ease;
+}
+
+.button span {
+    font-size: 18px;
+    transition: transform 280ms var(--ease-out);
+}
+
+.button:hover {
+    transform: translateY(-3px);
+}
+
+.button:hover span {
+    transform: translate(3px, -2px);
+}
+
+.button-honey {
+    background: var(--color-honey);
+    color: #1b1006;
+    box-shadow: 0 12px 38px rgba(217, 137, 28, 0.12);
+}
+
+.button-honey:hover {
+    background: var(--color-honey-light);
+    box-shadow: 0 18px 45px rgba(217, 137, 28, 0.2);
+}
+
+.button-light {
+    border-color: rgba(255, 215, 121, 0.48);
+    background: rgba(21, 14, 8, 0.25);
+    color: var(--color-text);
+    backdrop-filter: blur(8px);
+}
+
+.button-light:hover {
+    border-color: var(--color-honey-light);
+    background: var(--color-honey);
+    color: #1b1006;
+}
+
+.hero-text-link,
+.underlined-link,
+.footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    color: var(--color-text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    transition: color 250ms ease;
+}
+
+.hero-text-link:hover,
+.underlined-link:hover,
+.footer-link:hover {
+    color: var(--color-honey-light);
+}
+
+.underlined-link {
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(243, 180, 62, 0.42);
+}

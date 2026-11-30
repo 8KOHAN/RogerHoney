@@ -1,0 +1,257 @@
+ .admin-overview {
+     display: grid;
+     gap: 27px
+ }
+
+ .admin-overview-intro {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 25px;
+     padding: 10px 0 12px
+ }
+
+ .admin-overview-intro h1 {
+     margin: 12px 0;
+     font-family: var(--font-serif, Georgia, serif);
+     font-size: clamp(42px, 6vw, 65px);
+     font-weight: 400;
+     letter-spacing: -.05em
+ }
+
+ .admin-overview-intro h1 span {
+     color: #e4b657
+ }
+
+ .admin-overview-intro p {
+     max-width: 560px;
+     margin: 0;
+     color: #a5947a;
+     font-size: 12px;
+     line-height: 1.9
+ }
+
+ .admin-overview-emblem {
+     display: grid;
+     width: 150px;
+     aspect-ratio: 1;
+     flex: 0 0 150px;
+     align-content: center;
+     justify-items: center;
+     gap: 10px;
+     border: 1px solid rgba(228, 182, 87, .35);
+     border-radius: 50%;
+     background: radial-gradient(circle, rgba(225, 177, 83, .1), transparent 70%);
+     color: #e8c578
+ }
+
+ .admin-overview-emblem>span {
+     font-family: var(--font-serif, Georgia, serif);
+     font-size: 43px
+ }
+
+ .admin-overview-emblem small {
+     color: #907b5d;
+     font-size: 8px;
+     letter-spacing: .15em
+ }
+
+ .admin-stat-grid {
+     display: grid;
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+     gap: 14px
+ }
+
+ .admin-stat-card {
+     position: relative;
+     display: grid;
+     min-height: 160px;
+     align-content: space-between;
+     gap: 12px;
+     overflow: hidden;
+     padding: 21px;
+     border: 1px solid rgba(236, 190, 107, .15);
+     border-radius: 13px;
+     background: linear-gradient(145deg, #1c160f, #15100c)
+ }
+
+ .admin-stat-card>span:first-child {
+     color: #927c5d;
+     font-size: 8px;
+     font-weight: 800;
+     letter-spacing: .13em
+ }
+
+ .admin-stat-card>strong {
+     font-family: var(--font-serif, Georgia, serif);
+     font-size: 43px;
+     font-weight: 400;
+     color: #f2dfb5
+ }
+
+ .admin-stat-card>small {
+     color: #a39178;
+     font-size: 10px
+ }
+
+ .admin-stat-symbol {
+     position: absolute;
+     right: 18px;
+     bottom: 18px;
+     color: rgba(228, 182, 87, .18);
+     font-size: 40px
+ }
+
+ .admin-overview-lower {
+     display: grid;
+     grid-template-columns: 1.2fr .8fr;
+     gap: 15px
+ }
+
+ .admin-overview-card {
+     padding: 23px;
+     border: 1px solid rgba(236, 190, 107, .15);
+     border-radius: 13px;
+     background: #17120d
+ }
+
+ .admin-overview-card-heading h2,
+ .admin-health-card h2 {
+     margin: 8px 0 18px;
+     font-family: var(--font-serif, Georgia, serif);
+     font-size: 24px;
+     font-weight: 400
+ }
+
+ .admin-quick-action {
+     display: grid;
+     width: 100%;
+     grid-template-columns: 38px minmax(0, 1fr) 18px;
+     align-items: center;
+     gap: 12px;
+     padding: 15px 0;
+     border: 0;
+     border-top: 1px solid rgba(236, 190, 107, .1);
+     background: transparent;
+     color: #eee1c9;
+     text-align: left;
+     cursor: pointer
+ }
+
+ .admin-quick-action>span {
+     display: grid;
+     width: 36px;
+     height: 36px;
+     place-items: center;
+     border: 1px solid rgba(228, 182, 87, .24);
+     border-radius: 10px;
+     color: #e1b65f;
+     font-size: 17px
+ }
+
+ .admin-quick-action>div {
+     display: grid;
+     gap: 5px
+ }
+
+ .admin-quick-action strong {
+     font-size: 11px
+ }
+
+ .admin-quick-action small {
+     color: #998870;
+     font-size: 10px
+ }
+
+ .admin-quick-action>b {
+     color: #dbb15f;
+     font-size: 16px;
+     font-weight: 400
+ }
+
+ .admin-quick-action:hover strong {
+     color: #f1c96d
+ }
+
+ .admin-health-card {
+     display: flex;
+     flex-direction: column;
+     align-items: flex-start
+ }
+
+ .admin-health-mark {
+     display: grid;
+     width: 45px;
+     height: 45px;
+     place-items: center;
+     margin: 7px 0;
+     border: 1px solid rgba(149, 186, 109, .27);
+     border-radius: 50%;
+     color: #a8cc85;
+     font-size: 20px
+ }
+
+ .admin-health-card h2 {
+     margin-bottom: 10px
+ }
+
+ .admin-health-card p {
+     margin: 0;
+     color: #a5947a;
+     font-size: 11px;
+     line-height: 1.9
+ }
+
+ .admin-health-caption {
+     margin-top: auto;
+     padding-top: 22px;
+     color: #8c785b;
+     font-size: 8px;
+     font-weight: 800;
+     letter-spacing: .13em
+ }
+
+ @media(max-width:900px) {
+     .admin-overview-lower {
+         grid-template-columns: 1fr
+     }
+
+     .admin-stat-grid {
+         grid-template-columns: repeat(3, minmax(0, 1fr))
+     }
+
+     .admin-stat-card {
+         padding: 15px
+     }
+ }
+
+ @media(max-width:600px) {
+     .admin-overview-intro {
+         align-items: flex-start
+     }
+
+     .admin-overview-emblem {
+         width: 82px;
+         flex-basis: 82px
+     }
+
+     .admin-overview-emblem>span {
+         font-size: 28px
+     }
+
+     .admin-overview-emblem small {
+         font-size: 6px
+     }
+
+     .admin-stat-grid {
+         grid-template-columns: 1fr
+     }
+
+     .admin-stat-card {
+         min-height: 120px
+     }
+
+     .admin-overview-card {
+         padding: 18px
+     }
+ }
