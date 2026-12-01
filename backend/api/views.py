@@ -1,13 +1,14 @@
 from django.db.models.deletion import ProtectedError
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
 from apiaries.models import Apiary
-from catalog.models import Category, Product, ProductComment
+from catalog.models import CatalogSettings, Category, Product, ProductComment
 from complaints.models import Complaint
 from journal.models import Article
 from accounts.models import User
@@ -17,6 +18,7 @@ from .serializers import (
     ApiarySerializer,
     ArticleSerializer,
     CategorySerializer,
+    CatalogSettingsSerializer,
     ComplaintSerializer,
     CommentPermissionUserSerializer,
     ProductCommentSerializer,
@@ -162,3 +164,23 @@ class ComplaintViewSet(mixins.CreateModelMixin, GenericViewSet):
 
     def perform_create(self, serializer):
         serializer.save()
+
+
+class CatalogSettingsView(APIView):
+    """Public read access; only administrators can change catalog pagination."""
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [AllowAny()]
+        return [IsAdminRole()]
+
+    def get(self, request):
+        settings = CatalogSettings.get_solo()
+        return Response(CatalogSettingsSerializer(settings).data)
+
+    def patch(self, request):
+        settings = CatalogSettings.get_solo()
+        serializer = CatalogSettingsSerializer(settings, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)

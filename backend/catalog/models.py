@@ -188,3 +188,33 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.author_name} — {self.rating}/5"
+
+
+class CatalogSettings(models.Model):
+    """Global public catalog display settings (stored as a singleton row)."""
+
+    products_per_page = models.PositiveSmallIntegerField(
+        default=12,
+        validators=[MinValueValidator(1), MaxValueValidator(60)],
+        verbose_name="Кількість товарів на сторінці",
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Оновлено")
+
+    class Meta:
+        db_table = "catalog_settings"
+        verbose_name = "Налаштування каталогу"
+        verbose_name_plural = "Налаштування каталогу"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(products_per_page__gte=1) & Q(products_per_page__lte=60),
+                name="catalog_products_per_page_range",
+            ),
+        ]
+
+    @classmethod
+    def get_solo(cls):
+        settings, _ = cls.objects.get_or_create(pk=1, defaults={"products_per_page": 12})
+        return settings
+
+    def __str__(self):
+        return f"Товарів на сторінці: {self.products_per_page}"

@@ -17,12 +17,13 @@ class IsAdminRole(BasePermission):
 
 
 class IsCommentAuthorOrAdmin(BasePermission):
-    """Allow a comment's author or an administrator to edit/delete it."""
+    """Allow an active comment author or an administrator to edit/delete a comment."""
 
-    message = "Редагувати або видаляти цей коментар може лише його автор чи адміністратор."
+    message = "Ви можете змінювати лише власні коментарі."
 
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and request.user.is_active)
+        user = request.user
+        return bool(user and user.is_authenticated and user.is_active)
 
     def has_object_permission(self, request, view, obj):
         user = request.user
@@ -30,8 +31,5 @@ class IsCommentAuthorOrAdmin(BasePermission):
             user
             and user.is_authenticated
             and user.is_active
-            and (
-                getattr(user, "role", None) == "admin"
-                or obj.author_id == user.pk
-            )
+            and (getattr(user, "role", None) == "admin" or obj.author_id == user.pk)
         )

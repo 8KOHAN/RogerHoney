@@ -5,7 +5,7 @@ from django.utils.text import slugify
 from rest_framework import serializers
 
 from apiaries.models import Apiary
-from catalog.models import Category, Product, ProductComment, ProductImage, ProductVariant
+from catalog.models import CatalogSettings, Category, Product, ProductComment, ProductImage, ProductVariant
 from complaints.models import Complaint
 from journal.models import Article
 from accounts.models import User
@@ -45,12 +45,6 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = ("id", "name", "slug", "description", "parent")
         read_only_fields = ("id",)
-
-    def validate_name(self, value):
-        value = value.strip()
-        if not value:
-            raise serializers.ValidationError("Вкажіть назву категорії.")
-        return value
 
     def validate_slug(self, value):
         if value:
@@ -584,3 +578,12 @@ class CommentPermissionUserSerializer(serializers.ModelSerializer):
 
     def get_display_name(self, instance):
         return instance.first_name.strip() or instance.username
+
+
+class CatalogSettingsSerializer(serializers.ModelSerializer):
+    products_per_page = serializers.IntegerField(min_value=1, max_value=60)
+
+    class Meta:
+        model = CatalogSettings
+        fields = ("products_per_page", "updated_at")
+        read_only_fields = ("updated_at",)
