@@ -1,4 +1,4 @@
-import type { LoginInput, RegisterInput, User } from "../../../entities/user/model/types";
+import type { LoginInput, RegisterInput, User, UserProfileInput } from "../../../entities/user/model/types";
 import { api, ensureCsrfCookie } from "../../../shared/api/client";
 
 interface UserResponse {
@@ -24,4 +24,10 @@ export async function registerAccount(input: RegisterInput): Promise<User> {
 
 export async function logOut(): Promise<void> {
   await api.post<{ detail: string }>("/auth/logout/");
+}
+
+
+export async function updateCurrentUser(input: UserProfileInput): Promise<User> {
+  const response = await api.patch<UserResponse>("/auth/me/", input);
+  return response.user;
 }

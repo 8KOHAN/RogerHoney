@@ -2,11 +2,13 @@ import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
 import { NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import "./AdminLayout.css";
+import { UserAvatar } from "../../../shared/ui/UserAvatar";
 
 const adminNavigation = [
   { label: "Огляд", tab: "overview", icon: "01" },
   { label: "Товари", tab: "products", icon: "02" },
   { label: "Категорії", tab: "categories", icon: "03" },
+  { label: "Коментарі", tab: "comments", icon: "04" },
 ] as const;
 
 export function AdminLayout() {
@@ -49,7 +51,7 @@ export function AdminLayout() {
           }
         </nav>
         <div className="admin-sidebar-bottom">
-          <div className="admin-user-avatar">{(user?.first_name || user?.username || "A").slice(0, 1).toUpperCase()}</div>
+          <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
           <div className="admin-user-copy">
             <strong>{user?.first_name || user?.username}</strong>
             <small>Адміністратор</small>

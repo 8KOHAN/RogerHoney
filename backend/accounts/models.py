@@ -49,6 +49,21 @@ class User(AbstractUser):
         verbose_name="Роль",
     )
     loves_bees = models.BooleanField(default=False, verbose_name="Любить бджіл")
+    can_comment = models.BooleanField(default=True, verbose_name="Може коментувати")
+    avatar_background = models.CharField(
+        max_length=20,
+        choices=(
+            ("honey", "Медовий"),
+            ("forest", "Лісовий"),
+            ("ocean", "Морський"),
+            ("plum", "Сливовий"),
+            ("rose", "Рожевий"),
+            ("slate", "Графітовий"),
+        ),
+        default="honey",
+        verbose_name="Тло аватара",
+    )
+    avatar_letter = models.CharField(max_length=1, default="R", verbose_name="Літера аватара")
 
     objects = UserManager()
     REQUIRED_FIELDS = ["email"]

@@ -38,7 +38,7 @@ export function ProductsPage() {
 
   const visibleProducts = selectedCategory === "all"
     ? products
-    : products.filter((product) => String(product.category) === selectedCategory);
+    : products.filter((product) => (product.categories ?? []).includes(Number(selectedCategory)));
 
   return (
     <>
@@ -67,11 +67,9 @@ export function ProductsPage() {
               onChange={(event) => setSearchParams(event.target.value === "all" ? {} : { category: event.target.value })}
             >
               <option value="all">Усі товари</option>
-              {
-                categories.map((category) => (
-                  <option value={category.id} key={category.id}>{category.name}</option>
-                ))
-              }
+              {categories.map((category) => (
+                <option value={category.id} key={category.id}>{category.name}</option>
+              ))}
             </select>
             <Link className="underlined-link" to="/products/categories/">Переглянути категорії <span><ArrowIcon direction="up-right" /></span></Link>
           </div>

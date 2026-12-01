@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { LoginInput, RegisterInput, User } from "../../../entities/user/model/types";
+import type { LoginInput, RegisterInput, User, UserProfileInput } from "../../../entities/user/model/types";
 import { ApiError, api, ensureCsrfCookie } from "../../../shared/api/client";
-import { getCurrentUser, logIn, logOut, registerAccount } from "../api/authApi";
+import { getCurrentUser, logIn, logOut, registerAccount, updateCurrentUser } from "../api/authApi";
 
 interface AuthContextValue {
   user: User | null;
@@ -9,6 +9,7 @@ interface AuthContextValue {
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  updateProfile: (input: UserProfileInput) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -52,7 +53,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, isLoading, login, register, logout }), [user, isLoading, login, register, logout]);
+  const updateProfile = useCallback(async (input: UserProfileInput) => {
+    setUser(await updateCurrentUser(input));
+  }, []);
+
+  const value = useMemo(() => ({ user, isLoading, login, register, logout, updateProfile }), [user, isLoading, login, register, logout, updateProfile]);
   return (
     <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   );

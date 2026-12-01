@@ -5,9 +5,10 @@ from django.utils.text import slugify
 from rest_framework import serializers
 
 from apiaries.models import Apiary
-from catalog.models import Category, Product, ProductImage, ProductVariant
+from catalog.models import Category, Product, ProductComment, ProductImage, ProductVariant
 from complaints.models import Complaint
 from journal.models import Article
+from accounts.models import User
 
 
 _UKRAINIAN_SLUG_MAP = str.maketrans({
@@ -44,6 +45,12 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = ("id", "name", "slug", "description", "parent")
         read_only_fields = ("id",)
+
+    def validate_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Вкажіть назву категорії.")
+        return value
 
     def validate_slug(self, value):
         if value:
@@ -128,7 +135,9 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
 
 class ProductSerializer(serializers.ModelSerializer):
-    category_name = serializers.CharField(source="category.name", read_only=True)
+    categories = serializers.PrimaryKeyRelatedField(many=True, queryset=Category.objects.all(), required=True)
+    category_names = serializers.SerializerMethodField()
+    category_name = serializers.SerializerMethodField()
     image = serializers.ImageField(write_only=True, required=False, allow_null=True)
     clear_image = serializers.BooleanField(write_only=True, required=False, default=False)
     image_url = serializers.SerializerMethodField()
@@ -149,7 +158,8 @@ class ProductSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "price",
-            "category",
+            "categories",
+            "category_names",
             "category_name",
             "image",
             "image_url",
@@ -159,7 +169,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "gallery_order",
             "clear_image",
         )
-        read_only_fields = ("id", "category_name", "image_url", "images")
+        read_only_fields = ("id", "category_names", "category_name", "image_url", "images")
         extra_kwargs = {"price": {"required": False}}
 
     def to_internal_value(self, data):
@@ -173,7 +183,7 @@ class ProductSerializer(serializers.ModelSerializer):
         else:
             mutable_data = dict(data)
 
-        for field_name in ("variants", "gallery_order"):
+        for field_name in ("variants", "gallery_order", "categories"):
             value = mutable_data.get(field_name)
             if isinstance(value, str):
                 try:
@@ -181,6 +191,20 @@ class ProductSerializer(serializers.ModelSerializer):
                 except (TypeError, ValueError):
                     raise serializers.ValidationError({field_name: "Некоректні структуровані дані."})
         return super().to_internal_value(mutable_data)
+
+    def validate_categories(self, value):
+        if not value:
+            raise serializers.ValidationError("Оберіть щонайменше одну категорію.")
+        category_ids = [category.pk for category in value]
+        if len(category_ids) != len(set(category_ids)):
+            raise serializers.ValidationError("Категорію не можна вибирати двічі.")
+        return value
+
+    def get_category_names(self, instance):
+        return [category.name for category in instance.categories.all()]
+
+    def get_category_name(self, instance):
+        return ", ".join(self.get_category_names(instance))
 
     def validate_price(self, value):
         if value <= 0:
@@ -519,3 +543,44 @@ class ComplaintSerializer(serializers.ModelSerializer):
         if len(value) < 10:
             raise serializers.ValidationError("Опишіть ситуацію щонайменше 10 символами.")
         return value
+
+
+class ProductCommentSerializer(serializers.ModelSerializer):
+    product_id = serializers.IntegerField(source="product.id", read_only=True)
+    product_name = serializers.CharField(source="product.name", read_only=True)
+    author_id = serializers.IntegerField(source="author.id", read_only=True)
+    author_name = serializers.SerializerMethodField()
+    author_avatar_background = serializers.CharField(source="author.avatar_background", read_only=True)
+    author_avatar_letter = serializers.CharField(source="author.avatar_letter", read_only=True)
+    text = serializers.CharField(max_length=2000, trim_whitespace=True)
+
+    class Meta:
+        model = ProductComment
+        fields = (
+            "id", "product_id", "product_name", "author_id", "author_name",
+            "author_avatar_background", "author_avatar_letter", "text", "created_at",
+        )
+        read_only_fields = (
+            "id", "product_id", "product_name", "author_id", "author_name",
+            "author_avatar_background", "author_avatar_letter", "created_at",
+        )
+
+    def get_author_name(self, instance):
+        return instance.author.first_name.strip() or instance.author.username
+
+    def validate_text(self, value):
+        value = value.strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("Коментар має містити щонайменше 2 символи.")
+        return value
+
+
+class CommentPermissionUserSerializer(serializers.ModelSerializer):
+    display_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "display_name", "can_comment")
+
+    def get_display_name(self, instance):
+        return instance.first_name.strip() or instance.username

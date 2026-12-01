@@ -80,7 +80,7 @@
     line-height: 1.08;
 }
 
-.brand-text > span {
+.brand-text>span {
     color: var(--color-honey);
 }
 
@@ -240,7 +240,7 @@
     font-size: 15px;
 }
 
-.footer-brand > p {
+.footer-brand>p {
     margin: 24px 0 0;
     color: var(--color-muted);
     font-family: var(--font-serif);
@@ -305,43 +305,43 @@
 /* App-specific styles extend the original ROGER HONEY visual system. */
 
 button:disabled {
-  cursor: not-allowed;
-  opacity: 0.58;
+    cursor: not-allowed;
+    opacity: 0.58;
 }
 
 .header-user-actions {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 13px;
-  min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 13px;
+    min-width: 0;
 }
 
 .header-user-name {
-  overflow: hidden;
-  max-width: 110px;
-  color: var(--color-muted);
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    overflow: hidden;
+    max-width: 110px;
+    color: var(--color-muted);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .header-logout {
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
 }
 
 .nav-logout,
 .nav-account {
-  display: none;
+    display: none;
 }
 
 .logout-error {
-  margin-top: 18px;
-  margin-bottom: 0;
-  color: #f0a49a;
-  font-size: 12px;
+    margin-top: 18px;
+    margin-bottom: 0;
+    color: #f0a49a;
+    font-size: 12px;
 }
 
 /* Compact footer: brand and contact, without a second navigation menu. */
@@ -364,7 +364,7 @@ button:disabled {
     padding-bottom: 28px;
 }
 
-.footer-brand > p {
+.footer-brand>p {
     margin: 10px 0 0 50px;
     font-family: var(--font-sans);
     font-size: 11px;
@@ -416,7 +416,7 @@ button:disabled {
         padding-bottom: 22px;
     }
 
-    .footer-brand > p {
+    .footer-brand>p {
         margin-left: 44px;
         font-size: 10px;
     }
@@ -430,5 +430,39 @@ button:disabled {
         flex-direction: column;
         gap: 5px;
         font-size: 8px;
+    }
+}
+
+
+.header-profile-link {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+}
+
+.header-profile-link:hover .profile-avatar {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 3px rgba(243, 180, 62, .15), 0 6px 18px rgba(0, 0, 0, .25);
+}
+
+.header-profile-link .profile-avatar {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+@media (max-width: 900px) {
+    .nav-account {
+        display: inline-flex;
+        min-height: 54px;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0 4px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--color-line);
+        color: var(--color-text-soft);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
     }
 }

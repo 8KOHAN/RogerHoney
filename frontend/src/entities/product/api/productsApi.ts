@@ -6,7 +6,7 @@ function toFormData(input: ProductInput): FormData {
   formData.append("name", input.name);
   formData.append("description", input.description);
   formData.append("price", input.price);
-  formData.append("category", String(input.category));
+  formData.append("categories", JSON.stringify(input.categories));
   formData.append("variants", JSON.stringify(input.variants));
   formData.append("gallery_order", JSON.stringify(input.galleryOrder));
 

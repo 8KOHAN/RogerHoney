@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
@@ -44,7 +45,7 @@ class Product(models.Model):
     # Kept for backwards compatibility with older records that stored an external URL.
     image_url = models.URLField(blank=True, default="", verbose_name="Старе URL зображення")
     image = models.ImageField(upload_to="products/", blank=True, null=True, verbose_name="Старе зображення")
-    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products", verbose_name="Категорія")
+    categories = models.ManyToManyField(Category, related_name="products", verbose_name="Категорії")
 
     class Meta:
         ordering = ("name",)
@@ -139,6 +140,34 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return f"Зображення: {self.product.name}"
+
+
+class ProductComment(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="comments",
+        verbose_name="Товар",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="product_comments",
+        verbose_name="Автор",
+    )
+    text = models.TextField(max_length=2000, verbose_name="Коментар")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Створено")
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        verbose_name = "Коментар до товару"
+        verbose_name_plural = "Коментарі до товарів"
+        constraints = [
+            models.CheckConstraint(condition=~Q(text=""), name="product_comment_not_empty"),
+        ]
+
+    def __str__(self):
+        return f"{self.author.username} — {self.product.name}"
 
 
 class Review(models.Model):

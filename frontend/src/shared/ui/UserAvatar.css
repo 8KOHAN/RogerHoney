@@ -1,0 +1,57 @@
+.profile-avatar {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 50%;
+    color: #fff8e8;
+    font-family: var(--font-serif, Georgia, serif);
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 14px rgba(0, 0, 0, .2);
+    user-select: none;
+}
+
+.profile-avatar--small {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+}
+
+.profile-avatar--medium {
+    width: 46px;
+    height: 46px;
+    font-size: 21px;
+}
+
+.profile-avatar--large {
+    width: 92px;
+    height: 92px;
+    font-size: 42px;
+    border-width: 2px;
+}
+
+.profile-avatar--honey {
+    background: linear-gradient(145deg, #b87b28, #6c3b14);
+}
+
+.profile-avatar--forest {
+    background: linear-gradient(145deg, #4c8060, #1e4936);
+}
+
+.profile-avatar--ocean {
+    background: linear-gradient(145deg, #4e8293, #244d67);
+}
+
+.profile-avatar--plum {
+    background: linear-gradient(145deg, #8b658e, #4f3459);
+}
+
+.profile-avatar--rose {
+    background: linear-gradient(145deg, #b86f79, #713f4b);
+}
+
+.profile-avatar--slate {
+    background: linear-gradient(145deg, #6d7784, #38414d);
+}

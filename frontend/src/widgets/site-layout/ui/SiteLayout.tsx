@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { publicNavigation } from "../../../shared/config/navigation";
+import { UserAvatar } from "../../../shared/ui/UserAvatar";
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
@@ -169,11 +170,17 @@ export function SiteLayout() {
                 >Адмін-панель</Link>
               )
             }
-            <span className="nav-account">Увійшли як {user?.first_name || user?.username}</span>
+            <Link className="nav-account" to="/account/" onClick={() => setMenuOpen(false)}>
+              <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
+              <span>Особистий кабінет</span>
+            </Link>
             <button className="nav-logout" type="button" onClick={() => void handleLogout()}>Вийти із системи <span><ArrowIcon direction="up-right" /></span></button>
           </nav>
           <div className="header-user-actions">
-            <span className="header-user-name" title={user?.email}>{user?.first_name || user?.username}</span>
+            <Link className="header-profile-link" to="/account/" aria-label="Відкрити особистий кабінет" title="Особистий кабінет">
+              <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
+              <span className="header-user-name" title={user?.email}>{user?.first_name || user?.username}</span>
+            </Link>
             <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>Вийти <span><ArrowIcon direction="up-right" /></span>
             </button>
           </div>

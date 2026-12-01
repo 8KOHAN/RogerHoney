@@ -14,6 +14,7 @@ import { HomePage } from "../pages/home/ui/HomePage";
 import { ManagementPage } from "../pages/management/ui/ManagementPage";
 import { NewsPage } from "../pages/news/ui/NewsPage";
 import { AdminPage } from "../pages/admin/ui/AdminPage";
+import { AccountPage } from "../pages/account/ui/AccountPage";
 import { ProductDetailPage } from "../pages/product-detail/ui/ProductDetailPage";
 import { ProductsPage } from "../pages/products/ui/ProductPage";
 import { TeamPage } from "../pages/team/ui/TeamPage";
@@ -77,6 +78,7 @@ export function App() {
             <Route path="about/team/" element={<TeamPage />} />
             <Route path="management/" element={<ManagementPage />} />
             <Route path="contacts/" element={<ContactsPage />} />
+            <Route path="account/" element={<AccountPage />} />
             <Route path="contact/" element={<ContactsPage />} />
             <Route path="products/" element={<ProductsPage />} />
             <Route path="products/categories/" element={<CategoriesPage />} />

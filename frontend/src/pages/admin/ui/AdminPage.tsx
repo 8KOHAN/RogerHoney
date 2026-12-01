@@ -4,6 +4,7 @@ import { useAdminCategories } from "../../../features/admin-categories/model/use
 import { CategoryManagement } from "../../../features/admin-categories/ui/CategoryManagement";
 import { useAdminProducts } from "../../../features/admin-products/model/useAdminProducts";
 import { ProductManagement } from "../../../features/admin-products/ui/ProductManagement";
+import { CommentManagement } from "../../../features/comments/ui/CommentManagement";
 import "./AdminPage.css";
 
 export function AdminPage() {
@@ -40,6 +41,7 @@ export function AdminPage() {
       />
     );
   }
+  if (tab === "comments") return <CommentManagement />;
 
   return (
     <section className="admin-overview">
@@ -100,6 +102,14 @@ export function AdminPage() {
             <div>
               <strong>Створити категорію</strong>
               <small>Впорядкувати каталог товарів</small>
+            </div>
+            <b><ArrowIcon direction="up-right" /></b>
+          </button>
+          <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=comments")}>
+            <span>✎</span>
+            <div>
+              <strong>Модерація коментарів</strong>
+            <small>Редагування, видалення й керування доступом</small>
             </div>
             <b><ArrowIcon direction="up-right" /></b>
           </button>

@@ -21,7 +21,8 @@ export interface Product {
   name: string;
   description: string;
   price: string;
-  category: number;
+  categories: number[];
+  category_names: string[];
   category_name: string;
   image_url: string;
   images?: ProductImage[];
@@ -48,11 +49,24 @@ export interface ProductInput {
   name: string;
   description: string;
   price: string;
-  category: number;
+  categories: number[];
   variants: ProductVariantInput[];
   galleryOrder: ProductGalleryOrderItem[];
   galleryFiles: File[];
   /** Kept for backwards compatibility with the previous single-image form. */
   image?: File | null;
   clear_image?: boolean;
+}
+
+
+export interface ProductComment {
+  id: number;
+  product_id: number;
+  product_name: string;
+  author_id: number;
+  author_name: string;
+  author_avatar_background: import("../../user/model/types").AvatarBackground;
+  author_avatar_letter: string;
+  text: string;
+  created_at: string;
 }
