@@ -23,3 +23,5 @@
 <img width="1404" height="403" alt="Снимок экрана 2026-11-30 212250" src="https://github.com/user-attachments/assets/721f4646-bbf5-42a1-8205-11a56ff73223" />
 
 <img width="1919" height="1079" alt="Снимок экрана 2026-11-30 212213" src="https://github.com/user-attachments/assets/977a8eb0-6313-4145-ba97-b2aea4aaacb2" />
+
+<img width="1358" height="720" alt="зображення" src="https://github.com/user-attachments/assets/16274675-d81b-4aef-8e4c-aa1dc29285e4" />
