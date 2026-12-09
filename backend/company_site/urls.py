@@ -1,17 +1,13 @@
 from django.conf import settings
 from django.conf.urls.static import static
-from django.http import JsonResponse
 from django.urls import include, path
 
-
-def api_status(request):
-    return JsonResponse({"service": "ROGER HONEY API", "status": "ok"})
-
+from .views import HealthCheckView
 
 urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/", include("api.urls")),
-    path("health/", api_status, name="health-check"),
+    path("health/", HealthCheckView.as_view(), name="health-check"),
 ]
 
 if settings.DEBUG:

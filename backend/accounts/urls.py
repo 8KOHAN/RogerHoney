@@ -1,13 +1,13 @@
 from django.urls import path
 
-from . import views
+from .views import CurrentUserView, CsrfTokenView, LoginView, LogoutView, RegisterView
 
 app_name = "accounts"
 
 urlpatterns = [
-    path("csrf/", views.csrf_token, name="csrf-token"),
-    path("register/", views.register, name="register"),
-    path("login/", views.login_view, name="login"),
-    path("logout/", views.logout_view, name="logout"),
-    path("me/", views.current_user, name="current-user"),
+    path("csrf/", CsrfTokenView.as_view(), name="csrf-token"),
+    path("register/", RegisterView.as_view(), name="register"),
+    path("login/", LoginView.as_view(), name="login"),
+    path("logout/", LogoutView.as_view(), name="logout"),
+    path("me/", CurrentUserView.as_view(), name="current-user"),
 ]
