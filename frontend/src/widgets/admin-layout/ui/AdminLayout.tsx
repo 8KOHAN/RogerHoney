@@ -1,8 +1,8 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import "./AdminLayout.css";
-import { UserAvatar } from "../../../shared/ui/UserAvatar";
+import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 
 const adminNavigation = [
   { label: "Огляд", tab: "overview", icon: "01" },

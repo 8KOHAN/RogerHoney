@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Category } from "../../../entities/category/model/types";
+import { getCategoryPath } from "../../../entities/category/lib/getCategoryPath";
 import type { CommentPermissionUser } from "../../../entities/user/model/types";
 import type { ProductComment } from "../../../entities/product/model/types";
 import { getCategories } from "../../../entities/category/api/categoriesApi";
@@ -10,31 +11,15 @@ import {
     updateCommentPermission,
 } from "../api/commentsApi";
 import { readableApiError } from "../../../shared/api/client";
-import { UserAvatar } from "../../../shared/ui/UserAvatar";
+import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
+import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
 import "./CommentManagement.css";
-
-function getCategoryPath(category: Category, categories: Category[]): string {
-    const names = [category.name];
-    const visited = new Set<number>([category.id]);
-    let parentId = category.parent;
-
-    while (parentId !== null && !visited.has(parentId)) {
-        visited.add(parentId);
-        const parent = categories.find((item) => item.id === parentId);
-        if (!parent) break;
-        names.unshift(parent.name);
-        parentId = parent.parent;
-    }
-
-    return names.join(" / ");
-}
 
 export function CommentManagement() {
     const [comments, setComments] = useState<ProductComment[]>([]);
     const [users, setUsers] = useState<CommentPermissionUser[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
-    const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [isCommentsLoading, setIsCommentsLoading] = useState(true);
     const [isUsersLoading, setIsUsersLoading] = useState(true);
     const [busyId, setBusyId] = useState<number | null>(null);
@@ -42,7 +27,6 @@ export function CommentManagement() {
     const [supportReloadKey, setSupportReloadKey] = useState(0);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
-    const filterRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         let active = true;
@@ -82,30 +66,6 @@ export function CommentManagement() {
 
         return () => { active = false; };
     }, [supportReloadKey]);
-
-    useEffect(() => {
-        if (!isFilterOpen) return;
-        const handlePointerDown = (event: PointerEvent) => {
-            if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
-                setIsFilterOpen(false);
-            }
-        };
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setIsFilterOpen(false);
-        };
-        document.addEventListener("pointerdown", handlePointerDown);
-        document.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.removeEventListener("pointerdown", handlePointerDown);
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [isFilterOpen]);
-
-    const selectedCategoryLabel = selectedCategoryId === null
-        ? "Усі категорії"
-        : categories.find((category) => category.id === selectedCategoryId)
-            ? getCategoryPath(categories.find((category) => category.id === selectedCategoryId)!, categories)
-            : "Категорію не знайдено";
 
     const removeComment = async (comment: ProductComment) => {
         if (!window.confirm(`Видалити коментар користувача «${comment.author_name}» до товару «${comment.product_name}»?`)) return;
@@ -172,46 +132,23 @@ export function CommentManagement() {
                         <span className="admin-kicker">ПУБЛІКАЦІЇ</span>
                         <h2>Коментарі <small>{isCommentsLoading ? "…" : comments.length}</small></h2>
                     </div>
-                    <div className="admin-comment-filter" ref={filterRef}>
-                        <span className="admin-comment-filter-label">ФІЛЬТР ЗА КАТЕГОРІЄЮ</span>
-                        <button
-                            type="button"
-                            className={`admin-comment-filter-trigger${isFilterOpen ? " is-open" : ""}`}
-                            onClick={() => setIsFilterOpen((open) => !open)}
-                            aria-haspopup="listbox"
-                            aria-expanded={isFilterOpen}
-                        >
-                            <span>{selectedCategoryLabel}</span>
-                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" /></svg>
-                        </button>
-                        {isFilterOpen && (
-                            <div className="admin-comment-filter-menu" role="listbox" aria-label="Фільтр за категорією">
-                                <button
-                                    type="button"
-                                    role="option"
-                                    aria-selected={selectedCategoryId === null}
-                                    className={`admin-comment-filter-option${selectedCategoryId === null ? " is-selected" : ""}`}
-                                    onClick={() => { setSelectedCategoryId(null); setIsFilterOpen(false); }}
-                                >
-                                    <span>Усі категорії</span>
-                                    {selectedCategoryId === null && <span className="admin-comment-filter-check" aria-hidden="true">✓</span>}
-                                </button>
-                                {categories.map((category) => (
-                                    <button
-                                        type="button"
-                                        role="option"
-                                        aria-selected={selectedCategoryId === category.id}
-                                        className={`admin-comment-filter-option${selectedCategoryId === category.id ? " is-selected" : ""}`}
-                                        key={category.id}
-                                        onClick={() => { setSelectedCategoryId(category.id); setIsFilterOpen(false); }}
-                                    >
-                                        <span>{getCategoryPath(category, categories)}</span>
-                                        {selectedCategoryId === category.id && <span className="admin-comment-filter-check" aria-hidden="true">✓</span>}
-                                    </button>
-                                ))}
-                                {categories.length === 0 && <p className="admin-comment-filter-empty">Категорій поки немає.</p>}
-                            </div>
-                        )}
+                    <div className="admin-comment-filter">
+                        <span className="admin-comment-filter-label" id="admin-comment-filter-label">ФІЛЬТР ЗА КАТЕГОРІЄЮ</span>
+                        <DropdownSelect
+                            className="admin-comment-filter-select"
+                            ariaLabelledBy="admin-comment-filter-label"
+                            options={[
+                                { value: null, label: "Усі категорії" },
+                                ...categories.map((category) => ({
+                                    value: category.id,
+                                    label: getCategoryPath(category.id, categories),
+                                })),
+                            ]}
+                            value={selectedCategoryId}
+                            onChange={setSelectedCategoryId}
+                            showEmptyMessage={categories.length === 0}
+                            emptyMessage="Категорій поки немає."
+                        />
                     </div>
                 </div>
                 <div className="admin-comment-results" aria-live="polite" aria-busy={isCommentsLoading}>

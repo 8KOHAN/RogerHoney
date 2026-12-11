@@ -1,4 +1,5 @@
-import { ArrowIcon } from "./ArrowIcon";
+import { ArrowIcon } from "../icons/ArrowIcon";
+import "./NumericStepper.css";
 
 interface NumericStepperProps {
   value: string;

@@ -1,9 +1,9 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ComplaintPage.css";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { api, readableApiError } from "../../../shared/api/client";
-import { PageCover } from "../../../shared/ui/PageCover";
+import { PageCover } from "../../../shared/ui/layout/PageCover";
 
 interface ComplaintInput {
   full_name: string;

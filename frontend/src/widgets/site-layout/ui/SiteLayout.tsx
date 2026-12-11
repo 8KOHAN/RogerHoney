@@ -1,10 +1,10 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./SiteLayout.css";
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { publicNavigation } from "../../../shared/config/navigation";
-import { UserAvatar } from "../../../shared/ui/UserAvatar";
+import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (

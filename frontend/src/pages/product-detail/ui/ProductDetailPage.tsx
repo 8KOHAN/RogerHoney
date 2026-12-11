@@ -1,5 +1,4 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
-import "../../../shared/ui/EmptyState.css";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ProductDetailPage.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -14,7 +13,7 @@ import {
   getProductComments,
   updateProductComment,
 } from "../../../features/comments/api/commentsApi";
-import { UserAvatar } from "../../../shared/ui/UserAvatar";
+import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 import type { FormEvent } from "react";
 
 function formatAmount(value: string): string {
@@ -176,8 +175,8 @@ export function ProductDetailPage() {
           <span className="product-detail-topline-note">ROGER HONEY <i /> КАТАЛОГ ПРОДУКЦІЇ</span>
         </div>
 
-        {error && <div className="empty-state" role="alert">{error}</div>}
-        {!product && !error && <p className="empty-state" role="status">Завантажуємо інформацію про товар...</p>}
+        {error && <EmptyState role="alert">{error}</EmptyState>}
+        {!product && !error && <EmptyState role="status">Завантажуємо інформацію про товар...</EmptyState>}
 
         {product && (
           <>

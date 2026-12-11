@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { Category } from "../../../entities/category/model/types";
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
-import { NumericStepper } from "../../../shared/ui/NumericStepper";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { NumericStepper } from "../../../shared/ui/forms/NumericStepper";
+import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
 import type {
   Product,
   ProductGalleryOrderItem,
@@ -72,14 +73,12 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
-  const [categoryOpen, setCategoryOpen] = useState(false);
   const [variants, setVariants] = useState<VariantDraft[]>([]);
   const [variantUnit, setVariantUnit] = useState("г");
   const [gallery, setGallery] = useState<GalleryDraft[]>([]);
   const [localError, setLocalError] = useState("");
   const [draggedImageKey, setDraggedImageKey] = useState<string | null>(null);
   const keyCounter = useRef(0);
-  const categoryDropdownRef = useRef<HTMLDivElement | null>(null);
   const previewUrls = useRef(new Set<string>());
 
   const nextKey = (prefix: string) => {
@@ -122,26 +121,6 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
     previewUrls.current.clear();
   }, []);
-
-  useEffect(() => {
-    if (!categoryOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !categoryDropdownRef.current?.contains(event.target)) {
-        setCategoryOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setCategoryOpen(false);
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [categoryOpen]);
 
   const updateVariant = <K extends keyof ProductVariantInput>(key: string, field: K, value: ProductVariantInput[K]) => {
     setVariants((current) => current.map((variant) =>
@@ -364,52 +343,16 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
 
         <div className="admin-field admin-product-category">
           <span id="admin-product-category-label">Категорія *</span>
-          <div className="admin-category-select" ref={categoryDropdownRef}>
-            <button
-              type="button"
-              className="admin-category-select-trigger"
-              aria-label={`Категорія: ${categories.find((item) => String(item.id) === category)?.name ?? "Оберіть категорію"}`}
-              aria-haspopup="listbox"
-              aria-expanded={categoryOpen}
-              aria-controls="admin-product-category-options"
-              aria-required="true"
-              disabled={!categories.length}
-              onClick={() => setCategoryOpen((open) => !open)}
-            >
-              <span className={category ? "" : "is-placeholder"}>
-                {categories.find((item) => String(item.id) === category)?.name ?? "Оберіть категорію"}
-              </span>
-              <span className={`admin-category-select-chevron${categoryOpen ? " is-open" : ""}`} aria-hidden="true" />
-            </button>
-            {categoryOpen && (
-              <div
-                className="admin-category-select-menu"
-                id="admin-product-category-options"
-                role="listbox"
-                aria-labelledby="admin-product-category-label"
-              >
-                {categories.map((item) => {
-                  const isSelected = String(item.id) === category;
-                  return (
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      className={`admin-category-select-option${isSelected ? " is-selected" : ""}`}
-                      key={item.id}
-                      onClick={() => {
-                        setCategory(String(item.id));
-                        setCategoryOpen(false);
-                      }}
-                    >
-                      <span>{item.name}</span>
-                      {isSelected && <span className="admin-category-select-check" aria-hidden="true">✓</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <DropdownSelect
+            className="admin-category-select"
+            options={categories.map((item) => ({ value: String(item.id), label: item.name }))}
+            value={category}
+            onChange={setCategory}
+            placeholder="Оберіть категорію"
+            ariaLabelledBy="admin-product-category-label"
+            required
+            disabled={!categories.length}
+          />
         </div>
       </div>
 

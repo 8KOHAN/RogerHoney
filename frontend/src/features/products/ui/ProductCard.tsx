@@ -1,4 +1,4 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ProductCard.css";
 import { Link } from "react-router-dom";
 import type { Product } from "../../../entities/product/model/types";

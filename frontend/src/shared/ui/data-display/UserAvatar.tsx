@@ -1,5 +1,5 @@
 import "./UserAvatar.css";
-import type { AvatarBackground } from "../../entities/user/model/types";
+import type { AvatarBackground } from "../../../entities/user/model/types";
 
 type UserAvatarProps = {
     background?: AvatarBackground;

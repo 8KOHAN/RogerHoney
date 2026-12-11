@@ -1,6 +1,6 @@
 /* Global styles only. Page and widget styles are imported by their owners. */
 @import "../../shared/styles/Tokens.css";
-@import "../../shared/ui/Typography.css";
+@import "../../shared/styles/Typography.css";
 @import "../../shared/styles/Motion.css";
 @import "../../shared/styles/EditorialImagery.css";
 @import "../../shared/styles/Responsive.css";

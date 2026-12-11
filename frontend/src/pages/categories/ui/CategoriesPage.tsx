@@ -1,13 +1,13 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
-import "../../../shared/ui/SubsectionCards.css";
-import "../../../shared/ui/EmptyState.css";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import "../../../shared/ui/cards/SubsectionCards.css";
 import "./CategoriesPage.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Category } from "../../../entities/category/model/types";
 import { getCategories } from "../../../entities/category/api/categoriesApi";
-import { PageCover } from "../../../shared/ui/PageCover";
+import { PageCover } from "../../../shared/ui/layout/PageCover";
 import { readableApiError } from "../../../shared/api/client";
+import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 
 export function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -44,7 +44,7 @@ export function CategoriesPage() {
           </div>
           {
             loading && (
-              <p className="empty-state">Завантажуємо категорії...</p>
+              <EmptyState role="status">Завантажуємо категорії...</EmptyState>
             )
           }
           {
@@ -54,10 +54,10 @@ export function CategoriesPage() {
           }
           {
             !loading && !error && roots.length === 0 && (
-              <div className="empty-state">
+              <EmptyState>
                 <strong>Категорії ще не додані.</strong>
                 <p>Адміністратор зможе створити їх у панелі керування.</p>
-              </div>
+              </EmptyState>
             )
           }
           <div className="subsection-grid">

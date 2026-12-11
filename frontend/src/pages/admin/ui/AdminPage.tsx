@@ -1,4 +1,4 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAdminCategories } from "../../../features/admin-categories/model/useAdminCategories";
 import { CategoryManagement } from "../../../features/admin-categories/ui/CategoryManagement";

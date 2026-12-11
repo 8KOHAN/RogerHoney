@@ -1,7 +1,7 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ContactsPage.css";
 import { Link } from "react-router-dom";
-import { PageCover } from "../../../shared/ui/PageCover";
+import { PageCover } from "../../../shared/ui/layout/PageCover";
 
 export function ContactsPage() {
   return (
@@ -42,7 +42,7 @@ export function ContactsPage() {
             <div className="contacts-photo-content">
               <span>ROGER HONEY</span>
               <h3>Смак літа<br />у кожній <em>краплі.</em></h3>
-              <Link to="/news/" className="contacts-photo-link">Читати щоденник <span><ArrowIcon direction="up-right" /></span></Link>
+              <Link to="/about/" className="contacts-photo-link">Більше про нас <span><ArrowIcon direction="up-right" /></span></Link>
             </div>
           </aside>
         </div>

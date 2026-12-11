@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { AvatarBackground } from "../../../entities/user/model/types";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { readableApiError } from "../../../shared/api/client";
-import { UserAvatar } from "../../../shared/ui/UserAvatar";
+import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 import "./AccountPage.css";
 
 const backgrounds: { value: AvatarBackground; label: string }[] = [

@@ -1,8 +1,5 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
-import "../../../shared/ui/SubsectionCards.css";
 import "./AboutPage.css";
-import { Link } from "react-router-dom";
-import { PageCover } from "../../../shared/ui/PageCover";
+import { PageCover } from "../../../shared/ui/layout/PageCover";
 
 const principles = [
   ["01", "Турбота про бджіл", "Добробут сімей — основа відповідального бджільництва."],
@@ -64,31 +61,6 @@ export function AboutPage() {
                 </article>
               ))
             }
-          </div>
-        </div>
-      </section>
-      <section className="subsection-links section-space">
-        <div className="wrap">
-          <div className="section-heading">
-            <div>
-              <div className="section-label"><span>04</span> / ДІЗНАТИСЯ БІЛЬШЕ</div>
-              <h2>Ближче до<br /><em>ROGER HONEY.</em></h2>
-            </div>
-            <p>Окремі сторінки про шлях компанії та людей, які працюють на пасіці.</p>
-          </div>
-          <div className="subsection-grid">
-            <Link className="subsection-card reveal" to="/about/history/">
-              <span>01</span>
-              <h3>Історія компанії</h3>
-              <p>Як формується досвід і розвивається пасіка.</p>
-              <b>Відкрити сторінку <ArrowIcon direction="up-right" /></b>
-            </Link>
-            <Link className="subsection-card reveal" to="/about/team/">
-              <span>02</span>
-              <h3>Наша команда</h3>
-              <p>Люди, які щодня дбають про пасіку.</p>
-              <b>Відкрити сторінку <ArrowIcon direction="up-right" /></b>
-            </Link>
           </div>
         </div>
       </section>

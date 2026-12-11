@@ -1,10 +1,7 @@
 /* Image sections: gradients at every edge blend the photo into the page */
 .apiary-film,
 .bee-story,
-.journal-image-break,
-.about-wide-photo,
-.about-ending,
-.last-word {
+.about-wide-photo{
     position: relative;
     display: flex;
     align-items: center;
@@ -18,10 +15,7 @@
 
 .apiary-film::before,
 .bee-story::before,
-.journal-image-break::before,
-.about-wide-photo::before,
-.about-ending::before,
-.last-word::before {
+.about-wide-photo::before{
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -31,10 +25,7 @@
 
 .apiary-film::after,
 .bee-story::after,
-.journal-image-break::after,
-.about-wide-photo::after,
-.about-ending::after,
-.last-word::after {
+.about-wide-photo::after{
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -63,10 +54,7 @@
 
 .film-label,
 .apiary-film-content > span,
-.journal-image-text > span,
-.about-wide-content > span,
-.about-ending-content > span,
-.last-word-content > span {
+.about-wide-content > span{
     display: block;
     color: var(--color-honey-light);
     font-size: 10px;
@@ -76,9 +64,7 @@
 
 .apiary-film h2,
 .bee-story h2,
-.about-wide-content h2,
-.about-ending-content h2,
-.last-word-content h2 {
+.about-wide-content h2{
     max-width: 950px;
     margin-top: 27px;
     font-size: clamp(48px, 7.2vw, 98px);

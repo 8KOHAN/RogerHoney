@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Category } from "../../../entities/category/model/types";
 import type { Product } from "../../../entities/product/model/types";
 import type { ProductInput } from "../../../entities/product/model/types";
@@ -6,6 +6,7 @@ import { ProductForm } from "./ProductForm";
 import { getCatalogSettings, updateCatalogSettings } from "../../../entities/catalog/api/catalogSettingsApi";
 import { readableApiError } from "../../../shared/api/client";
 import { ProductTable } from "./ProductTable";
+import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
 import "./ProductManagement.css";
 
 const PAGE_SIZE_OPTIONS = [6, 9, 12, 18, 24, 36, 48, 60];
@@ -45,8 +46,6 @@ export function ProductManagement(props: ProductManagementProps) {
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsError, setSettingsError] = useState("");
   const [settingsMessage, setSettingsMessage] = useState("");
-  const [pageSizeOpen, setPageSizeOpen] = useState(false);
-  const pageSizeDropdownRef = useRef<HTMLDivElement>(null);
   const pageSizeOptions = Array.from(new Set([...PAGE_SIZE_OPTIONS, savedProductsPerPage])).sort((a, b) => a - b);
 
   useEffect(() => {
@@ -66,26 +65,6 @@ export function ProductManagement(props: ProductManagementProps) {
       });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    if (!pageSizeOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!pageSizeDropdownRef.current?.contains(event.target as Node)) {
-        setPageSizeOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPageSizeOpen(false);
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [pageSizeOpen]);
 
   const saveCatalogSettings = async () => {
     setSettingsSaving(true);
@@ -175,47 +154,17 @@ export function ProductManagement(props: ProductManagementProps) {
               <div className="admin-catalog-settings-controls">
                 <div className="admin-catalog-settings-select">
                   <span id="catalog-page-size-label">Товарів на сторінці</span>
-                  <div className="admin-category-select admin-catalog-settings-dropdown" ref={pageSizeDropdownRef}>
-                    <button
-                      type="button"
-                      className={`admin-category-select-trigger${pageSizeOpen ? " is-open" : ""}`}
-                      aria-haspopup="listbox"
-                      aria-expanded={pageSizeOpen}
-                      aria-labelledby="catalog-page-size-label"
-                      disabled={settingsLoading || settingsSaving}
-                      onClick={() => setPageSizeOpen((open) => !open)}
-                      onKeyDown={(event) => {
-                        if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          setPageSizeOpen(true);
-                        }
-                      }}
-                    >
-                      <span>{formatProductCount(productsPerPage)}</span>
-                      <span className={`admin-category-select-chevron${pageSizeOpen ? " is-open" : ""}`} aria-hidden="true" />
-                    </button>
-                    {pageSizeOpen && (
-                      <div className="admin-category-select-menu admin-catalog-settings-menu" role="listbox" aria-labelledby="catalog-page-size-label">
-                        {pageSizeOptions.map((value) => (
-                          <button
-                            type="button"
-                            key={value}
-                            role="option"
-                            aria-selected={productsPerPage === value}
-                            className={`admin-category-select-option${productsPerPage === value ? " is-selected" : ""}`}
-                            onClick={() => {
-                              setProductsPerPage(value);
-                              setSettingsMessage("");
-                              setPageSizeOpen(false);
-                            }}
-                          >
-                            <span>{formatProductCount(value)}</span>
-                            {productsPerPage === value && <span className="admin-category-select-check" aria-hidden="true">✓</span>}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <DropdownSelect
+                    className="admin-catalog-settings-dropdown"
+                    ariaLabelledBy="catalog-page-size-label"
+                    options={pageSizeOptions.map((value) => ({ value, label: formatProductCount(value) }))}
+                    value={productsPerPage}
+                    onChange={(value) => {
+                      setProductsPerPage(value);
+                      setSettingsMessage("");
+                    }}
+                    disabled={settingsLoading || settingsSaving}
+                  />
                 </div>
                 <button
                   type="button"

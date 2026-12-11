@@ -1,0 +1,55 @@
+/* NumericStepper component styles. */
+.shared-number-stepper {
+    display: grid;
+    min-height: 42px;
+    grid-template-columns: minmax(0, 1fr) 30px;
+}
+
+.shared-number-stepper > input {
+    min-width: 0;
+    min-height: 42px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.shared-number-stepper-buttons {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    overflow: hidden;
+    border: 1px solid rgba(236, 190, 107, .2);
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+    background: #1d160e;
+}
+
+.shared-number-stepper-buttons button {
+    display: grid;
+    min-width: 0;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e6c77e;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+}
+
+.shared-number-stepper-buttons button + button {
+    border-top: 1px solid rgba(236, 190, 107, .12);
+}
+
+.shared-number-stepper-buttons button:hover:not(:disabled) {
+    background: rgba(236, 190, 107, .12);
+    color: #ffe5a7;
+}
+
+.shared-number-stepper-buttons button:disabled {
+    color: #64523a;
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.shared-number-stepper-buttons .shared-arrow-icon {
+    width: 13px;
+    height: 13px;
+}

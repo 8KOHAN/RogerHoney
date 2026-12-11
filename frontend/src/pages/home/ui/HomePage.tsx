@@ -1,31 +1,7 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
-import "../../../shared/ui/SubsectionCards.css";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import "../../../shared/ui/cards/SubsectionCards.css";
 import "./HomePage.css";
 import { Link } from "react-router-dom";
-
-const journalItems = [
-  {
-    number: "01",
-    meta: "СЕЗОННІСТЬ",
-    category: "ВЕСНА",
-    title: "Перші теплі дні на пасіці",
-    description: "Після зимового спокою бджоли поступово повертаються до активного життя.",
-  },
-  {
-    number: "02",
-    meta: "СПОСТЕРЕЖЕННЯ",
-    category: "БДЖОЛИ",
-    title: "Життя всередині вулика",
-    description: "Знайомство з організацією бджолиної сім'ї та щоденною роботою її мешканців.",
-  },
-  {
-    number: "03",
-    meta: "ПРОДУКТИ ПАСІКИ",
-    category: "МЕД",
-    title: "Від квітки до меду",
-    description: "Нектар, стільники та уважна праця — шлях до знайомого золотого смаку.",
-  },
-];
 
 export function HomePage() {
   return (
@@ -39,7 +15,7 @@ export function HomePage() {
           <p className="hero-description reveal">Світ бджіл, аромат квітів, тепло сонця і щоденна праця, яка перетворюється на щось по-справжньому особливе.</p>
           <div className="hero-actions reveal">
             <a href="#our-world" className="button button-honey">Відкрити наш світ <span><ArrowIcon direction="down-right" /></span></a>
-            <Link to="/about/" className="hero-text-link">Історія пасіки <span><ArrowIcon direction="up-right" /></span></Link>
+            <Link to="/about/" className="hero-text-link">Про нашу пасіку <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
         </div>
         <div className="hero-vertical">A LITTLE WORLD OF BEES</div>
@@ -75,7 +51,7 @@ export function HomePage() {
           <span className="film-label">02 / ТАМ, ДЕ ВСЕ ПОЧИНАЄТЬСЯ</span>
           <h2>Тиша пасіки.<br /><em>Мільйони маленьких справ.</em></h2>
           <p>Кожна бджолина сім'я живе своїм ритмом. І кожен день на пасіці — це нова історія.</p>
-          <Link to="/apiaries/" className="underlined-link">Зазирнути на пасіку <span><ArrowIcon direction="up-right" /></span></Link>
+          <Link to="/about/" className="underlined-link">Більше про нашу пасіку <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
         <div className="film-caption">ROGER HONEY / THE LIFE OF AN APIARY</div>
       </section>
@@ -107,7 +83,7 @@ export function HomePage() {
                 <b><ArrowIcon direction="up-right" /></b>
               </div>
             </Link>
-            <Link to="/news/" className="product-card product-bees reveal">
+            <Link to="/about/" className="product-card product-bees reveal">
               <span className="product-index">03 / BEES</span>
               <div className="product-card-content">
                 <span>СЕРЦЕ ПАСІКИ</span>
@@ -126,44 +102,14 @@ export function HomePage() {
           <span className="film-label">04 / THE LITTLE WORKERS</span>
           <h2>Маленька бджола.<br /><em>Величезний світ.</em></h2>
           <p>Їхня праця майже непомітна. Але без неї світ навколо нас був би зовсім іншим.</p>
-          <Link to="/news/" className="button button-light">Дослідити світ бджіл <span><ArrowIcon direction="up-right" /></span></Link>
-        </div>
-      </section>
-      <section className="news-section section-space">
-        <div className="wrap">
-          <div className="section-heading reveal">
-            <div>
-              <div className="section-label"><span>05</span> / ЩОДЕННИК ПАСІКИ</div>
-              <h2>Історії з<br /><em>нашого світу.</em></h2>
-            </div>
-            <p>Нотатки, сезонні спостереження та цікаві факти про бджіл і пасічництво.</p>
-          </div>
-          <div className="news-list">
-            {
-              journalItems.map((item) => (
-                <article className="news-entry reveal" key={item.number}>
-                  <span className="news-entry-number">{item.number}</span>
-                  <div className="news-entry-body">
-                    <div className="news-meta">
-                      <time>{item.meta}</time>
-                      <span>{item.category}</span>
-                    </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
-                  </div>
-                  <span className="news-entry-arrow"><ArrowIcon direction="up-right" /></span>
-                </article>
-              ))
-            }
-          </div>
-          <Link to="/news/" className="underlined-link">Усі нотатки <span><ArrowIcon direction="up-right" /></span></Link>
+          <Link to="/about/" className="button button-light">Дізнатися більше <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
       <section className="home-values-section section-space">
         <div className="wrap">
           <div className="section-heading">
             <div>
-              <div className="section-label"><span>06</span> / НАШІ ОРІЄНТИРИ</div>
+              <div className="section-label"><span>05</span> / НАШІ ОРІЄНТИРИ</div>
               <h2>Принципи, що<br /><em>ведуть уперед.</em></h2>
             </div>
             <p>Коротко про те, що важливо у щоденній роботі пасіки.</p>

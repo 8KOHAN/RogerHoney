@@ -1,15 +1,17 @@
-import { ArrowIcon } from "../../../shared/ui/ArrowIcon";
-import "../../../shared/ui/EmptyState.css";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ProductPage.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import type { Product } from "../../../entities/product/model/types";
 import type { Category } from "../../../entities/category/model/types";
+import { getCategoryPath } from "../../../entities/category/lib/getCategoryPath";
 import { getProducts } from "../../../entities/product/api/productsApi";
 import { getCategories } from "../../../entities/category/api/categoriesApi";
 import { getCatalogSettings } from "../../../entities/catalog/api/catalogSettingsApi";
 import { ProductCard } from "../../../features/products/ui/ProductCard";
-import { PageCover } from "../../../shared/ui/PageCover";
+import { PageCover } from "../../../shared/ui/layout/PageCover";
+import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
+import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 import { readableApiError } from "../../../shared/api/client";
 
 const DEFAULT_PRODUCTS_PER_PAGE = 12;
@@ -30,36 +32,13 @@ export function ProductsPage() {
   const [error, setError] = useState("");
   const [productsPerPage, setProductsPerPage] = useState(DEFAULT_PRODUCTS_PER_PAGE);
   const [currentPage, setCurrentPage] = useState(1);
-  const [categoryOpen, setCategoryOpen] = useState(false);
   const productGridRef = useRef<HTMLDivElement>(null);
-  const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category") ?? "all";
 
   const selectCategory = (categoryId: string) => {
     setSearchParams(categoryId === "all" ? {} : { category: categoryId });
-    setCategoryOpen(false);
   };
-
-  useEffect(() => {
-    if (!categoryOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !categoryDropdownRef.current?.contains(event.target)) {
-        setCategoryOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setCategoryOpen(false);
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [categoryOpen]);
 
   useEffect(() => {
     let active = true;
@@ -104,25 +83,6 @@ export function ProductsPage() {
     return included;
   }, [categories, selectedCategory]);
 
-  const getCategoryLabel = (categoryId: number): string => {
-    const category = categories.find((item) => item.id === categoryId);
-    if (!category) return "Категорію не знайдено";
-
-    const names = [category.name];
-    let parentId = category.parent;
-    while (parentId !== null) {
-      const parent = categories.find((item) => item.id === parentId);
-      if (!parent) break;
-      names.unshift(parent.name);
-      parentId = parent.parent;
-    }
-    return names.join(" / ");
-  };
-
-  const selectedCategoryLabel = selectedCategory === "all"
-    ? "Усі товари"
-    : getCategoryLabel(Number(selectedCategory));
-
   const visibleProducts = matchingCategoryIds === null
     ? products
     : products.filter((product) => (product.categories ?? []).some((categoryId) => matchingCategoryIds.has(categoryId)));
@@ -162,67 +122,26 @@ export function ProductsPage() {
           <div className="catalog-toolbar">
             <div className="catalog-category-filter">
               <span className="catalog-filter-label" id="catalog-category-label">Категорія</span>
-              <div className="catalog-category-select" ref={categoryDropdownRef}>
-                <button
-                  type="button"
-                  className={`catalog-category-select-trigger${categoryOpen ? " is-open" : ""}`}
-                  aria-haspopup="listbox"
-                  aria-expanded={categoryOpen}
-                  aria-labelledby="catalog-category-label"
-                  aria-controls="catalog-category-options"
-                  onClick={() => setCategoryOpen((open) => !open)}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setCategoryOpen(true);
-                    }
-                  }}
-                >
-                  <span>{selectedCategoryLabel}</span>
-                  <span className={`catalog-category-select-chevron${categoryOpen ? " is-open" : ""}`} aria-hidden="true" />
-                </button>
-                {categoryOpen && (
-                  <div
-                    className="catalog-category-select-menu"
-                    id="catalog-category-options"
-                    role="listbox"
-                    aria-labelledby="catalog-category-label"
-                  >
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={selectedCategory === "all"}
-                      className={`catalog-category-select-option${selectedCategory === "all" ? " is-selected" : ""}`}
-                      onClick={() => selectCategory("all")}
-                    >
-                      <span>Усі товари</span>
-                      {selectedCategory === "all" && <span className="catalog-category-select-check" aria-hidden="true">✓</span>}
-                    </button>
-                    {categories.map((category) => {
-                      const isSelected = selectedCategory === String(category.id);
-                      return (
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          className={`catalog-category-select-option${isSelected ? " is-selected" : ""}`}
-                          key={category.id}
-                          onClick={() => selectCategory(String(category.id))}
-                        >
-                          <span>{getCategoryLabel(category.id)}</span>
-                          {isSelected && <span className="catalog-category-select-check" aria-hidden="true">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <DropdownSelect
+                className="catalog-category-select"
+                ariaLabelledBy="catalog-category-label"
+                options={[
+                  { value: "all", label: "Усі товари" },
+                  ...categories.map((category) => ({
+                    value: String(category.id),
+                    label: getCategoryPath(category.id, categories),
+                  })),
+                ]}
+                value={selectedCategory}
+                onChange={selectCategory}
+                placeholder={selectedCategory === "all" ? "Усі товари" : getCategoryPath(Number(selectedCategory), categories)}
+              />
             </div>
             <Link className="underlined-link" to="/products/categories/">Переглянути категорії <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
           {
             loading && (
-              <p className="empty-state" role="status">Завантажуємо каталог...</p>
+              <EmptyState role="status">Завантажуємо каталог...</EmptyState>
             )
           }
           {
@@ -232,10 +151,10 @@ export function ProductsPage() {
           }
           {
             !loading && !error && visibleProducts.length === 0 && (
-              <div className="empty-state">
+              <EmptyState>
                 <strong>Каталог поки порожній.</strong>
                 <p>Товари з'являться тут після додавання адміністратором.</p>
-              </div>
+              </EmptyState>
             )
           }
           <div className="catalog-grid" ref={productGridRef}>

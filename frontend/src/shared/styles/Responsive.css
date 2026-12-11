@@ -93,7 +93,6 @@
 
     .intro-layout,
     .about-intro-grid,
-    .beekeeper-grid,
     .contacts-grid {
         grid-template-columns: 1fr 1fr;
         gap: 38px;
@@ -101,7 +100,6 @@
 
     .intro-layout h2,
     .about-intro-title h2,
-    .beekeeper-copy h2,
     .contacts-main h2 {
         font-size: clamp(42px, 6vw, 65px);
     }
@@ -282,7 +280,6 @@
 
     .intro-layout,
     .about-intro-grid,
-    .beekeeper-grid,
     .contacts-grid,
     .philosophy-grid {
         grid-template-columns: 1fr;
@@ -295,7 +292,6 @@
 
     .intro-layout h2,
     .about-intro-title h2,
-    .beekeeper-copy h2,
     .contacts-main h2 {
         font-size: clamp(44px, 10.8vw, 65px);
     }
@@ -305,8 +301,7 @@
     }
 
     .intro-copy .intro-lead,
-    .about-intro-copy .about-lead,
-    .beekeeper-copy .beekeeper-lead {
+    .about-intro-copy .about-lead{
         font-size: 21px;
     }
 
@@ -329,9 +324,7 @@
 
     .apiary-film h2,
     .bee-story h2,
-    .about-wide-content h2,
-    .about-ending-content h2,
-    .last-word-content h2 {
+    .about-wide-content h2{
         margin-top: 21px;
         font-size: clamp(42px, 10vw, 64px);
     }
@@ -388,57 +381,26 @@
         font-size: 16px;
     }
 
-    .journal-item,
-    .news-entry {
-        grid-template-columns: 30px minmax(0, 1fr) 30px;
-        gap: 13px;
-        padding-block: 23px;
-    }
+    
 
-    .journal-item:hover {
-        padding-inline: 5px;
-    }
+    
 
-    .journal-details h3,
-    .news-entry-body h3 {
-        font-size: 24px;
-    }
+    
 
-    .journal-details p,
-    .news-entry-body p {
-        font-size: 11px;
-    }
+    
 
-    .journal-meta,
-    .news-meta {
-        gap: 8px;
-        font-size: 8px;
-        line-height: 1.6;
-    }
+    
 
-    .journal-arrow,
-    .news-entry-arrow {
-        width: 30px;
-        height: 30px;
-        font-size: 14px;
-    }
+    
 
-    .last-word {
-        min-height: 560px;
-        padding-block: 100px 125px;
-        background-position: 58% center;
-    }
+    
 
-    .last-word-content {
-        padding-block: 20px;
-    }
+    
 
-    .last-word-content>span,
+    
     .film-label,
     .apiary-film-content>span,
-    .journal-image-text>span,
-    .about-wide-content>span,
-    .about-ending-content>span {
+    .about-wide-content>span{
         font-size: 8px;
         letter-spacing: 0.13em;
     }
@@ -468,11 +430,9 @@
         font-size: 13px;
     }
 
-    .news-entry {
-        padding-block: 26px;
-    }
+    
 
-    .journal-image-break,
+    
     .about-wide-photo {
         min-height: 480px;
         padding-block: 85px;
@@ -484,7 +444,6 @@
     }
 
     .about-intro-copy p,
-    .beekeeper-copy p,
     .intro-copy p {
         font-size: 13px;
     }
@@ -507,24 +466,13 @@
         font-size: 11px;
     }
 
-    .about-ending {
-        min-height: 490px;
-        padding-block: 90px;
-    }
+    
 
-    .beekeeper-photo {
-        min-height: 490px;
-        border-radius: 18px;
-        background-position: 55% center;
-    }
+    
 
-    .beekeeper-copy h2 {
-        margin-top: 21px;
-    }
+    
 
-    .beekeeper-values h2 {
-        font-size: clamp(42px, 10vw, 61px);
-    }
+    
 
     .value-grid {
         grid-template-columns: 1fr;
@@ -544,19 +492,11 @@
         font-size: 29px;
     }
 
-    .person-row {
-        grid-template-columns: 50px minmax(0, 1fr) 24px;
-        gap: 14px;
-    }
+    
 
-    .person-row>span {
-        width: 46px;
-        height: 46px;
-    }
+    
 
-    .person-row h3 {
-        font-size: 22px;
-    }
+    
 
     .contacts-grid {
         gap: 45px;
@@ -630,16 +570,9 @@
         line-height: 1.8;
     }
 
-    .journal-item,
-    .news-entry {
-        grid-template-columns: 24px minmax(0, 1fr) 28px;
-        gap: 10px;
-    }
+    
 
-    .journal-details h3,
-    .news-entry-body h3 {
-        font-size: 22px;
-    }
+    
 }
 
 /* Respect operating-system accessibility preferences. */

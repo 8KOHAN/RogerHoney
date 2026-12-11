@@ -87,23 +87,10 @@
     transform: rotate(45deg);
 }
 
-.about-ending {
-    min-height: clamp(450px, 58vw, 700px);
-    justify-content: center;
-    padding: 120px var(--page-gutter);
-    text-align: center;
-    background-image: url("https://images.unsplash.com/photo-1756830034149-d689f10857a1?auto=format&fit=crop&w=2200&q=85");
-    background-position: center 53%;
-}
 
-.about-ending::before {
-    background: rgba(17, 10, 5, 0.5);
-}
 
-.about-ending-content {
-    width: min(1000px, 100%);
-}
 
-.about-ending-content h2 {
-    margin-inline: auto;
-}
+
+
+
+

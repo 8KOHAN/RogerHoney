@@ -70,8 +70,15 @@
 }
 
 @keyframes statusPulse {
-    0% { transform: scale(0.65); opacity: 0.9; }
-    100% { transform: scale(1.7); opacity: 0; }
+    0% {
+        transform: scale(0.65);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
 }
 
 .home-hero h1 {
@@ -199,7 +206,6 @@
 
 .intro-layout h2,
 .about-intro-title h2,
-.beekeeper-copy h2,
 .contacts-main h2 {
     font-size: clamp(46px, 6.2vw, 84px);
 }
@@ -219,7 +225,6 @@
 
 .intro-copy p,
 .about-intro-copy p,
-.beekeeper-copy p,
 .contacts-description {
     color: var(--color-muted);
     font-size: 14px;
@@ -227,8 +232,7 @@
 }
 
 .intro-copy .intro-lead,
-.about-intro-copy .about-lead,
-.beekeeper-copy .beekeeper-lead {
+.about-intro-copy .about-lead {
     color: var(--color-text-soft);
     font-family: var(--font-serif);
     font-size: clamp(19px, 2.2vw, 25px);
@@ -335,7 +339,7 @@
     letter-spacing: 0.16em;
 }
 
-.product-card-content > span {
+.product-card-content>span {
     color: var(--color-honey-light);
     font-size: 9px;
     font-weight: 800;
@@ -445,7 +449,7 @@
     padding-top: 0;
 }
 
-.philosophy-line > span {
+.philosophy-line>span {
     padding-top: 5px;
     color: var(--color-honey);
     font-size: 10px;
@@ -469,35 +473,17 @@
 }
 
 /* Final home image */
-.last-word {
-    min-height: clamp(530px, 68vw, 780px);
-    justify-content: center;
-    padding: 130px var(--page-gutter) 160px;
-    text-align: center;
-    background-image: url("https://images.unsplash.com/photo-1756830034149-d689f10857a1?auto=format&fit=crop&w=2200&q=85");
-    background-position: center 46%;
-}
 
-.last-word::before {
-    background: linear-gradient(180deg, rgba(21, 14, 8, 0.6), rgba(21, 14, 8, 0.25) 28%, rgba(21, 14, 8, 0.72));
-}
 
-.last-word::after {
-    background: linear-gradient(180deg, var(--color-bg) 0%, transparent 24%, transparent 68%, var(--color-bg) 100%);
-}
 
-.last-word-content {
-    width: min(900px, 100%);
-    padding-block: 50px;
-}
 
-.last-word-content h2 {
-    margin-inline: auto;
-}
 
-.last-word-content .button {
-    margin-top: 34px;
-}
+
+
+
+
+
+
 
 .home-values-section {
     background: var(--color-bg-soft);
@@ -522,7 +508,7 @@
     gap: 22px;
 }
 
-.home-value-card > span {
+.home-value-card>span {
     color: var(--color-honey);
     font-size: 11px;
     font-weight: 800;
