@@ -1,5 +1,7 @@
 тут знаходятся базові команди які я використовую в консолі
 
+### Git ###
+
 git add .
 git commit -m ""
 git commit -m "merge"
@@ -12,7 +14,7 @@ git archive --format=zip --output=archive.zip HEAD
 npm run dev
 
 
-### DJANGO ###
+### Django ###
 
 python manage.py runserver
 python manage.py createsuperuser
@@ -29,7 +31,7 @@ pip install -r requirements.txt
 pip install django
 
 
-### VIRTUAL ENVIRONMENT ###
+### Virtual environment ###
 
 python -m venv .venv
 .venv\Scripts\Activate.ps1
