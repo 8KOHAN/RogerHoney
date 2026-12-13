@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Category } from "../../../entities/category/model/types";
 import { getCategories } from "../../../entities/category/api/categoriesApi";
-import { PageCover } from "../../../shared/ui/layout/PageCover";
+import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 import { readableApiError } from "../../../shared/api/client";
 import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 

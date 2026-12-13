@@ -9,8 +9,8 @@ import { getProducts } from "../../../entities/product/api/productsApi";
 import { getCategories } from "../../../entities/category/api/categoriesApi";
 import { getCatalogSettings } from "../../../entities/catalog/api/catalogSettingsApi";
 import { ProductCard } from "../../../features/products/ui/ProductCard";
-import { PageCover } from "../../../shared/ui/layout/PageCover";
-import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
+import { PageCover } from "../../../shared/ui/page-cover/PageCover";
+import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 import { readableApiError } from "../../../shared/api/client";
 

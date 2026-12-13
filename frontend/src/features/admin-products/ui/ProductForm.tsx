@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { Category } from "../../../entities/category/model/types";
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
-import { NumericStepper } from "../../../shared/ui/forms/NumericStepper";
-import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
+import { NumericStepper } from "../../../shared/ui/numeric-stepper/NumericStepper";
+import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 import type {
   Product,
   ProductGalleryOrderItem,

@@ -12,7 +12,7 @@ import {
 } from "../api/commentsApi";
 import { readableApiError } from "../../../shared/api/client";
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
-import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
+import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 import "./CommentManagement.css";
 
 export function CommentManagement() {

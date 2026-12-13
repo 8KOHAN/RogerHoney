@@ -3,7 +3,7 @@ import "./ComplaintPage.css";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { api, readableApiError } from "../../../shared/api/client";
-import { PageCover } from "../../../shared/ui/layout/PageCover";
+import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 
 interface ComplaintInput {
   full_name: string;

@@ -1,5 +1,5 @@
 import "./AboutPage.css";
-import { PageCover } from "../../../shared/ui/layout/PageCover";
+import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 
 const principles = [
   ["01", "Турбота про бджіл", "Добробут сімей — основа відповідального бджільництва."],

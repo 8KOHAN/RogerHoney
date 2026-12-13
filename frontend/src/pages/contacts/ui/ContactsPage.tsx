@@ -1,7 +1,7 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ContactsPage.css";
 import { Link } from "react-router-dom";
-import { PageCover } from "../../../shared/ui/layout/PageCover";
+import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 
 export function ContactsPage() {
   return (

@@ -6,7 +6,7 @@ import { ProductForm } from "./ProductForm";
 import { getCatalogSettings, updateCatalogSettings } from "../../../entities/catalog/api/catalogSettingsApi";
 import { readableApiError } from "../../../shared/api/client";
 import { ProductTable } from "./ProductTable";
-import { DropdownSelect } from "../../../shared/ui/forms/DropdownSelect";
+import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 import "./ProductManagement.css";
 
 const PAGE_SIZE_OPTIONS = [6, 9, 12, 18, 24, 36, 48, 60];
