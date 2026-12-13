@@ -34,6 +34,7 @@ class AccountSessionApiTests(TestCase):
             "/api/auth/login/",
             {"identifier": self.user.username, "password": "incorrect-password"},
             format="json",
+            HTTP_X_LANGUAGE="uk",
         )
 
         self.assertEqual(response.status_code, 401)

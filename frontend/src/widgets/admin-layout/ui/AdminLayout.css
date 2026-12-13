@@ -298,3 +298,7 @@
          font-size: 8px
      }
  }
+
+.admin-topbar-actions .language-switcher {
+    margin-inline-end: 2px;
+}

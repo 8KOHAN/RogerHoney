@@ -2,14 +2,15 @@
 
 git add .
 git commit -m ""
-git commit -m "merge"
 git push
 git pull
+git commit -m "merge"
 git archive --format=zip --output=archive.zip HEAD
 
 
 ### npm ###
 
+npm install
 npm run dev
 
 

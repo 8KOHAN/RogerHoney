@@ -1,17 +1,21 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./SiteLayout.css";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "../../../shared/i18n/ui/LanguageSwitcher";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { publicNavigation } from "../../../shared/config/navigation";
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 
 function Brand({ footer = false }: { footer?: boolean }) {
+  const { t } = useTranslation();
+
   return (
     <Link
       to="/"
       className={`brand${footer ? " brand-footer" : ""}`}
-      aria-label="ROGER HONEY — головна сторінка"
+      aria-label={t("nav.brandHome")}
     >
       <span className="brand-icon" aria-hidden="true">
         <svg viewBox="0 0 50 50" fill="none">
@@ -25,12 +29,13 @@ function Brand({ footer = false }: { footer?: boolean }) {
           />
         </svg>
       </span>
-      <span className="brand-text">ROGER <span>HONEY</span><small>FROM THE WORLD OF BEES</small></span>
+      <span className="brand-text">ROGER <span>HONEY</span><small>{t("common.brandTagline")}</small></span>
     </Link>
   );
 }
 
 export function SiteLayout() {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const { user, logout } = useAuth();
@@ -120,7 +125,7 @@ export function SiteLayout() {
       await logout();
       navigate("/login", { replace: true });
     } catch {
-      setLogoutError("Не вдалося завершити сеанс. Перевірте з'єднання та спробуйте ще раз.");
+      setLogoutError(t("common.errorLogout"));
     }
   };
 
@@ -137,7 +142,7 @@ export function SiteLayout() {
           <button
             className={`menu-toggle${menuOpen ? " is-open" : ""}`}
             type="button"
-            aria-label={menuOpen ? "Закрити меню" : "Відкрити меню"}
+            aria-label={menuOpen ? t("common.closeMenu") : t("common.openMenu")}
             aria-expanded={menuOpen}
             aria-controls="main-navigation"
             onClick={() => setMenuOpen((value) => !value)}
@@ -148,7 +153,7 @@ export function SiteLayout() {
           <nav
             className={`main-nav${menuOpen ? " is-open" : ""}`}
             id="main-navigation"
-            aria-label="Головна навігація"
+            aria-label={t("nav.mainAria")}
           >
             {
               publicNavigation.map((item) => (
@@ -157,7 +162,7 @@ export function SiteLayout() {
                   className={activeLink(item.activeRoot, location.pathname) ? "is-active" : ""}
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
-                >{item.label}
+                >{t(item.labelKey)}
                 </Link>
               ))
             }
@@ -167,21 +172,23 @@ export function SiteLayout() {
                   className={activeLink("/admin", location.pathname) ? "is-active" : ""}
                   to="/admin/"
                   onClick={() => setMenuOpen(false)}
-                >Адмін-панель</Link>
+                >{t("nav.admin")}</Link>
               )
             }
             <Link className="nav-account" to="/account/" onClick={() => setMenuOpen(false)}>
               <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
-              <span>Особистий кабінет</span>
+              <span>{t("nav.account")}</span>
             </Link>
-            <button className="nav-logout" type="button" onClick={() => void handleLogout()}>Вийти із системи <span><ArrowIcon direction="up-right" /></span></button>
+            <LanguageSwitcher className="language-switcher--mobile" />
+            <button className="nav-logout" type="button" onClick={() => void handleLogout()}>{t("nav.logout")} <span><ArrowIcon direction="up-right" /></span></button>
           </nav>
           <div className="header-user-actions">
-            <Link className="header-profile-link" to="/account/" aria-label="Відкрити особистий кабінет" title="Особистий кабінет">
+            <LanguageSwitcher className="language-switcher--desktop" />
+            <Link className="header-profile-link" to="/account/" aria-label={t("nav.accountAria")} title={t("nav.account")}>
               <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
               <span className="header-user-name" title={user?.email}>{user?.first_name || user?.username}</span>
             </Link>
-            <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>Вийти <span><ArrowIcon direction="up-right" /></span>
+            <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>{t("nav.logoutShort")} <span><ArrowIcon direction="up-right" /></span>
             </button>
           </div>
         </header>
@@ -197,18 +204,18 @@ export function SiteLayout() {
           <div className="footer-main wrap">
             <div className="footer-brand">
               <Brand footer />
-              <p>Маленька пасіка. Велика любов до своєї справи.</p>
+              <p>{t("footer.tagline")}</p>
             </div>
             <div className="footer-contact">
-              <span className="footer-label">Є ПИТАННЯ АБО ХОЧЕТЕ ЗАМОВИТИ?</span>
+              <span className="footer-label">{t("footer.question")}</span>
               <Link to="/contacts/" className="footer-link">
-                Зв’язатися з нами <span><ArrowIcon direction="up-right" /></span>
+                {t("footer.contact")} <span><ArrowIcon direction="up-right" /></span>
               </Link>
             </div>
           </div>
           <div className="footer-bottom wrap">
-            <span>© 2026 ROGER HONEY. Усі права захищено.</span>
-            <span>Одеська область, Україна</span>
+            <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
+            <span>{t("footer.location")}</span>
           </div>
         </footer>
       </div>

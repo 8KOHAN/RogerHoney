@@ -101,3 +101,54 @@
     grid-column: 1 / -1;
   }
 }
+
+.admin-translation-editor {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(236, 190, 107, 0.14);
+  border-radius: 10px;
+  background: rgba(10, 8, 5, 0.25);
+}
+
+.admin-translation-editor-heading h4 {
+  margin: 0 0 6px;
+  color: #f0e4d0;
+  font-size: 13px;
+}
+
+.admin-translation-editor-heading p {
+  margin: 0;
+  color: #9e8d76;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.admin-translation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-translation-tabs button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(236, 190, 107, 0.2);
+  border-radius: 7px;
+  background: transparent;
+  color: #c8b79f;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.admin-translation-tabs button.is-active {
+  border-color: #c9963d;
+  background: rgba(225, 177, 83, 0.12);
+  color: #f5d48e;
+}
+
+.admin-translation-fields {
+  display: grid;
+  gap: 14px;
+}

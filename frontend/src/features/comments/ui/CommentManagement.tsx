@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Category } from "../../../entities/category/model/types";
 import { getCategoryPath } from "../../../entities/category/lib/getCategoryPath";
 import type { CommentPermissionUser } from "../../../entities/user/model/types";
@@ -16,6 +17,8 @@ import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelec
 import "./CommentManagement.css";
 
 export function CommentManagement() {
+    const { t, i18n } = useTranslation();
+    const locale = i18n.resolvedLanguage === "uk" ? "uk-UA" : "en-US";
     const [comments, setComments] = useState<ProductComment[]>([]);
     const [users, setUsers] = useState<CommentPermissionUser[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
@@ -68,14 +71,14 @@ export function CommentManagement() {
     }, [supportReloadKey]);
 
     const removeComment = async (comment: ProductComment) => {
-        if (!window.confirm(`Видалити коментар користувача «${comment.author_name}» до товару «${comment.product_name}»?`)) return;
+        if (!window.confirm(t("adminComments.deleteConfirm", { author: comment.author_name, product: comment.product_name }))) return;
         setBusyId(comment.id);
         setError("");
         setNotice("");
         try {
             await deleteProductComment(comment.id);
             setComments((current) => current.filter((item) => item.id !== comment.id));
-            setNotice("Коментар видалено.");
+            setNotice(t("adminComments.deleted"));
         } catch (requestError) {
             setError(readableApiError(requestError));
         } finally {
@@ -91,8 +94,8 @@ export function CommentManagement() {
             const updated = await updateCommentPermission(user.id, !user.can_comment);
             setUsers((current) => current.map((item) => item.id === updated.id ? updated : item));
             setNotice(updated.can_comment
-                ? `Користувачу «${updated.display_name}» знову дозволено коментувати.`
-                : `Користувачу «${updated.display_name}» вимкнено можливість коментувати.`);
+                ? t("adminComments.allowedAgain", { name: updated.display_name })
+                : t("adminComments.blockedNow", { name: updated.display_name }));
         } catch (requestError) {
             setError(readableApiError(requestError));
         } finally {
@@ -109,9 +112,9 @@ export function CommentManagement() {
         <section className="admin-comment-management">
             <div className="admin-page-heading">
                 <div>
-                    <span className="admin-kicker">СПІЛЬНОТА / МОДЕРАЦІЯ</span>
-                    <h1>Коментарі<span>.</span></h1>
-                    <p>Керуйте відгуками під товарами та правами користувачів на коментування.</p>
+                    <span className="admin-kicker">{t("adminComments.kicker")}</span>
+                    <h1>{t("adminComments.title")}<span>.</span></h1>
+                    <p>{t("adminComments.description")}</p>
                 </div>
                 <button
                     type="button"
@@ -119,7 +122,7 @@ export function CommentManagement() {
                     onClick={refreshLists}
                     disabled={isCommentsLoading || isUsersLoading}
                 >
-                    Оновити список
+                    {t("adminComments.refresh")}
                 </button>
             </div>
 
@@ -129,34 +132,34 @@ export function CommentManagement() {
             <section className="admin-comment-panel admin-comment-publications-panel">
                 <div className="admin-comment-panel-heading">
                     <div>
-                        <span className="admin-kicker">ПУБЛІКАЦІЇ</span>
-                        <h2>Коментарі <small>{isCommentsLoading ? "…" : comments.length}</small></h2>
+                        <span className="admin-kicker">{t("adminComments.publications")}</span>
+                        <h2>{t("adminComments.title")} <small>{isCommentsLoading ? "…" : comments.length}</small></h2>
                     </div>
                     <div className="admin-comment-filter">
-                        <span className="admin-comment-filter-label" id="admin-comment-filter-label">ФІЛЬТР ЗА КАТЕГОРІЄЮ</span>
+                        <span className="admin-comment-filter-label" id="admin-comment-filter-label">{t("adminComments.filter")}</span>
                         <DropdownSelect
                             className="admin-comment-filter-select"
                             ariaLabelledBy="admin-comment-filter-label"
                             options={[
-                                { value: null, label: "Усі категорії" },
+                                { value: null, label: t("common.allCategories") },
                                 ...categories.map((category) => ({
                                     value: category.id,
-                                    label: getCategoryPath(category.id, categories),
+                                    label: getCategoryPath(category.id, categories, i18n.resolvedLanguage, t("catalog.categoryNotFound")),
                                 })),
                             ]}
                             value={selectedCategoryId}
-                            onChange={setSelectedCategoryId}
+                            onChange={(value) => setSelectedCategoryId(value === null ? null : Number(value))}
                             showEmptyMessage={categories.length === 0}
-                            emptyMessage="Категорій поки немає."
+                            emptyMessage={t("adminComments.emptyCategories")}
                         />
                     </div>
                 </div>
                 <div className="admin-comment-results" aria-live="polite" aria-busy={isCommentsLoading}>
-                    {isCommentsLoading ? <p className="admin-comment-empty">Завантажуємо коментарі…</p> : comments.length === 0 ? (
+                    {isCommentsLoading ? <p className="admin-comment-empty">{t("adminComments.loading")}</p> : comments.length === 0 ? (
                         <p className="admin-comment-empty">
                             {selectedCategoryId === null
-                                ? "Коментарів поки немає."
-                                : "У цій категорії коментарів поки немає."}
+                                ? t("adminComments.empty")
+                                : t("adminComments.emptyInCategory")}
                         </p>
                     ) : (
                         <div className="admin-comment-list">
@@ -167,12 +170,12 @@ export function CommentManagement() {
                                         <div className="admin-comment-row-meta">
                                             <strong>{comment.author_name}</strong>
                                             <span>{comment.product_name}</span>
-                                            <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString("uk-UA", { dateStyle: "medium", timeStyle: "short" })}</time>
+                                            <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</time>
                                         </div>
                                         <p>{comment.text}</p>
                                     </div>
-                                    <button type="button" className="admin-comment-delete" onClick={() => void removeComment(comment)} disabled={busyId === comment.id} aria-label="Видалити коментар">
-                                        {busyId === comment.id ? "…" : "Видалити"}
+                                    <button type="button" className="admin-comment-delete" onClick={() => void removeComment(comment)} disabled={busyId === comment.id} aria-label={t("adminComments.deleteComment")}>
+                                        {busyId === comment.id ? "…" : t("adminComments.delete")}
                                     </button>
                                 </article>
                             ))}
@@ -183,16 +186,16 @@ export function CommentManagement() {
 
             <section className="admin-comment-panel admin-comment-users-panel">
                 <div className="admin-comment-panel-heading">
-                    <div><span className="admin-kicker">ПРАВА ДОСТУПУ</span><h2>Користувачі <small>{isUsersLoading ? "…" : users.length}</small></h2></div>
-                    <p>Заблоковані користувачі можуть читати коментарі, але не можуть додавати нові.</p>
+                    <div><span className="admin-kicker">{t("adminComments.access")}</span><h2>{t("adminComments.users")} <small>{isUsersLoading ? "…" : users.length}</small></h2></div>
+                    <p>{t("adminComments.accessDescription")}</p>
                 </div>
-                {isUsersLoading ? <p className="admin-comment-empty">Завантажуємо користувачів…</p> : users.length === 0 ? <p className="admin-comment-empty">Зареєстрованих користувачів поки немає.</p> : (
+                {isUsersLoading ? <p className="admin-comment-empty">{t("adminComments.loadingUsers")}</p> : users.length === 0 ? <p className="admin-comment-empty">{t("adminComments.noUsers")}</p> : (
                     <div className="admin-comment-user-list">
                         {users.map((user) => (
                             <article className="admin-comment-user-row" key={user.id}>
                                 <div><strong>{user.display_name}</strong><span>@{user.username}</span></div>
                                 <span className={`admin-comment-user-status${user.can_comment ? " is-allowed" : " is-blocked"}`}>
-                                    {user.can_comment ? "Може коментувати" : "Коментування вимкнено"}
+                                    {user.can_comment ? t("adminComments.canComment") : t("adminComments.commentingDisabled")}
                                 </span>
                                 <button
                                     type="button"
@@ -200,7 +203,7 @@ export function CommentManagement() {
                                     onClick={() => void toggleUserPermission(user)}
                                     disabled={busyId === user.id}
                                 >
-                                    {busyId === user.id ? "Зберігаємо…" : user.can_comment ? "Заблокувати" : "Дозволити"}
+                                    {busyId === user.id ? t("adminComments.saving") : user.can_comment ? t("adminComments.block") : t("adminComments.allow")}
                                 </button>
                             </article>
                         ))}

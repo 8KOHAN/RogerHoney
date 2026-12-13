@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import "./DropdownSelect.css";
 
 export type DropdownSelectValue = string | number | null;
@@ -30,7 +31,7 @@ export function DropdownSelect<T extends DropdownSelectValue>({
     options,
     value,
     onChange,
-    placeholder = "Оберіть значення",
+    placeholder,
     ariaLabel,
     ariaLabelledBy,
     className = "",
@@ -42,6 +43,7 @@ export function DropdownSelect<T extends DropdownSelectValue>({
     emptyMessage,
     showEmptyMessage = false,
 }: DropdownSelectProps<T>) {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const generatedId = useId().replace(/:/g, "");
@@ -98,7 +100,7 @@ export function DropdownSelect<T extends DropdownSelectValue>({
                 onKeyDown={handleTriggerKeyDown}
             >
                 <span className={!selectedOption ? "is-placeholder" : ""}>
-                    {selectedOption?.label ?? placeholder}
+                    {selectedOption?.label ?? placeholder ?? t("common.chooseValue")}
                 </span>
                 <span className={`shared-select__chevron${isOpen ? " is-open" : ""}`} aria-hidden="true" />
             </button>

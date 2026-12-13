@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import type { Product, ProductInput } from "../../../entities/product/model/types";
 import { createProduct, deleteProduct, getProducts, updateProduct } from "../../../entities/product/api/productsApi";
 import { readableApiError } from "../../../shared/api/client";
+import { useLocale } from "../../../shared/lib/i18n";
 
 export function useAdminProducts() {
+  const { locale } = useLocale();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -19,7 +21,7 @@ export function useAdminProducts() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => { void reload(); }, [reload]);
 

@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class UserManager(BaseUserManager):
@@ -37,40 +38,40 @@ class UserManager(BaseUserManager):
 
 class User(AbstractUser):
     class Role(models.TextChoices):
-        USER = "user", "Користувач"
-        ADMIN = "admin", "Адміністратор"
+        USER = "user", _("Користувач")
+        ADMIN = "admin", _("Адміністратор")
 
-    email = models.EmailField(unique=True, verbose_name="Електронна пошта")
+    email = models.EmailField(unique=True, verbose_name=_("Електронна пошта"))
     role = models.CharField(
         max_length=16,
         choices=Role.choices,
         default=Role.USER,
         db_index=True,
-        verbose_name="Роль",
+        verbose_name=_("Роль"),
     )
-    loves_bees = models.BooleanField(default=False, verbose_name="Любить бджіл")
-    can_comment = models.BooleanField(default=True, verbose_name="Може коментувати")
+    loves_bees = models.BooleanField(default=False, verbose_name=_("Любить бджіл"))
+    can_comment = models.BooleanField(default=True, verbose_name=_("Може коментувати"))
     avatar_background = models.CharField(
         max_length=20,
         choices=(
-            ("honey", "Медовий"),
-            ("forest", "Лісовий"),
-            ("ocean", "Морський"),
-            ("plum", "Сливовий"),
-            ("rose", "Рожевий"),
-            ("slate", "Графітовий"),
+            ("honey", _("Медовий")),
+            ("forest", _("Лісовий")),
+            ("ocean", _("Морський")),
+            ("plum", _("Сливовий")),
+            ("rose", _("Рожевий")),
+            ("slate", _("Графітовий")),
         ),
         default="honey",
-        verbose_name="Тло аватара",
+        verbose_name=_("Тло аватара"),
     )
-    avatar_letter = models.CharField(max_length=1, default="R", verbose_name="Літера аватара")
+    avatar_letter = models.CharField(max_length=1, default="R", verbose_name=_("Літера аватара"))
 
     objects = UserManager()
     REQUIRED_FIELDS = ["email"]
 
     class Meta:
-        verbose_name = "Користувач"
-        verbose_name_plural = "Користувачі"
+        verbose_name = _("Користувач")
+        verbose_name_plural = _("Користувачі")
 
     def save(self, *args, **kwargs):
         self.email = (self.email or "").strip().lower()

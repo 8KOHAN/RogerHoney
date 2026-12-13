@@ -11,6 +11,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from localization import translate
+
 from .serializers import LoginSerializer, ProfileSerializer, RegisterSerializer, UserSerializer
 
 
@@ -43,14 +45,14 @@ class RegisterView(CsrfProtectedAPIView):
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         if not serializer.is_valid():
-            return validation_error_response("Перевірте дані форми.", serializer)
+            return validation_error_response(translate("auth.registration_details_invalid"), serializer)
 
         try:
             with transaction.atomic():
                 user = serializer.save()
         except IntegrityError:
             return Response(
-                {"detail": "Користувач із такими даними вже існує."},
+                {"detail": translate("auth.user_already_exists")},
                 status=status.HTTP_409_CONFLICT,
             )
 
@@ -66,7 +68,7 @@ class LoginView(CsrfProtectedAPIView):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         if not serializer.is_valid():
             return validation_error_response(
-                "Вкажіть ім'я користувача або пошту та пароль.",
+                translate("auth.login_details_required"),
                 serializer,
             )
 
@@ -82,12 +84,12 @@ class LogoutView(CsrfProtectedAPIView):
     def post(self, request):
         if not request.user.is_authenticated:
             return Response(
-                {"detail": "Ви вже вийшли із системи."},
+                {"detail": translate("auth.already_logged_out")},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
         logout(request._request)
-        response = Response({"detail": "Ви вийшли із системи."})
+        response = Response({"detail": translate("auth.logged_out")})
         response.delete_cookie("csrftoken", samesite="Lax")
         return response
 
@@ -98,7 +100,7 @@ class CurrentUserView(CsrfProtectedAPIView):
     def get(self, request):
         if not request.user.is_authenticated:
             return Response(
-                {"detail": "Потрібно увійти в систему."},
+                {"detail": translate("auth.login_required")},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
         return Response({"user": UserSerializer(request.user).data})
@@ -106,13 +108,13 @@ class CurrentUserView(CsrfProtectedAPIView):
     def patch(self, request):
         if not request.user.is_authenticated:
             return Response(
-                {"detail": "Потрібно увійти в систему."},
+                {"detail": translate("auth.login_required")},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
         serializer = ProfileSerializer(request.user, data=request.data, partial=True)
         if not serializer.is_valid():
-            return validation_error_response("Перевірте налаштування профілю.", serializer)
+            return validation_error_response(translate("auth.profile_invalid"), serializer)
 
         try:
             with transaction.atomic():
@@ -120,8 +122,8 @@ class CurrentUserView(CsrfProtectedAPIView):
         except IntegrityError:
             return Response(
                 {
-                    "detail": "Ця електронна пошта вже використовується іншим користувачем.",
-                    "errors": {"email": ["Оберіть іншу електронну пошту."]},
+                    "detail": translate("auth.profile_email_conflict"),
+                    "errors": {"email": [translate("auth.email.choose_another")]},
                 },
                 status=status.HTTP_409_CONFLICT,
             )

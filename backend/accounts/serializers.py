@@ -6,10 +6,14 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 
+from localization import lazy_translate, translate
+from localization.password_validators import localize_password_validation_message
+from localization.serializers import JsonLocalizedModelSerializer, JsonLocalizedSerializer
+
 from .models import User
 
 
-class UserSerializer(serializers.ModelSerializer):
+class UserSerializer(JsonLocalizedModelSerializer):
     """Expose the public account fields expected by the frontend."""
 
     class Meta:
@@ -29,7 +33,7 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class RegisterSerializer(serializers.Serializer):
+class RegisterSerializer(JsonLocalizedSerializer):
     """Validate registration data and create a regular user account."""
 
     username = serializers.CharField(
@@ -37,68 +41,76 @@ class RegisterSerializer(serializers.Serializer):
         max_length=150,
         trim_whitespace=True,
         error_messages={
-            "required": "Вкажіть ім'я користувача.",
-            "blank": "Вкажіть ім'я користувача.",
-            "min_length": "Ім'я користувача має містити щонайменше 3 символи.",
-            "max_length": "Ім'я користувача не може бути довшим за 150 символів.",
+            "required": lazy_translate("auth.username.required"),
+            "blank": lazy_translate("auth.username.blank"),
+            "min_length": lazy_translate("auth.username.min_length"),
+            "max_length": lazy_translate("auth.username.max_length"),
         },
     )
     email = serializers.EmailField(
         max_length=254,
         trim_whitespace=True,
         error_messages={
-            "required": "Вкажіть електронну пошту.",
-            "blank": "Вкажіть електронну пошту.",
-            "invalid": "Вкажіть коректну електронну пошту.",
-            "max_length": "Електронна пошта не може бути довшою за 254 символи.",
+            "required": lazy_translate("auth.email.required"),
+            "blank": lazy_translate("auth.email.blank"),
+            "invalid": lazy_translate("auth.email.invalid"),
+            "max_length": lazy_translate("auth.email.max_length"),
         },
     )
     first_name = serializers.CharField(
         max_length=150,
         required=False,
         allow_blank=True,
-        error_messages={"max_length": "Ім'я не може бути довшим за 150 символів."},
+        error_messages={"max_length": lazy_translate("auth.first_name.max_length")},
     )
     password = serializers.CharField(
         write_only=True,
         trim_whitespace=False,
         allow_blank=False,
-        error_messages={"required": "Вкажіть пароль.", "blank": "Вкажіть пароль."},
+        error_messages={
+            "required": lazy_translate("auth.password.required"),
+            "blank": lazy_translate("auth.password.blank"),
+        },
     )
     password_confirm = serializers.CharField(
         write_only=True,
         trim_whitespace=False,
         allow_blank=False,
-        error_messages={"required": "Підтвердіть пароль.", "blank": "Підтвердіть пароль."},
+        error_messages={
+            "required": lazy_translate("auth.password_confirm.required"),
+            "blank": lazy_translate("auth.password_confirm.blank"),
+        },
     )
     loves_bees = serializers.BooleanField(
         required=False,
         default=False,
-        error_messages={"invalid": "Підтвердіть, що ви любите бджіл."},
+        error_messages={"invalid": lazy_translate("auth.loves_bees.invalid")},
     )
 
     def validate_username(self, value):
         if not value.replace("_", "").replace(".", "").isalnum():
             raise serializers.ValidationError(
-                "Використовуйте літери, цифри, крапку або підкреслення."
+                translate("auth.username.invalid_format")
             )
         if User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("Це ім'я користувача вже зайняте.")
+            raise serializers.ValidationError(translate("auth.username.taken"))
         return value
 
     def validate_email(self, value):
         value = value.strip().lower()
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("Ця електронна пошта вже використовується.")
+            raise serializers.ValidationError(translate("auth.email.taken"))
         return value
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
-            raise serializers.ValidationError({"password_confirm": "Паролі не збігаються."})
+            raise serializers.ValidationError({
+                "password_confirm": translate("auth.password_confirm.mismatch")
+            })
 
         if not attrs.get("loves_bees", False):
             raise serializers.ValidationError({
-                "loves_bees": "Підтвердіть, що ви любите бджіл, щоб створити обліковий запис."
+                "loves_bees": translate("auth.loves_bees.required")
             })
 
         candidate = User(
@@ -109,7 +121,8 @@ class RegisterSerializer(serializers.Serializer):
         try:
             validate_password(attrs["password"], user=candidate)
         except DjangoValidationError as exc:
-            raise serializers.ValidationError({"password": list(exc.messages)}) from exc
+            errors = [localize_password_validation_message(message) for message in exc.messages]
+            raise serializers.ValidationError({"password": errors}) from exc
 
         return attrs
 
@@ -125,11 +138,15 @@ class RegisterSerializer(serializers.Serializer):
         )
 
 
-class LoginSerializer(serializers.Serializer):
+class LoginSerializer(JsonLocalizedSerializer):
     """Authenticate using either a username or an email address."""
 
     identifier = serializers.CharField(trim_whitespace=True)
-    password = serializers.CharField(write_only=True, trim_whitespace=False, allow_blank=False)
+    password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+        allow_blank=False,
+    )
 
     def validate(self, attrs):
         request = self.context.get("request")
@@ -146,17 +163,17 @@ class LoginSerializer(serializers.Serializer):
             password=attrs["password"],
         )
         if user is None:
-            raise AuthenticationFailed("Неправильні дані для входу.")
+            raise AuthenticationFailed(translate("auth.invalid_credentials"))
         if not user.is_active:
-            raise PermissionDenied("Цей обліковий запис деактивовано.")
+            raise PermissionDenied(translate("auth.account_deactivated"))
         if not user.loves_bees:
-            raise PermissionDenied("Для входу потрібно підтвердити любов до бджіл.")
+            raise PermissionDenied(translate("auth.loves_bees_required"))
 
         attrs["user"] = user
         return attrs
 
 
-class ProfileSerializer(serializers.ModelSerializer):
+class ProfileSerializer(JsonLocalizedModelSerializer):
     """Validate the editable fields on the current user's profile."""
 
     email = serializers.EmailField(
@@ -164,21 +181,21 @@ class ProfileSerializer(serializers.ModelSerializer):
         max_length=254,
         trim_whitespace=True,
         error_messages={
-            "blank": "Вкажіть коректну електронну пошту.",
-            "invalid": "Вкажіть коректну електронну пошту.",
-            "max_length": "Електронна пошта не може бути довшою за 254 символи.",
+            "blank": lazy_translate("auth.email.invalid"),
+            "invalid": lazy_translate("auth.email.invalid"),
+            "max_length": lazy_translate("auth.email.max_length"),
         },
     )
     first_name = serializers.CharField(
         required=False,
         max_length=150,
         allow_blank=True,
-        error_messages={"max_length": "Ім'я не може бути довшим за 150 символів."},
+        error_messages={"max_length": lazy_translate("auth.first_name.max_length")},
     )
     avatar_background = serializers.ChoiceField(
         choices=User._meta.get_field("avatar_background").choices,
         required=False,
-        error_messages={"invalid_choice": "Оберіть один із доступних кольорів аватара."},
+        error_messages={"invalid_choice": lazy_translate("profile.avatar_background_invalid")},
     )
     avatar_letter = serializers.CharField(
         required=False,
@@ -186,9 +203,9 @@ class ProfileSerializer(serializers.ModelSerializer):
         max_length=1,
         trim_whitespace=True,
         error_messages={
-            "blank": "Вкажіть одну літеру або цифру для аватара.",
-            "min_length": "Вкажіть одну літеру або цифру для аватара.",
-            "max_length": "Вкажіть одну літеру або цифру для аватара.",
+            "blank": lazy_translate("profile.avatar_letter_invalid"),
+            "min_length": lazy_translate("profile.avatar_letter_invalid"),
+            "max_length": lazy_translate("profile.avatar_letter_invalid"),
         },
     )
 
@@ -201,12 +218,14 @@ class ProfileSerializer(serializers.ModelSerializer):
         users = User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk)
         if users.exists():
             raise serializers.ValidationError(
-                "Ця електронна пошта вже використовується іншим користувачем."
+                translate("auth.email.used_by_another")
             )
         return value
 
     def validate_avatar_letter(self, value):
         value = value.upper()
         if not value.isalnum():
-            raise serializers.ValidationError("Вкажіть одну літеру або цифру для аватара.")
+            raise serializers.ValidationError(
+                translate("profile.avatar_letter_invalid")
+            )
         return value

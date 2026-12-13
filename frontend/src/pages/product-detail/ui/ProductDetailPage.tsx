@@ -1,10 +1,13 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import "./ProductDetailPage.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { Product, ProductComment, ProductImage, ProductVariant } from "../../../entities/product/model/types";
 import { getProduct } from "../../../entities/product/api/productsApi";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
+import { getLocalizedProduct } from "../../../entities/product/lib/getLocalizedProduct";
+import { normalizeLanguage } from "../../../shared/i18n";
 import { readableApiError } from "../../../shared/api/client";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import {
@@ -14,12 +17,14 @@ import {
   updateProductComment,
 } from "../../../features/comments/api/commentsApi";
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
+import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 import type { FormEvent } from "react";
 
-function formatAmount(value: string): string {
+function formatAmount(value: string, language: string): string {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
-  return new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 3 }).format(amount);
+  const locale = normalizeLanguage(language) === "uk" ? "uk-UA" : "en-US";
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(amount);
 }
 
 function getGallery(product: Product): ProductImage[] {
@@ -36,6 +41,7 @@ function getAvailableVariants(product: Product): ProductVariant[] {
 }
 
 export function ProductDetailPage() {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
@@ -57,7 +63,7 @@ export function ProductDetailPage() {
     setProduct(null);
     setError("");
     if (!id || !/^\d+$/.test(id)) {
-      setError("Товар не знайдено.");
+      setError(t("productDetail.notFound"));
       return () => { active = false; };
     }
     getProduct(Number(id))
@@ -139,7 +145,7 @@ export function ProductDetailPage() {
   };
 
   const removeComment = async (comment: ProductComment) => {
-    if (!window.confirm("Видалити цей коментар? Цю дію неможливо скасувати.")) return;
+    if (!window.confirm(t("productDetail.deleteCommentConfirm"))) return;
     setBusyCommentId(comment.id);
     setCommentError("");
     try {
@@ -158,6 +164,9 @@ export function ProductDetailPage() {
   const selectedVariant = availableVariants.find((variant) => variant.id === selectedVariantId) ?? availableVariants[0];
   const unitPrice = Number(selectedVariant?.price ?? product?.price ?? 0);
   const totalPrice = unitPrice * quantity;
+  const locale = normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
+  const dateLocale = locale === "uk" ? "uk-UA" : "en-US";
+  const localizedProduct = product ? getLocalizedProduct(product, locale) : null;
 
   const moveGallery = (direction: -1 | 1) => {
     if (gallery.length < 2) return;
@@ -170,48 +179,48 @@ export function ProductDetailPage() {
         <div className="product-detail-topbar">
           <Link className="product-detail-back" to="/products/">
             <ArrowIcon direction="left" size={15} />
-            <span>До каталогу</span>
+            <span>{t("common.toCatalog")}</span>
           </Link>
-          <span className="product-detail-topline-note">ROGER HONEY <i /> КАТАЛОГ ПРОДУКЦІЇ</span>
+          <span className="product-detail-topline-note">ROGER HONEY <i /> {t("productDetail.catalogLabel")}</span>
         </div>
 
         {error && <EmptyState role="alert">{error}</EmptyState>}
-        {!product && !error && <EmptyState role="status">Завантажуємо інформацію про товар...</EmptyState>}
+        {!product && !error && <EmptyState role="status">{t("common.loadingProduct")}</EmptyState>}
 
-        {product && (
+        {product && localizedProduct && (
           <>
             <header className="product-detail-heading">
-              <span className="product-detail-category"><i />{(product.category_names ?? []).join(" · ") || product.category_name}</span>
-              <h1>{product.name}</h1>
+              <span className="product-detail-category"><i />{(localizedProduct.category_names ?? []).join(" · ") || localizedProduct.category_name}</span>
+              <h1>{localizedProduct.name}</h1>
             </header>
 
             <div className="product-detail-layout">
               <div className="product-detail-gallery">
                 <div className="product-detail-image">
                   {gallery[activeImageIndex]?.image_url ? (
-                    <img src={gallery[activeImageIndex].image_url} alt={`${product.name} — фото ${activeImageIndex + 1}`} />
+                    <img src={gallery[activeImageIndex].image_url} alt={t("productDetail.photoAlt", { name: localizedProduct.name, index: activeImageIndex + 1 })} />
                   ) : (
-                    <div className="product-detail-placeholder" role="img" aria-label={product.name} />
+                    <div className="product-detail-placeholder" role="img" aria-label={localizedProduct.name} />
                   )}
                   {gallery.length > 1 && (
-                    <div className="product-detail-image-arrows" aria-label="Перемикання фотографій">
+                    <div className="product-detail-image-arrows" aria-label={t("productDetail.imageSwitch")}>
                       <button
                         type="button"
                         onClick={() => moveGallery(-1)}
-                        aria-label="Попереднє фото"
+                        aria-label={t("productDetail.previousPhoto")}
                       >
                         <ArrowIcon direction="left" size={20} />
                       </button>
                       <button
                         type="button"
                         onClick={() => moveGallery(1)}
-                        aria-label="Наступне фото"
+                        aria-label={t("productDetail.nextPhoto")}
                       >
                         <ArrowIcon direction="right" size={20} />
                       </button>
                     </div>
                   )}
-                  <span className="product-detail-image-caption">ROGER HONEY <i /> З ПАСІКИ З ТУРБОТОЮ</span>
+                  <span className="product-detail-image-caption">ROGER HONEY <i /> {t("home.brandLine")}</span>
                   {gallery.length > 1 && (
                     <span className="product-detail-image-count">
                       {String(activeImageIndex + 1).padStart(2, "0")} <i /> {String(gallery.length).padStart(2, "0")}
@@ -219,14 +228,14 @@ export function ProductDetailPage() {
                   )}
                 </div>
                 {gallery.length > 1 && (
-                  <div className="product-detail-thumbnails" aria-label="Фотографії товару">
+                  <div className="product-detail-thumbnails" aria-label={t("productDetail.photos")}>
                     {gallery.map((image, index) => (
                       <button
                         type="button"
                         key={image.id ?? `${image.image_url}-${index}`}
                         className={index === activeImageIndex ? "is-active" : ""}
                         onClick={() => setActiveImageIndex(index)}
-                        aria-label={`Показати фото ${index + 1}`}
+                        aria-label={t("productDetail.showPhoto", { index: index + 1 })}
                         aria-pressed={index === activeImageIndex}
                       >
                         <img src={image.image_url} alt="" loading="lazy" />
@@ -236,11 +245,11 @@ export function ProductDetailPage() {
                 )}
               </div>
 
-              <aside className="product-purchase-panel" aria-label="Вибір фасування та замовлення">
+              <aside className="product-purchase-panel" aria-label={t("productDetail.purchaseAria")}>
                 <div className="product-purchase-heading">
-                  <span className="product-purchase-kicker">ВАШ ВИБІР</span>
-                  <h2>Оберіть фасування</h2>
-                  <p>Виберіть зручний об’єм — вартість оновиться автоматично.</p>
+                  <span className="product-purchase-kicker">{t("productDetail.yourChoice")}</span>
+                  <h2>{t("productDetail.chooseVariant")}</h2>
+                  <p>{t("productDetail.chooseVariantBody")}</p>
                 </div>
 
                 {availableVariants.length > 0 ? (
@@ -255,52 +264,52 @@ export function ProductDetailPage() {
                       >
                         <span className="product-variant-radio" aria-hidden="true" />
                         <span className="product-variant-details">
-                          <span>{formatAmount(variant.amount)} {variant.unit}</span>
-                          <strong>{formatPrice(variant.price)}</strong>
+                          <span>{formatAmount(variant.amount, locale)} {variant.unit}</span>
+                          <strong>{formatPrice(variant.price, i18n.resolvedLanguage)}</strong>
                         </span>
-                        {variant.id === selectedVariant?.id && <span className="product-variant-selected">Обрано</span>}
+                        {variant.id === selectedVariant?.id && <span className="product-variant-selected">{t("productDetail.selected")}</span>}
                       </button>
                     ))}
                   </div>
                 ) : (
                   <div className="product-detail-single-price">
-                    <span>Ціна товару</span>
-                    <strong>{formatPrice(product.price)}</strong>
+                    <span>{t("productDetail.price")}</span>
+                    <strong>{formatPrice(product.price, i18n.resolvedLanguage)}</strong>
                   </div>
                 )}
 
                 <div className="product-purchase-divider" />
                 <div className="product-detail-quantity">
                   <div>
-                    <strong>Кількість</strong>
-                    <span>Скільки одиниць додати</span>
+                    <strong>{t("productDetail.quantity")}</strong>
+                    <span>{t("productDetail.quantityHelp")}</span>
                   </div>
-                  <div className="product-detail-quantity-stepper" aria-label="Кількість товару">
-                    <button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} disabled={quantity <= 1} aria-label="Зменшити кількість">−</button>
+                  <div className="product-detail-quantity-stepper" aria-label={t("productDetail.quantityAria")}>
+                    <button type="button" onClick={() => setQuantity((current) => Math.max(1, current - 1))} disabled={quantity <= 1} aria-label={t("productDetail.decreaseQuantity")}>−</button>
                     <output aria-live="polite">{quantity}</output>
-                    <button type="button" onClick={() => setQuantity((current) => current + 1)} aria-label="Збільшити кількість">+</button>
+                    <button type="button" onClick={() => setQuantity((current) => current + 1)} aria-label={t("productDetail.increaseQuantity")}>+</button>
                   </div>
                 </div>
 
                 <div className="product-detail-total" aria-live="polite">
-                  <span>{quantity > 1 ? `Разом за ${quantity} шт.` : "Вартість"}</span>
-                  <strong>{formatPrice(totalPrice)}</strong>
+                  <span>{quantity > 1 ? t("productDetail.totalFor", { quantity }) : t("productDetail.total")}</span>
+                  <strong>{formatPrice(totalPrice, i18n.resolvedLanguage)}</strong>
                 </div>
                 <Link className="button button-honey product-detail-contact" to="/contacts/">
-                  Уточнити та замовити <span><ArrowIcon direction="up-right" /></span>
+                  {t("productDetail.order")} <span><ArrowIcon direction="up-right" /></span>
                 </Link>
-                <p className="product-detail-note">Наявність та умови придбання залежать від сезону. Уточнюйте актуальну інформацію перед замовленням.</p>
+                <p className="product-detail-note">{t("productDetail.availability")}</p>
               </aside>
             </div>
 
-            {product.description.trim() && (
+            {localizedProduct.description.trim() && (
               <section className="product-description-section" aria-labelledby="product-description-title">
                 <div className="product-description-heading">
-                  <span>ДЕТАЛІ ПРО ТОВАР</span>
-                  <h2 id="product-description-title">Про продукт</h2>
+                  <span>{t("productDetail.details")}</span>
+                  <h2 id="product-description-title">{t("productDetail.description")}</h2>
                 </div>
                 <div className="product-description-content">
-                  {product.description.split(/\n{2,}/).map((paragraph, index) => (
+                  {localizedProduct.description.split(/\n{2,}/).map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>
@@ -310,10 +319,10 @@ export function ProductDetailPage() {
             <section className="product-comments-section" aria-labelledby="product-comments-title">
               <div className="product-comments-heading">
                 <div>
-                  <span>ДУМКА ПОКУПЦІВ</span>
-                  <h2 id="product-comments-title">Коментарі <small>{comments.length}</small></h2>
+                  <span>{t("productDetail.customerThoughts")}</span>
+                  <h2 id="product-comments-title">{t("productDetail.comments")} <small>{comments.length}</small></h2>
                 </div>
-                <p>Поділіться враженнями про цей товар або поставте запитання.</p>
+                <p>{t("productDetail.commentPrompt")}</p>
               </div>
 
               <form className="product-comment-form" onSubmit={(event) => void submitComment(event)}>
@@ -325,27 +334,27 @@ export function ProductDetailPage() {
                     rows={3}
                     maxLength={2000}
                     minLength={2}
-                    placeholder="Напишіть коментар до товару…"
-                    aria-label="Ваш коментар"
+                    placeholder={t("productDetail.commentPlaceholder")}
+                    aria-label={t("productDetail.commentAria")}
                     disabled={!user?.can_comment || isSendingComment}
                   />
                   <div className="product-comment-compose-bottom">
                     <span>{commentText.length}/2000</span>
                     <button type="submit" disabled={!user?.can_comment || isSendingComment || commentText.trim().length < 2}>
-                      {isSendingComment ? "Публікуємо…" : "Опублікувати"}
+                      {isSendingComment ? t("common.publishing") : t("common.publish")}
                     </button>
                   </div>
                 </div>
               </form>
               {!user?.can_comment && (
-                <p className="product-comments-locked" role="status">Для вашого облікового запису тимчасово вимкнено можливість залишати коментарі.</p>
+                <p className="product-comments-locked" role="status">{t("productDetail.locked")}</p>
               )}
               {commentError && <p className="product-comments-error" role="alert">{commentError}</p>}
 
               <div className="product-comments-list">
-                {commentsLoading && <p className="product-comments-empty">Завантажуємо коментарі…</p>}
+                {commentsLoading && <p className="product-comments-empty">{t("common.loadingComments")}</p>}
                 {!commentsLoading && comments.length === 0 && (
-                  <p className="product-comments-empty">Поки що немає коментарів. Будьте першими, хто поділиться враженнями.</p>
+                  <p className="product-comments-empty">{t("productDetail.noComments")}</p>
                 )}
                 {comments.map((comment) => (
                   <article className="product-comment-item" key={comment.id}>
@@ -353,7 +362,7 @@ export function ProductDetailPage() {
                     <div className="product-comment-body">
                       <div className="product-comment-meta">
                         <strong>{comment.author_name}</strong>
-                        <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}</time>
+                        <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleDateString(dateLocale, { day: "numeric", month: "long", year: "numeric" })}</time>
                       </div>
                       {editingCommentId === comment.id ? (
                         <form className="product-comment-edit-form" onSubmit={(event) => void saveEditedComment(event)}>
@@ -363,13 +372,13 @@ export function ProductDetailPage() {
                             rows={3}
                             maxLength={2000}
                             minLength={2}
-                            aria-label="Редагувати коментар"
+                            aria-label={t("productDetail.editCommentAria")}
                             disabled={busyCommentId === comment.id}
                           />
                           <div className="product-comment-actions">
-                            <button type="button" className="is-quiet" onClick={cancelEditComment} disabled={busyCommentId === comment.id}>Скасувати</button>
+                            <button type="button" className="is-quiet" onClick={cancelEditComment} disabled={busyCommentId === comment.id}>{t("productDetail.cancelEdit")}</button>
                             <button type="submit" disabled={busyCommentId === comment.id || editingCommentText.trim().length < 2}>
-                              {busyCommentId === comment.id ? "Зберігаємо…" : "Зберегти"}
+                              {busyCommentId === comment.id ? t("productDetail.saving") : t("productDetail.save")}
                             </button>
                           </div>
                         </form>
@@ -378,9 +387,9 @@ export function ProductDetailPage() {
                       )}
                       {canManageComment(comment) && editingCommentId !== comment.id && (
                         <div className="product-comment-actions">
-                          <button type="button" className="is-quiet" onClick={() => beginEditComment(comment)} disabled={busyCommentId === comment.id}>Редагувати</button>
+                          <button type="button" className="is-quiet" onClick={() => beginEditComment(comment)} disabled={busyCommentId === comment.id}>{t("productDetail.edit")}</button>
                           <button type="button" className="is-danger" onClick={() => void removeComment(comment)} disabled={busyCommentId === comment.id}>
-                            {busyCommentId === comment.id ? "Видаляємо…" : "Видалити"}
+                            {busyCommentId === comment.id ? t("productDetail.deleting") : t("productDetail.delete")}
                           </button>
                         </div>
                       )}

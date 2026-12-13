@@ -1,0 +1,154 @@
+{
+  "auth": {
+    "username": {
+      "required": "Enter a username.",
+      "blank": "Enter a username.",
+      "min_length": "The username must contain at least 3 characters.",
+      "max_length": "The username cannot be longer than 150 characters.",
+      "invalid_format": "Use letters, numbers, periods, and underscores only.",
+      "taken": "This username is already taken."
+    },
+    "email": {
+      "required": "Enter an email address.",
+      "blank": "Enter an email address.",
+      "invalid": "Enter a valid email address.",
+      "max_length": "The email address cannot be longer than 254 characters.",
+      "taken": "This email address is already in use.",
+      "used_by_another": "This email address is already used by another account.",
+      "choose_another": "Choose another email address."
+    },
+    "first_name": {
+      "max_length": "The name cannot be longer than 150 characters."
+    },
+    "password": {
+      "required": "Enter a password.",
+      "blank": "Enter a password."
+    },
+    "password_confirm": {
+      "required": "Confirm your password.",
+      "blank": "Confirm your password.",
+      "mismatch": "The passwords do not match."
+    },
+    "loves_bees": {
+      "invalid": "Confirm that you love bees.",
+      "required": "Confirm that you love bees to create an account."
+    },
+    "invalid_credentials": "Incorrect login credentials.",
+    "account_deactivated": "This account has been deactivated.",
+    "loves_bees_required": "You must confirm that you love bees before signing in.",
+    "registration_details_invalid": "Check the form fields.",
+    "user_already_exists": "An account with these details already exists.",
+    "login_details_required": "Enter your username or email address and password.",
+    "already_logged_out": "You are already signed out.",
+    "logged_out": "You have been signed out.",
+    "login_required": "You need to sign in.",
+    "profile_invalid": "Check your profile settings.",
+    "profile_email_conflict": "This email address is already used by another account."
+  },
+  "profile": {
+    "avatar_background_invalid": "Choose one of the available avatar colors.",
+    "avatar_letter_invalid": "Enter one letter or digit for the avatar."
+  },
+  "catalog": {
+    "slug_taken": "This URL slug is already in use.",
+    "parent_cycle": "A category cannot be its own ancestor.",
+    "unit_required": "Enter a unit, such as g, kg, ml, l, or pcs.",
+    "structured_data_invalid": "The structured data is invalid.",
+    "category_required": "Select at least one category.",
+    "category_duplicate": "A category cannot be selected more than once.",
+    "price_must_be_positive": "The price must be greater than zero.",
+    "image_too_large": "An image cannot exceed 5 MB.",
+    "each_image_too_large": "Each image cannot exceed 5 MB.",
+    "variant_duplicate": "A product variant cannot be submitted more than once.",
+    "variant_existing_on_create": "A new product cannot reference existing variants.",
+    "variant_belongs_to_another_product": "One of the variants belongs to another product.",
+    "active_variant_required": "Keep at least one available product variant.",
+    "gallery_list_required": "The gallery must be a list of images.",
+    "gallery_limit": "A product can have no more than 10 images.",
+    "gallery_item_invalid": "The gallery item is invalid.",
+    "gallery_item_kind_invalid": "Each image must be existing, newly uploaded, or inherited from the previous version.",
+    "gallery_id_invalid": "The image ID is invalid.",
+    "gallery_upload_index_invalid": "The new image index is invalid.",
+    "gallery_legacy_type_invalid": "The legacy image type is unknown.",
+    "gallery_legacy_file_unavailable": "The previous image file is no longer available.",
+    "gallery_legacy_url_unavailable": "The previous image URL is no longer available.",
+    "gallery_item_duplicate": "An image cannot be added to the gallery more than once.",
+    "gallery_existing_on_create": "A new product cannot reference images from another product.",
+    "gallery_photo_unavailable": "An image belongs to another product or has already been deleted.",
+    "gallery_upload_duplicate": "A newly uploaded image cannot be added more than once.",
+    "gallery_uploads_in_order_missing": "The gallery order must include every uploaded image.",
+    "gallery_legacy_duplicate": "A legacy image cannot be added more than once.",
+    "price_or_variant_required": "Enter a price or add a priced product variant.",
+    "category_id_invalid": "Enter a valid category ID.",
+    "category_not_found": "This category does not exist.",
+    "move_products_before_delete": "Move or delete this category's products first.",
+    "category_in_use": "This category cannot be deleted while other records reference it."
+  },
+  "comments": {
+    "disabled": "Commenting has been temporarily disabled for your account.",
+    "text_too_short": "A comment must contain at least 2 characters.",
+    "invalid_can_comment": "Provide a boolean value for can_comment."
+  },
+  "complaints": {
+    "name_too_short": "Enter a name containing at least 2 characters.",
+    "message_too_short": "Describe the issue in at least 10 characters."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "null": "This field may not be null.",
+    "blank": "This field may not be blank.",
+    "invalid": "Enter a valid value.",
+    "invalid_choice": "{input} is not a valid choice.",
+    "max_length": "Ensure this field has no more than {max_length} characters.",
+    "min_length": "Ensure this field has at least {min_length} characters.",
+    "max_value": "Ensure this value is less than or equal to {max_value}.",
+    "min_value": "Ensure this value is greater than or equal to {min_value}.",
+    "max_digits": "Ensure there are no more than {max_digits} digits in total.",
+    "max_decimal_places": "Ensure there are no more than {max_decimal_places} decimal places.",
+    "max_whole_digits": "Ensure there are no more than {max_whole_digits} digits before the decimal point.",
+    "invalid_integer": "A valid integer is required.",
+    "invalid_number": "A valid number is required.",
+    "invalid_pk_value": "Enter a valid primary key.",
+    "does_not_exist": "The selected object does not exist.",
+    "incorrect_type": "The provided value has an incorrect type.",
+    "empty": "This list may not be empty.",
+    "not_a_list": "Expected a list of items.",
+    "not_a_dict": "Expected an object.",
+    "invalid_email": "Enter a valid email address.",
+    "invalid_image": "Upload a valid image file.",
+    "invalid_url": "Enter a valid URL.",
+    "invalid_uuid": "Enter a valid UUID.",
+    "unique": "This field must be unique.",
+    "invalid_string": "Not a valid string.",
+    "invalid_boolean": "Must be a valid boolean.",
+    "invalid_date": "Enter a valid date.",
+    "invalid_date_format": "Date has wrong format. Use one of these formats instead: {format}.",
+    "invalid_time": "Enter a valid time.",
+    "invalid_time_format": "Time has wrong format. Use one of these formats instead: {format}.",
+    "invalid_datetime": "Enter a valid date/time.",
+    "invalid_datetime_format": "Datetime has wrong format. Use one of these formats instead: {format}.",
+    "invalid_ip_address": "Enter a valid IPv4 or IPv6 address.",
+    "invalid_json": "Value must be valid JSON."
+  },
+  "password_validation": {
+    "too_short": "This password is too short. It must contain at least {min_length} characters.",
+    "too_common": "This password is too common.",
+    "entirely_numeric": "This password is entirely numeric.",
+    "too_similar": "This password is too similar to one of your personal details."
+  },
+  "api": {
+    "authentication_required": "Authentication credentials were not provided.",
+    "permission_denied": "You do not have permission to perform this action.",
+    "not_found": "Not found.",
+    "not_acceptable": "Could not satisfy the request Accept header.",
+    "unsupported_media_type": "Unsupported media type.",
+    "unsupported_media_type_with_value": "Unsupported media type \"{media_type}\" in request.",
+    "method_not_allowed": "Method \"{method}\" not allowed.",
+    "throttled": "Request was throttled.",
+    "invalid_page": "Invalid page.",
+    "authentication_failed": "Incorrect authentication credentials.",
+    "malformed_request": "Malformed request.",
+    "admin_only": "This action is available to administrators only.",
+    "comment_author_only": "You can only edit or delete your own comments."
+  }
+}

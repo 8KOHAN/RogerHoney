@@ -1,3 +1,4 @@
+import i18n, { normalizeLanguage } from "../i18n";
 export class ApiError extends Error {
   status: number;
   fields?: Record<string, unknown>;
@@ -23,6 +24,9 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const method = (options.method ?? "GET").toUpperCase();
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
+  const language = normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
+  headers.set("Accept-Language", language);
+  headers.set("X-Language", language);
 
   // Do not set Content-Type for FormData: the browser must add its multipart boundary.
   if (typeof options.body === "string" && !headers.has("Content-Type")) {
@@ -43,7 +47,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
       credentials: "include",
     });
   } catch {
-    throw new ApiError("Не вдалося з'єднатися із сервером. Перевірте, чи запущено Django.", 0);
+    throw new ApiError(i18n.t("apiErrors.network"), 0);
   }
 
   if (response.status === 204) return undefined as T;
@@ -57,7 +61,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     const errorPayload = typeof payload === "object" && payload !== null
       ? payload as { detail?: string; errors?: Record<string, unknown>;[key: string]: unknown }
       : undefined;
-    const message = errorPayload?.detail ?? `Запит не виконано (${response.status}).`;
+    const message = errorPayload?.detail ?? i18n.t("apiErrors.request", { status: response.status });
     throw new ApiError(message, response.status, errorPayload?.errors ?? errorPayload);
   }
 
@@ -98,5 +102,5 @@ export function readableApiError(error: unknown): string {
     }
     return error.message;
   }
-  return "Сталася помилка. Перевірте з'єднання та спробуйте ще раз.";
+  return i18n.t("apiErrors.generic");
 }

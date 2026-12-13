@@ -1,4 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
@@ -6,6 +7,7 @@ import { readableApiError } from "../../../shared/api/client";
 import { AuthFrame } from "../../../features/auth/ui/AuthFrame";
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const { user, isLoading, login } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState("");
@@ -31,9 +33,9 @@ export function LoginPage() {
 
   return (
     <AuthFrame
-      title="Раді вас бачити."
-      subtitle="Увійдіть, щоб відкрити світ ROGER HONEY."
-      footer={<>Ще не маєте облікового запису? <Link to="/register">Створити акаунт <span><ArrowIcon direction="up-right" /></span></Link></>}
+      title={t("auth.loginTitle")}
+      subtitle={t("auth.loginSubtitle")}
+      footer={<>{t("auth.loginPrompt")} <Link to="/register">{t("auth.createAccount")} <span><ArrowIcon direction="up-right" /></span></Link></>}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {
@@ -42,7 +44,7 @@ export function LoginPage() {
           )
         }
         <label className="auth-field">
-          <span>Ім'я користувача або електронна пошта</span>
+          <span>{t("auth.identifier")}</span>
           <input
             autoComplete="username"
             value={identifier}
@@ -51,7 +53,7 @@ export function LoginPage() {
           />
         </label>
         <label className="auth-field">
-          <span>Пароль</span>
+          <span>{t("auth.password")}</span>
           <input
             type="password"
             autoComplete="current-password"
@@ -61,7 +63,7 @@ export function LoginPage() {
           />
         </label>
         <button className="button button-honey auth-submit" type="submit" disabled={isSubmitting || isLoading}>
-          {isSubmitting ? "Вхід..." : "Увійти в систему"}
+          {isSubmitting ? t("auth.loginLoading") : t("auth.loginSubmit")}
           <span><ArrowIcon direction="up-right" /></span>
         </button>
       </form>

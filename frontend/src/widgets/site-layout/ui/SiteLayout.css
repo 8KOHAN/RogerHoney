@@ -466,3 +466,19 @@ button:disabled {
         text-decoration: none;
     }
 }
+
+.language-switcher--mobile {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .language-switcher--desktop {
+        display: none;
+    }
+
+    .language-switcher--mobile {
+        display: inline-flex;
+        align-self: flex-start;
+        margin-top: 14px;
+    }
+}

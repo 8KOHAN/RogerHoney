@@ -12,6 +12,7 @@ from catalog.models import CatalogSettings, Category, Product, ProductComment
 from complaints.models import Complaint
 from journal.models import Article
 from accounts.models import User
+from localization import translate
 
 from .permissions import IsAdminRole, IsCommentAuthorOrAdmin
 from .serializers import (
@@ -47,7 +48,7 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         if not getattr(request.user, "can_comment", True):
             return Response(
-                {"detail": "Для вашого облікового запису тимчасово вимкнено можливість залишати коментарі."},
+                {"detail": translate("comments.disabled")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         serializer = ProductCommentSerializer(data=request.data, context={"request": request})
@@ -81,12 +82,12 @@ class ProductCommentViewSet(
         try:
             category_id = int(category_param)
         except (TypeError, ValueError):
-            raise ValidationError({"category": "Вкажіть коректний ID категорії."})
+            raise ValidationError({"category": translate("catalog.category_id_invalid")})
 
         # A parent category includes comments for products in its subcategories too.
         category_parents = dict(Category.objects.values_list("id", "parent_id"))
         if category_id not in category_parents:
-            raise ValidationError({"category": "Такої категорії не існує."})
+            raise ValidationError({"category": translate("catalog.category_not_found")})
 
         category_ids = {category_id}
         pending_ids = [category_id]
@@ -113,7 +114,7 @@ class CommentPermissionUserViewSet(mixins.ListModelMixin, viewsets.GenericViewSe
         user = self.get_object()
         value = request.data.get("can_comment")
         if not isinstance(value, bool):
-            return Response({"detail": "Передайте логічне значення can_comment."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": translate("comments.invalid_can_comment")}, status=status.HTTP_400_BAD_REQUEST)
         user.can_comment = value
         user.save(update_fields=("can_comment",))
         return Response(self.get_serializer(user).data)
@@ -132,14 +133,14 @@ class CategoryViewSet(viewsets.ModelViewSet):
         category = self.get_object()
         if category.products.exists():
             return Response(
-                {"detail": "Спочатку перемістіть або видаліть товари цієї категорії."},
+                {"detail": translate("catalog.move_products_before_delete")},
                 status=status.HTTP_409_CONFLICT,
             )
         try:
             return super().destroy(request, *args, **kwargs)
         except ProtectedError:
             return Response(
-                {"detail": "Категорію не можна видалити, поки на неї посилаються інші записи."},
+                {"detail": translate("catalog.category_in_use")},
                 status=status.HTTP_409_CONFLICT,
             )
 

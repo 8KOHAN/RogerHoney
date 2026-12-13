@@ -9,6 +9,7 @@ function toFormData(input: ProductInput): FormData {
   formData.append("categories", JSON.stringify(input.categories));
   formData.append("variants", JSON.stringify(input.variants));
   formData.append("gallery_order", JSON.stringify(input.galleryOrder));
+  if (input.translations) formData.append("translations", JSON.stringify(input.translations));
 
   input.galleryFiles.forEach((file) => formData.append("gallery_files", file));
 

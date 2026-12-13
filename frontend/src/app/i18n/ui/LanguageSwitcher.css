@@ -1,0 +1,36 @@
+.locale-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--color-border, rgba(30, 24, 17, 0.16));
+  border-radius: 999px;
+  background: var(--color-surface, rgba(255, 255, 255, 0.58));
+  flex-shrink: 0;
+}
+
+.locale-switcher button {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.locale-switcher button.is-active {
+  background: var(--color-ink, #21190f);
+  color: var(--color-paper, #fffaf1);
+}
+
+.locale-switcher button:focus-visible {
+  outline: 2px solid var(--color-accent, #c99b36);
+  outline-offset: 2px;
+}

@@ -1,4 +1,5 @@
 import type { Product } from "../../../entities/product/model/types";
+import { useTranslation } from "react-i18next";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
 
 type ProductTableProps = {
@@ -9,11 +10,12 @@ type ProductTableProps = {
 };
 
 export function ProductTable({ products, isLoading, onEdit, onDelete }: ProductTableProps) {
-  if (isLoading) return <div className="admin-empty-state">Завантажуємо товари…</div>;
+  const { t, i18n } = useTranslation();
+  if (isLoading) return <div className="admin-empty-state">{t("adminProducts.loading")}</div>;
   if (!products.length) return (
     <div className="admin-empty-state">
-      <strong>Каталог поки порожній.</strong>
-      <span>Додайте перший товар, щоб він з'явився на сайті.</span>
+      <strong>{t("adminProducts.emptyTitle")}</strong>
+      <span>{t("adminProducts.emptyBody")}</span>
     </div>
   );
 
@@ -22,11 +24,11 @@ export function ProductTable({ products, isLoading, onEdit, onDelete }: ProductT
       <table className="admin-table">
         <thead>
           <tr>
-            <th>ТОВАР</th>
-            <th>КАТЕГОРІЯ</th>
-            <th>ФАСУВАННЯ</th>
-            <th>ЦІНА</th>
-            <th>ДІЇ</th>
+            <th>{t("adminProducts.tableProduct")}</th>
+            <th>{t("adminProducts.tableCategory")}</th>
+            <th>{t("adminProducts.tableVariant")}</th>
+            <th>{t("adminProducts.tablePrice")}</th>
+            <th>{t("adminProducts.tableActions")}</th>
           </tr>
         </thead>
         <tbody>
@@ -47,14 +49,14 @@ export function ProductTable({ products, isLoading, onEdit, onDelete }: ProductT
                 <td><span className="admin-table-muted">{product.category_name}</span></td>
                 <td>
                   <span className="admin-table-muted">
-                    {variants.length ? `${variants.length} ${variants.length === 1 ? "варіант" : variants.length < 5 ? "варіанти" : "варіантів"}` : "Без варіантів"}
+                    {variants.length ? t("adminProducts.variantCount", { count: variants.length }) : t("adminProducts.noVariants")}
                   </span>
                 </td>
-                <td><strong className="admin-price">{hasRange ? `Від ${formatPrice(product.price)}` : formatPrice(product.price)}</strong></td>
+                <td><strong className="admin-price">{hasRange ? t("adminProducts.fromPrice", { price: formatPrice(product.price, i18n.resolvedLanguage) }) : formatPrice(product.price, i18n.resolvedLanguage)}</strong></td>
                 <td>
                   <div className="admin-row-actions">
-                    <button type="button" onClick={() => onEdit(product)}>Редагувати</button>
-                    <button type="button" className="is-danger" onClick={() => onDelete(product)}>Видалити</button>
+                    <button type="button" onClick={() => onEdit(product)}>{t("common.edit")}</button>
+                    <button type="button" className="is-danger" onClick={() => onDelete(product)}>{t("common.delete")}</button>
                   </div>
                 </td>
               </tr>

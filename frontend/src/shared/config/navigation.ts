@@ -1,13 +1,13 @@
 export interface NavigationItem {
-  label: string;
+  labelKey: "nav.home" | "nav.about" | "nav.products" | "nav.contacts" | "nav.complaint";
   to: string;
   activeRoot: string;
 }
 
 export const publicNavigation: NavigationItem[] = [
-  { label: "Головна", to: "/", activeRoot: "/" },
-  { label: "Про компанію", to: "/about/", activeRoot: "/about" },
-  { label: "Продукція", to: "/products/", activeRoot: "/products" },
-  { label: "Контакти", to: "/contacts/", activeRoot: "/contacts" },
-  { label: "Скарга", to: "/complaint/", activeRoot: "/complaint" },
+  { labelKey: "nav.home", to: "/", activeRoot: "/" },
+  { labelKey: "nav.about", to: "/about/", activeRoot: "/about" },
+  { labelKey: "nav.products", to: "/products/", activeRoot: "/products" },
+  { labelKey: "nav.contacts", to: "/contacts/", activeRoot: "/contacts" },
+  { labelKey: "nav.complaint", to: "/complaint/", activeRoot: "/complaint" },
 ];

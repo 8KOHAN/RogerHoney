@@ -1,5 +1,6 @@
 import "./UserAvatar.css";
 import type { AvatarBackground } from "../../../entities/user/model/types";
+import i18n, { normalizeLanguage } from "../../i18n";
 
 type UserAvatarProps = {
     background?: AvatarBackground;
@@ -16,7 +17,7 @@ export function UserAvatar({ background = "honey", letter = "R", size = "medium"
             aria-label={label}
             aria-hidden={label ? undefined : true}
         >
-            {letter.slice(0, 1).toLocaleUpperCase("uk-UA")}
+            {letter.slice(0, 1).toLocaleUpperCase(normalizeLanguage(i18n.resolvedLanguage ?? i18n.language) === "uk" ? "uk-UA" : "en-US")}
         </span>
     );
 }

@@ -1,4 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
@@ -6,6 +7,7 @@ import { readableApiError } from "../../../shared/api/client";
 import { AuthFrame } from "../../../features/auth/ui/AuthFrame";
 
 export function RegisterPage() {
+  const { t } = useTranslation();
   const { user, isLoading, register } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
@@ -23,11 +25,11 @@ export function RegisterPage() {
     event.preventDefault();
     setError("");
     if (!lovesBees) {
-      setError("Підтвердіть, що ви любите бджіл, щоб створити обліковий запис.");
+      setError(t("auth.loveBeesRequired"));
       return;
     }
     if (password !== passwordConfirm) {
-      setError("Паролі не збігаються.");
+      setError(t("auth.passwordsMismatch"));
       return;
     }
     setIsSubmitting(true);
@@ -50,9 +52,9 @@ export function RegisterPage() {
 
   return (
     <AuthFrame
-      title="Створімо знайомство."
-      subtitle="Обліковий запис відкриє доступ до сайту та його можливостей."
-      footer={<>Вже маєте акаунт? <Link to="/login">Увійти <span><ArrowIcon direction="up-right" /></span></Link></>}
+      title={t("auth.registerTitle")}
+      subtitle={t("auth.registerSubtitle")}
+      footer={<>{t("auth.registerPrompt")} <Link to="/login">{t("auth.login")} <span><ArrowIcon direction="up-right" /></span></Link></>}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {
@@ -62,7 +64,7 @@ export function RegisterPage() {
         }
         <div className="auth-field-row">
           <label className="auth-field">
-            <span>Ім'я користувача</span>
+            <span>{t("auth.username")}</span>
             <input
               autoComplete="username"
               value={username}
@@ -73,7 +75,7 @@ export function RegisterPage() {
             />
           </label>
           <label className="auth-field">
-            <span>Ваше ім'я <small>(необов'язково)</small></span>
+            <span>{t("auth.firstName")} <small>({t("common.optional")})</small></span>
             <input
               autoComplete="given-name"
               value={firstName}
@@ -83,7 +85,7 @@ export function RegisterPage() {
           </label>
         </div>
         <label className="auth-field">
-          <span>Електронна пошта</span>
+          <span>{t("auth.email")}</span>
           <input
             type="email"
             autoComplete="email"
@@ -94,7 +96,7 @@ export function RegisterPage() {
         </label>
         <div className="auth-field-row">
           <label className="auth-field">
-            <span>Пароль</span>
+            <span>{t("auth.password")}</span>
             <input
               type="password"
               autoComplete="new-password"
@@ -105,7 +107,7 @@ export function RegisterPage() {
             />
           </label>
           <label className="auth-field">
-            <span>Повторіть пароль</span>
+            <span>{t("auth.confirmPassword")}</span>
             <input
               type="password"
               autoComplete="new-password"
@@ -125,8 +127,8 @@ export function RegisterPage() {
           />
           <span className="bee-checkbox-mark" aria-hidden="true">✓</span>
           <span>
-            <strong>Чи любите ви бджіл?</strong>
-            <small>Підтвердження обов'язкове для створення акаунта.</small>
+            <strong>{t("auth.loveBees")}</strong>
+            <small>{t("auth.loveBeesHelp")}</small>
           </span>
         </label>
         <button
@@ -134,7 +136,7 @@ export function RegisterPage() {
           type="submit"
           disabled={isSubmitting || isLoading || !lovesBees}
         >
-          {isSubmitting ? "Створення акаунта..." : "Створити акаунт"}
+          {isSubmitting ? t("auth.registerLoading") : t("auth.registerSubmit")}
           <span><ArrowIcon direction="up-right" /></span>
         </button>
       </form>

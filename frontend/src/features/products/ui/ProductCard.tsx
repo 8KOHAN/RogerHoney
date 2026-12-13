@@ -3,8 +3,12 @@ import "./ProductCard.css";
 import { Link } from "react-router-dom";
 import type { Product } from "../../../entities/product/model/types";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
+import { getLocalizedProduct } from "../../../entities/product/lib/getLocalizedProduct";
+import { useTranslation } from "react-i18next";
 
 export function ProductCard({ product }: { product: Product }) {
+  const { t, i18n } = useTranslation();
+  const localizedProduct = getLocalizedProduct(product, i18n.resolvedLanguage);
   const variants = product.variants ?? [];
   const hasPriceRange = variants.length > 1;
 
@@ -14,25 +18,25 @@ export function ProductCard({ product }: { product: Product }) {
         <img
           className="catalog-card-photo"
           src={product.image_url}
-          alt={product.name}
+          alt={localizedProduct.name}
           loading="lazy"
           decoding="async"
         />
       ) : (
-        <div className="catalog-card-image" role="img" aria-label={product.name} />
+        <div className="catalog-card-image" role="img" aria-label={localizedProduct.name} />
       )}
       <div className="catalog-card-content">
-        <span className="catalog-card-category">{product.category_name}</span>
-        <h3>{product.name}</h3>
-        <p className="catalog-card-description">{product.description}</p>
+        <span className="catalog-card-category">{localizedProduct.category_name}</span>
+        <h3>{localizedProduct.name}</h3>
+        <p className="catalog-card-description">{localizedProduct.description}</p>
         <div className="catalog-card-bottom">
-          <strong>{hasPriceRange ? `Від ${formatPrice(product.price)}` : formatPrice(product.price)}</strong>
+          <strong>{hasPriceRange ? t("common.priceFrom", { price: formatPrice(product.price, i18n.resolvedLanguage) }) : formatPrice(product.price, i18n.resolvedLanguage)}</strong>
           <Link
             className="catalog-card-read-more"
             to={`/products/${product.id}/`}
-            aria-label={`Читати докладніше про ${product.name}`}
+            aria-label={t("productCard.readMoreAria", { name: localizedProduct.name })}
           >
-            <span>Читати докладніше</span>
+            <span>{t("common.readMore")}</span>
             <span aria-hidden="true"><ArrowIcon direction="up-right" /></span>
           </Link>
         </div>

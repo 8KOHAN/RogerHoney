@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/model/AuthProvider";
 import { LoginPage } from "../pages/login/ui/LoginPage";
@@ -16,10 +17,12 @@ import { AdminLayout } from "../widgets/admin-layout/ui/AdminLayout";
 import { SiteLayout } from "../widgets/site-layout/ui/SiteLayout";
 
 function LoadingScreen() {
+  const { t } = useTranslation();
+
   return (
     <div className="loading-screen">
       <span className="brand-icon" aria-hidden="true">RH</span>
-      <p>Відкриваємо світ ROGER HONEY...</p>
+      <p>{t("common.loadingApp")}</p>
     </div>
   );
 }

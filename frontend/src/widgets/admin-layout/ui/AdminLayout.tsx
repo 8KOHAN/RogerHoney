@@ -3,15 +3,18 @@ import { NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import "./AdminLayout.css";
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "../../../shared/i18n/ui/LanguageSwitcher";
 
 const adminNavigation = [
-  { label: "Огляд", tab: "overview", icon: "01" },
-  { label: "Товари", tab: "products", icon: "02" },
-  { label: "Категорії", tab: "categories", icon: "03" },
-  { label: "Коментарі", tab: "comments", icon: "04" },
+  { labelKey: "adminLayout.overview", tab: "overview", icon: "01" },
+  { labelKey: "adminLayout.products", tab: "products", icon: "02" },
+  { labelKey: "adminLayout.categories", tab: "categories", icon: "03" },
+  { labelKey: "adminLayout.comments", tab: "comments", icon: "04" },
 ] as const;
 
 export function AdminLayout() {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -31,10 +34,10 @@ export function AdminLayout() {
       <aside className="admin-sidebar">
         <NavLink to="/admin/" className="admin-brand" end>
           <span className="admin-brand-mark">RH</span>
-          <span>ROGER HONEY<small>CONTROL ROOM</small></span>
+          <span>ROGER HONEY<small>{t("adminLayout.brandSubtitle")}</small></span>
         </NavLink>
-        <div className="admin-sidebar-label">РОБОЧИЙ ПРОСТІР</div>
-        <nav className="admin-nav" aria-label="Навігація адміністратора">
+        <div className="admin-sidebar-label">{t("adminLayout.workspace")}</div>
+        <nav className="admin-nav" aria-label={t("nav.adminAria")}>
           {
             adminNavigation.map((item) => (
               <NavLink
@@ -44,7 +47,7 @@ export function AdminLayout() {
                 className={currentTab === item.tab ? "admin-nav-link is-active" : "admin-nav-link"}
               >
                 <span>{item.icon}</span>
-                {item.label}
+                {t(item.labelKey)}
                 <b aria-hidden="true"><ArrowIcon direction="up-right" /></b>
               </NavLink>
             ))
@@ -54,25 +57,26 @@ export function AdminLayout() {
           <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
           <div className="admin-user-copy">
             <strong>{user?.first_name || user?.username}</strong>
-            <small>Адміністратор</small>
+            <small>{t("adminLayout.administrator")}</small>
           </div>
           <button
             type="button"
             className="admin-signout"
             onClick={() => void handleLogout()}
-            aria-label="Вийти із системи"
+            aria-label={t("adminLayout.signOut")}
           ><ArrowIcon direction="up-right" /></button>
         </div>
       </aside>
       <div className="admin-main-column">
         <header className="admin-topbar">
           <div>
-            <span>ROGER HONEY / ADMIN</span>
-            <strong>Панель керування</strong>
+            <span>ROGER HONEY / {t("adminLayout.adminLabel")}</span>
+            <strong>{t("adminLayout.title")}</strong>
           </div>
           <div className="admin-topbar-actions">
-            <span className="admin-live-indicator">СИСТЕМА АКТИВНА</span>
-            <NavLink to="/" className="admin-site-link">Відкрити сайт <ArrowIcon direction="up-right" /></NavLink>
+            <span className="admin-live-indicator">{t("adminLayout.systemActive")}</span>
+            <LanguageSwitcher />
+            <NavLink to="/" className="admin-site-link">{t("adminLayout.openSite")} <ArrowIcon direction="up-right" /></NavLink>
           </div>
         </header>
         <main className="admin-content">

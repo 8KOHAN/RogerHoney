@@ -1,4 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import "../../../shared/ui/cards/SubsectionCards.css";
 import "./CategoriesPage.css";
 import { useEffect, useState } from "react";
@@ -8,8 +9,10 @@ import { getCategories } from "../../../entities/category/api/categoriesApi";
 import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 import { readableApiError } from "../../../shared/api/client";
 import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
+import { getLocalizedCategory } from "../../../entities/category/lib/getLocalizedCategory";
 
 export function CategoriesPage() {
+  const { t, i18n } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -28,23 +31,23 @@ export function CategoriesPage() {
     <>
       <PageCover
         className="products-cover"
-        number="05.2 / PRODUCT CATEGORIES"
-        title={<>У кожного продукту</>}
-        emphasis="своя історія."
-        description="Категорії допоможуть зорієнтуватися у продуктах нашої пасіки."
+        number={t("categories.coverNumber")}
+        title={t("categories.coverTitle")}
+        emphasis={t("categories.coverEmphasis")}
+        description={t("categories.coverDescription")}
       />
       <section className="catalog-section section-space">
         <div className="wrap">
           <div className="section-heading">
             <div>
-              <div className="section-label"><span>01</span> / КАТЕГОРІЇ</div>
-              <h2>Світ продуктів<br /><em>пасіки.</em></h2>
+              <div className="section-label"><span>01</span> / {t("categories.sectionLabel")}</div>
+              <h2>{t("categories.sectionTitle")}</h2>
             </div>
-            <p>Добірки продуктів ROGER HONEY.</p>
+            <p>{t("categories.sectionBody")}</p>
           </div>
           {
             loading && (
-              <EmptyState role="status">Завантажуємо категорії...</EmptyState>
+              <EmptyState role="status">{t("common.loadingCategories")}</EmptyState>
             )
           }
           {
@@ -55,37 +58,40 @@ export function CategoriesPage() {
           {
             !loading && !error && roots.length === 0 && (
               <EmptyState>
-                <strong>Категорії ще не додані.</strong>
-                <p>Адміністратор зможе створити їх у панелі керування.</p>
+                <strong>{t("categories.emptyTitle")}</strong>
+                <p>{t("categories.emptyBody")}</p>
               </EmptyState>
             )
           }
           <div className="subsection-grid">
             {
-              roots.map((category) => (
+              roots.map((category) => {
+                const localizedCategory = getLocalizedCategory(category, i18n.resolvedLanguage);
+                return (
                 <article className="subsection-card reveal" key={category.id}>
                   <span>{String(category.id).padStart(2, "0")}</span>
-                  <h3>{category.name}</h3>
-                  <p>{category.description}</p>
+                  <h3>{localizedCategory.name}</h3>
+                  <p>{localizedCategory.description}</p>
                   {
                     childrenFor(category.id).length > 0 && (
                       <ul className="category-children">
                         {
                           childrenFor(category.id).map((child) => (
                             <li key={child.id}>
-                              <Link to={`/products/?category=${child.id}`}>{child.name}</Link>
+                              <Link to={`/products/?category=${child.id}`}>{getLocalizedCategory(child, i18n.resolvedLanguage).name}</Link>
                             </li>
                           ))
                         }
                       </ul>
                     )
                   }
-                  <Link className="category-card-link" to={`/products/?category=${category.id}`}>Переглянути товари <b><ArrowIcon direction="up-right" /></b></Link>
+                  <Link className="category-card-link" to={`/products/?category=${category.id}`}>{t("categories.viewProducts")} <b><ArrowIcon direction="up-right" /></b></Link>
                 </article>
-              ))
+                );
+              })
             }
           </div>
-          <Link className="underlined-link" to="/products/">До всього каталогу <span><ArrowIcon direction="up-right" /></span></Link>
+          <Link className="underlined-link" to="/products/">{t("categories.allCatalog")} <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>

@@ -1,4 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import "./ProductPage.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -26,6 +27,7 @@ function getPaginationItems(current: number, total: number): PaginationItem[] {
 }
 
 export function ProductsPage() {
+  const { t, i18n } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,43 +107,43 @@ export function ProductsPage() {
     <>
       <PageCover
         className="products-cover"
-        number="05 / PRODUCTS FROM THE APIARY"
-        title={<>Смак, створений</>}
-        emphasis="природою."
-        description="Знайомтеся з продуктами, які створює бджолина сім'я та дбайлива праця пасічника."
+        number={t("catalog.coverNumber")}
+        title={t("catalog.coverTitle")}
+        emphasis={t("catalog.coverEmphasis")}
+        description={t("catalog.coverDescription")}
       />
       <section className="catalog-section section-space">
         <div className="wrap">
           <div className="section-heading">
             <div>
-              <div className="section-label"><span>01</span> / ПРОДУКЦІЯ ROGER HONEY</div>
-              <h2>Знайомство з<br /><em>продуктами пасіки.</em></h2>
+              <div className="section-label"><span>01</span> / {t("catalog.sectionLabel")}</div>
+              <h2>{t("catalog.sectionTitle")}</h2>
             </div>
 
           </div>
           <div className="catalog-toolbar">
             <div className="catalog-category-filter">
-              <span className="catalog-filter-label" id="catalog-category-label">Категорія</span>
+              <span className="catalog-filter-label" id="catalog-category-label">{t("catalog.category")}</span>
               <DropdownSelect
                 className="catalog-category-select"
                 ariaLabelledBy="catalog-category-label"
                 options={[
-                  { value: "all", label: "Усі товари" },
+                  { value: "all", label: t("catalog.allProducts") },
                   ...categories.map((category) => ({
                     value: String(category.id),
-                    label: getCategoryPath(category.id, categories),
+                    label: getCategoryPath(category.id, categories, i18n.resolvedLanguage, t("catalog.categoryNotFound")),
                   })),
                 ]}
                 value={selectedCategory}
                 onChange={selectCategory}
-                placeholder={selectedCategory === "all" ? "Усі товари" : getCategoryPath(Number(selectedCategory), categories)}
+                placeholder={selectedCategory === "all" ? t("catalog.allProducts") : getCategoryPath(Number(selectedCategory), categories, i18n.resolvedLanguage, t("catalog.categoryNotFound"))}
               />
             </div>
-            <Link className="underlined-link" to="/products/categories/">Переглянути категорії <span><ArrowIcon direction="up-right" /></span></Link>
+            <Link className="underlined-link" to="/products/categories/">{t("catalog.viewCategories")} <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
           {
             loading && (
-              <EmptyState role="status">Завантажуємо каталог...</EmptyState>
+              <EmptyState role="status">{t("common.loadingCatalog")}</EmptyState>
             )
           }
           {
@@ -152,8 +154,8 @@ export function ProductsPage() {
           {
             !loading && !error && visibleProducts.length === 0 && (
               <EmptyState>
-                <strong>Каталог поки порожній.</strong>
-                <p>Товари з'являться тут після додавання адміністратором.</p>
+                <strong>{t("catalog.emptyTitle")}</strong>
+                <p>{t("catalog.emptyBody")}</p>
               </EmptyState>
             )
           }
@@ -167,16 +169,16 @@ export function ProductsPage() {
           {!loading && !error && visibleProducts.length > 0 && (
             <div className="catalog-pagination-wrap">
               <p className="catalog-pagination-summary">
-                Показано <strong>{firstVisibleIndex + 1}–{Math.min(firstVisibleIndex + productsPerPage, visibleProducts.length)}</strong> із {visibleProducts.length} товарів
+                {t("catalog.paginationSummary", { start: firstVisibleIndex + 1, end: Math.min(firstVisibleIndex + productsPerPage, visibleProducts.length), total: visibleProducts.length })}
               </p>
               {totalPages > 1 && (
-                <nav className="catalog-pagination" aria-label="Сторінки каталогу">
+                <nav className="catalog-pagination" aria-label={t("catalog.paginationLabel")}>
                   <button
                     type="button"
                     className="catalog-page-arrow"
                     onClick={() => changePage(safeCurrentPage - 1)}
                     disabled={safeCurrentPage === 1}
-                    aria-label="Попередня сторінка"
+                    aria-label={t("common.previousPage")}
                   >‹</button>
                   {paginationItems.map((item, index) => (
                     typeof item === "number" ? (
@@ -196,7 +198,7 @@ export function ProductsPage() {
                     className="catalog-page-arrow"
                     onClick={() => changePage(safeCurrentPage + 1)}
                     disabled={safeCurrentPage >= totalPages}
-                    aria-label="Наступна сторінка"
+                    aria-label={t("common.nextPage")}
                   >›</button>
                 </nav>
               )}

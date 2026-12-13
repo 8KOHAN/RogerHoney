@@ -1,4 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import "./ComplaintPage.css";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
@@ -23,16 +24,18 @@ const initialForm: ComplaintInput = {
   message: "",
 };
 
-const topics = [
-  ["product_quality", "Якість продукції"],
-  ["order_payment", "Замовлення та оплата"],
-  ["delivery", "Доставка"],
-  ["service", "Обслуговування"],
-  ["website", "Робота сайту"],
-  ["other", "Інше"],
-];
+const topicTranslationKeys = {
+  product_quality: "complaint.topicProduct",
+  order_payment: "complaint.topicOrder",
+  delivery: "complaint.topicDelivery",
+  service: "complaint.topicService",
+  website: "complaint.topicWebsite",
+  other: "complaint.topicOther",
+} as const;
+const topics = Object.keys(topicTranslationKeys) as Array<keyof typeof topicTranslationKeys>;
 
 export function ComplaintPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [form, setForm] = useState<ComplaintInput>({
     ...initialForm,
@@ -64,52 +67,52 @@ export function ComplaintPage() {
     <>
       <PageCover
         className="complaint-cover"
-        number="07 / YOUR VOICE MATTERS"
-        title={<>Форма</>}
-        emphasis="скарги."
-        description="Ми цінуємо чесний зворотний зв'язок. Розкажіть, що сталося, — кожне звернення заслуговує на увагу."
+        number={t("complaint.coverNumber")}
+        title={t("complaint.coverTitle")}
+        emphasis={t("complaint.coverEmphasis")}
+        description={t("complaint.coverDescription")}
       >
         <span className="complaint-cover-mark" aria-hidden="true">RH<span>✳</span></span>
       </PageCover>
       <section className="complaint-section section-space">
         <div className="wrap complaint-layout">
           <aside className="complaint-aside reveal">
-            <div className="section-label"><span>01</span> / МИ ВАС ПОЧУЄМО</div>
-            <h2>Важливе<br />не можна<br /><em>ігнорувати.</em></h2>
-            <p className="complaint-lead">Ваше звернення буде збережене для опрацювання командою ROGER HONEY.</p>
+            <div className="section-label"><span>01</span> / {t("complaint.weListen")}</div>
+            <h2>{t("complaint.headlineStart")}<br /><em>{t("complaint.headlineEmphasis")}</em></h2>
+            <p className="complaint-lead">{t("complaint.lead")}</p>
             <div className="complaint-steps">
               <div className="complaint-step">
                 <span>01</span>
                 <div>
-                  <strong>Опишіть ситуацію</strong>
-                  <p>Додайте тему та важливі подробиці.</p>
+                  <strong>{t("complaint.stepOneTitle")}</strong>
+                  <p>{t("complaint.stepOneBody")}</p>
                 </div>
               </div>
               <div className="complaint-step">
                 <span>02</span>
                 <div>
-                  <strong>Ми отримаємо звернення</strong>
-                  <p>Скарга збережеться в системі для подальшої роботи.</p>
+                  <strong>{t("complaint.stepTwoTitle")}</strong>
+                  <p>{t("complaint.stepTwoBody")}</p>
                 </div>
               </div>
               <div className="complaint-step">
                 <span>03</span>
                 <div>
-                  <strong>Звернення буде опрацьовано</strong>
-                  <p>Надайте актуальну електронну пошту для зворотного зв'язку.</p>
+                  <strong>{t("complaint.stepThreeTitle")}</strong>
+                  <p>{t("complaint.stepThreeBody")}</p>
                 </div>
               </div>
             </div>
             <div className="complaint-note">
               <span className="complaint-note-icon" aria-hidden="true">✳</span>
-              <p><strong>Невелике прохання</strong><br />Не вказуйте паролі, повні дані платіжних карток або іншу конфіденційну інформацію.</p>
+              <p><strong>{t("complaint.noteTitle")}</strong><br />{t("complaint.noteBody")}</p>
             </div>
           </aside>
           <div className="complaint-form-wrap reveal">
             <div className="complaint-form-heading">
               <div>
-                <span className="complaint-kicker">ROGER HONEY / CUSTOMER CARE</span>
-                <h2>Надіслати <em>скаргу</em></h2>
+                <span className="complaint-kicker">{t("complaint.customerCare")}</span>
+                <h2>{t("complaint.formTitle")}</h2>
               </div>
               <span className="complaint-form-index" aria-hidden="true">RH</span>
             </div>
@@ -117,7 +120,7 @@ export function ComplaintPage() {
               success && (
                 <div className="complaint-success" role="status">
                   <span>✓</span>
-                  <p>Скаргу успішно надіслано. Дякуємо, що допомагаєте нам ставати кращими.</p>
+                  <p>{t("complaint.success")}</p>
                 </div>
               )
             }
@@ -129,7 +132,7 @@ export function ComplaintPage() {
             <form className="complaint-form" onSubmit={handleSubmit}>
               <div className="complaint-field-grid">
                 <div className="complaint-field">
-                  <label htmlFor="complaint-name">Ваше ім'я</label>
+                  <label htmlFor="complaint-name">{t("complaint.fullName")}</label>
                   <input
                     id="complaint-name"
                     className="complaint-control"
@@ -142,7 +145,7 @@ export function ComplaintPage() {
                   />
                 </div>
                 <div className="complaint-field">
-                  <label htmlFor="complaint-email">Електронна пошта</label>
+                  <label htmlFor="complaint-email">{t("complaint.email")}</label>
                   <input
                     id="complaint-email"
                     className="complaint-control"
@@ -154,7 +157,7 @@ export function ComplaintPage() {
                   />
                 </div>
                 <div className="complaint-field">
-                  <label htmlFor="complaint-phone">Телефон</label>
+                  <label htmlFor="complaint-phone">{t("complaint.phone")}</label>
                   <input
                     id="complaint-phone"
                     className="complaint-control"
@@ -167,7 +170,7 @@ export function ComplaintPage() {
                   />
                 </div>
                 <div className="complaint-field">
-                  <label htmlFor="complaint-topic">Тема скарги</label>
+                  <label htmlFor="complaint-topic">{t("complaint.topic")}</label>
                   <select
                     id="complaint-topic"
                     className="complaint-control complaint-select"
@@ -175,26 +178,26 @@ export function ComplaintPage() {
                     onChange={(event) => update("topic", event.target.value)}
                   >
                     {
-                      topics.map(([value, label]) => (
-                        <option value={value} key={value}>{label}</option>
+                      topics.map((value) => (
+                        <option value={value} key={value}>{t(topicTranslationKeys[value])}</option>
                       ))
                     }
                   </select>
                 </div>
                 <div className="complaint-field complaint-field-wide">
-                  <label htmlFor="complaint-order">Номер замовлення (необов'язково)</label>
+                  <label htmlFor="complaint-order">{t("complaint.orderNumber")}</label>
                   <input
                     id="complaint-order"
                     className="complaint-control"
                     value={form.order_number}
                     onChange={(event) => update("order_number", event.target.value)}
                     maxLength={64}
-                    placeholder="Наприклад, RH-1024"
+                    placeholder={t("complaint.orderPlaceholder")}
                   />
-                  <small className="complaint-help">Допоможе швидше знайти замовлення, якщо воно є.</small>
+                  <small className="complaint-help">{t("complaint.orderHelp")}</small>
                 </div>
                 <div className="complaint-field complaint-field-wide">
-                  <label htmlFor="complaint-message">Опишіть, що сталося</label>
+                  <label htmlFor="complaint-message">{t("complaint.message")}</label>
                   <textarea
                     id="complaint-message"
                     className="complaint-control complaint-textarea"
@@ -203,15 +206,15 @@ export function ComplaintPage() {
                     minLength={10}
                     rows={6}
                     required
-                    placeholder="Розкажіть про проблему, дату події та інші важливі деталі..."
+                    placeholder={t("complaint.messagePlaceholder")}
                   />
-                  <small className="complaint-help">Опишіть ситуацію якомога конкретніше.</small>
+                  <small className="complaint-help">{t("complaint.messageHelp")}</small>
                 </div>
               </div>
               <div className="complaint-form-bottom">
-                <p>Поля з <span aria-hidden="true">*</span> обов'язкові для заповнення. Ми використаємо контактні дані лише для роботи зі зверненням.</p>
+                <p>{t("complaint.privacy")}</p>
                 <button className="button button-honey complaint-submit" type="submit" disabled={submitting}>
-                  {submitting ? "Надсилання..." : "Надіслати скаргу"}
+                  {submitting ? t("complaint.submitting") : t("complaint.submit")}
                   <span><ArrowIcon direction="up-right" /></span>
                 </button>
               </div>

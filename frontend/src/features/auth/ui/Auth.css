@@ -293,3 +293,35 @@
   font-family: var(--font-serif);
   font-size: 22px;
 }
+
+
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.auth-header .auth-brand {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .auth-header {
+    align-items: flex-start;
+  }
+
+  .auth-header .auth-brand {
+    gap: 9px;
+    margin-left: 0;
+  }
+
+  .auth-header .brand-text {
+    font-size: 14px;
+  }
+
+  .auth-header .language-switcher__option {
+    min-width: 32px;
+    min-height: 28px;
+  }
+}

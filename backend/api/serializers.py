@@ -9,6 +9,8 @@ from catalog.models import CatalogSettings, Category, Product, ProductComment, P
 from complaints.models import Complaint
 from journal.models import Article
 from accounts.models import User
+from localization import translate
+from localization.serializers import JsonLocalizedModelSerializer
 
 
 _UKRAINIAN_SLUG_MAP = str.maketrans({
@@ -38,7 +40,7 @@ def absolute_media_url(request, value):
     return value
 
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(JsonLocalizedModelSerializer):
     slug = serializers.SlugField(required=False, allow_blank=True)
 
     class Meta:
@@ -52,7 +54,7 @@ class CategorySerializer(serializers.ModelSerializer):
             if self.instance is not None:
                 existing = existing.exclude(pk=self.instance.pk)
             if existing.exists():
-                raise serializers.ValidationError("URL-код уже використовується.")
+                raise serializers.ValidationError(translate("catalog.slug_taken"))
         return value
 
     def _ensure_unique_slug(self, validated_data, instance=None):
@@ -89,12 +91,12 @@ class CategorySerializer(serializers.ModelSerializer):
         ancestor = parent
         while instance and ancestor is not None:
             if ancestor.pk == instance.pk:
-                raise serializers.ValidationError("Не можна створити циклічний зв'язок між категоріями.")
+                raise serializers.ValidationError(translate("catalog.parent_cycle"))
             ancestor = ancestor.parent
         return parent
 
 
-class ProductVariantSerializer(serializers.ModelSerializer):
+class ProductVariantSerializer(JsonLocalizedModelSerializer):
     id = serializers.IntegerField(required=False)
     amount = serializers.DecimalField(max_digits=10, decimal_places=3, min_value=Decimal("0.001"))
     unit = serializers.CharField(max_length=20, trim_whitespace=True)
@@ -109,11 +111,11 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     def validate_unit(self, value):
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("Вкажіть одиницю виміру: г, кг, мл, л, шт. тощо.")
+            raise serializers.ValidationError(translate("catalog.unit_required"))
         return value
 
 
-class ProductImageSerializer(serializers.ModelSerializer):
+class ProductImageSerializer(JsonLocalizedModelSerializer):
     image_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -128,7 +130,7 @@ class ProductImageSerializer(serializers.ModelSerializer):
         return absolute_media_url(request, instance.external_url)
 
 
-class ProductSerializer(serializers.ModelSerializer):
+class ProductSerializer(JsonLocalizedModelSerializer):
     categories = serializers.PrimaryKeyRelatedField(many=True, queryset=Category.objects.all(), required=True)
     category_names = serializers.SerializerMethodField()
     category_name = serializers.SerializerMethodField()
@@ -183,15 +185,15 @@ class ProductSerializer(serializers.ModelSerializer):
                 try:
                     mutable_data[field_name] = json.loads(value)
                 except (TypeError, ValueError):
-                    raise serializers.ValidationError({field_name: "Некоректні структуровані дані."})
+                    raise serializers.ValidationError({field_name: translate("catalog.structured_data_invalid")})
         return super().to_internal_value(mutable_data)
 
     def validate_categories(self, value):
         if not value:
-            raise serializers.ValidationError("Оберіть щонайменше одну категорію.")
+            raise serializers.ValidationError(translate("catalog.category_required"))
         category_ids = [category.pk for category in value]
         if len(category_ids) != len(set(category_ids)):
-            raise serializers.ValidationError("Категорію не можна вибирати двічі.")
+            raise serializers.ValidationError(translate("catalog.category_duplicate"))
         return value
 
     def get_category_names(self, instance):
@@ -202,18 +204,18 @@ class ProductSerializer(serializers.ModelSerializer):
 
     def validate_price(self, value):
         if value <= 0:
-            raise serializers.ValidationError("Ціна має бути більшою за нуль.")
+            raise serializers.ValidationError(translate("catalog.price_must_be_positive"))
         return value
 
     def validate_image(self, value):
         if value and value.size > MAX_IMAGE_SIZE:
-            raise serializers.ValidationError("Зображення не може перевищувати 5 МБ.")
+            raise serializers.ValidationError(translate("catalog.image_too_large"))
         return value
 
     def validate_gallery_files(self, files):
         for image in files:
             if image.size > MAX_IMAGE_SIZE:
-                raise serializers.ValidationError("Кожне зображення не може перевищувати 5 МБ.")
+                raise serializers.ValidationError(translate("catalog.each_image_too_large"))
         return files
 
     def validate(self, attrs):
@@ -221,23 +223,23 @@ class ProductSerializer(serializers.ModelSerializer):
         if variants is not serializers.empty:
             submitted_ids = [item.get("id") for item in variants if item.get("id") is not None]
             if len(submitted_ids) != len(set(submitted_ids)):
-                raise serializers.ValidationError({"variants": "Один варіант не можна передавати двічі."})
+                raise serializers.ValidationError({"variants": translate("catalog.variant_duplicate")})
             if self.instance is None and submitted_ids:
-                raise serializers.ValidationError({"variants": "Новий товар не може посилатися на наявні варіанти."})
+                raise serializers.ValidationError({"variants": translate("catalog.variant_existing_on_create")})
             if self.instance is not None:
                 current_ids = set(self.instance.variants.values_list("id", flat=True))
                 if any(variant_id not in current_ids for variant_id in submitted_ids):
-                    raise serializers.ValidationError({"variants": "Один із варіантів належить іншому товару."})
+                    raise serializers.ValidationError({"variants": translate("catalog.variant_belongs_to_another_product")})
             if variants and not any(item.get("is_active", True) for item in variants):
-                raise serializers.ValidationError({"variants": "Залиште щонайменше один доступний варіант фасування."})
+                raise serializers.ValidationError({"variants": translate("catalog.active_variant_required")})
 
         gallery_order = attrs.get("gallery_order", serializers.empty)
         gallery_files = attrs.get("gallery_files", [])
         if gallery_order is not serializers.empty:
             if not isinstance(gallery_order, list):
-                raise serializers.ValidationError({"gallery_order": "Галерея має бути списком зображень."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_list_required")})
             if len(gallery_order) > MAX_PRODUCT_IMAGES:
-                raise serializers.ValidationError({"gallery_order": "До одного товару можна додати не більше 10 зображень."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_limit")})
 
             current_photo_ids = set()
             if self.instance is not None:
@@ -250,54 +252,54 @@ class ProductSerializer(serializers.ModelSerializer):
             legacy_types = []
             for item in gallery_order:
                 if not isinstance(item, dict):
-                    raise serializers.ValidationError({"gallery_order": "Некоректний елемент галереї."})
+                    raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_item_invalid")})
                 kinds = sum(key in item for key in ("id", "upload_index", "legacy_type"))
                 if kinds != 1:
-                    raise serializers.ValidationError({"gallery_order": "Кожне фото має бути наявним, новим або успадкованим з попередньої версії."})
+                    raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_item_kind_invalid")})
                 if "id" in item:
                     try:
                         existing_ids.append(int(item["id"]))
                     except (TypeError, ValueError):
-                        raise serializers.ValidationError({"gallery_order": "Некоректний ідентифікатор фото."})
+                        raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_id_invalid")})
                 elif "upload_index" in item:
                     try:
                         upload_indices.append(int(item["upload_index"]))
                     except (TypeError, ValueError):
-                        raise serializers.ValidationError({"gallery_order": "Некоректний індекс нового фото."})
+                        raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_upload_index_invalid")})
                 else:
                     legacy_type = item.get("legacy_type")
                     if legacy_type not in ("file", "url"):
-                        raise serializers.ValidationError({"gallery_order": "Невідомий тип старого зображення."})
+                        raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_legacy_type_invalid")})
                     if legacy_type == "file" and not has_legacy_file:
-                        raise serializers.ValidationError({"gallery_order": "Старий файл зображення вже недоступний."})
+                        raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_legacy_file_unavailable")})
                     if legacy_type == "url" and not has_legacy_url:
-                        raise serializers.ValidationError({"gallery_order": "Старе посилання на зображення вже недоступне."})
+                        raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_legacy_url_unavailable")})
                     legacy_types.append(legacy_type)
 
             if len(existing_ids) != len(set(existing_ids)):
-                raise serializers.ValidationError({"gallery_order": "Фото не можна додавати до галереї двічі."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_item_duplicate")})
             if self.instance is None and existing_ids:
-                raise serializers.ValidationError({"gallery_order": "Для нового товару не можна передавати чужі фото."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_existing_on_create")})
             if any(image_id not in current_photo_ids for image_id in existing_ids):
-                raise serializers.ValidationError({"gallery_order": "Одне з фото належить іншому товару або вже видалене."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_photo_unavailable")})
             if len(upload_indices) != len(set(upload_indices)):
-                raise serializers.ValidationError({"gallery_order": "Нове фото не можна додавати двічі."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_upload_duplicate")})
             if sorted(upload_indices) != list(range(len(gallery_files))):
                 if gallery_files or upload_indices:
-                    raise serializers.ValidationError({"gallery_order": "Не всі завантажені файли присутні в порядку галереї."})
+                    raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_uploads_in_order_missing")})
             if legacy_types.count("file") > 1 or legacy_types.count("url") > 1:
-                raise serializers.ValidationError({"gallery_order": "Старе зображення не можна додавати двічі."})
+                raise serializers.ValidationError({"gallery_order": translate("catalog.gallery_legacy_duplicate")})
         elif self.instance is not None and gallery_files:
             current_count = self.instance.gallery_images.count()
             current_count += int(bool(self.instance.image and self.instance.image.name))
             current_count += int(bool(self.instance.image_url))
             if current_count + len(gallery_files) > MAX_PRODUCT_IMAGES:
-                raise serializers.ValidationError({"gallery_files": "До одного товару можна додати не більше 10 зображень."})
+                raise serializers.ValidationError({"gallery_files": translate("catalog.gallery_limit")})
         elif self.instance is None and len(gallery_files) > MAX_PRODUCT_IMAGES:
-            raise serializers.ValidationError({"gallery_files": "До одного товару можна додати не більше 10 зображень."})
+            raise serializers.ValidationError({"gallery_files": translate("catalog.gallery_limit")})
 
         if "price" not in attrs and (variants is serializers.empty or not variants) and self.instance is None:
-            raise serializers.ValidationError({"price": "Вкажіть ціну або додайте варіант фасування з ціною."})
+            raise serializers.ValidationError({"price": translate("catalog.price_or_variant_required")})
         if variants is not serializers.empty and variants:
             cheapest_price = min(item["price"] for item in variants if item.get("is_active", True)) if any(
                 item.get("is_active", True) for item in variants
@@ -508,19 +510,19 @@ class ProductSerializer(serializers.ModelSerializer):
         return updated
 
 
-class ApiarySerializer(serializers.ModelSerializer):
+class ApiarySerializer(JsonLocalizedModelSerializer):
     class Meta:
         model = Apiary
         fields = ("id", "name", "location", "description", "hive_count", "established_year")
 
 
-class ArticleSerializer(serializers.ModelSerializer):
+class ArticleSerializer(JsonLocalizedModelSerializer):
     class Meta:
         model = Article
         fields = ("id", "title", "slug", "excerpt", "content")
 
 
-class ComplaintSerializer(serializers.ModelSerializer):
+class ComplaintSerializer(JsonLocalizedModelSerializer):
     class Meta:
         model = Complaint
         fields = ("id", "full_name", "email", "phone", "topic", "order_number", "message", "status", "created_at")
@@ -529,17 +531,17 @@ class ComplaintSerializer(serializers.ModelSerializer):
     def validate_full_name(self, value):
         value = value.strip()
         if len(value) < 2:
-            raise serializers.ValidationError("Вкажіть ім'я щонайменше з двох символів.")
+            raise serializers.ValidationError(translate("complaints.name_too_short"))
         return value
 
     def validate_message(self, value):
         value = value.strip()
         if len(value) < 10:
-            raise serializers.ValidationError("Опишіть ситуацію щонайменше 10 символами.")
+            raise serializers.ValidationError(translate("complaints.message_too_short"))
         return value
 
 
-class ProductCommentSerializer(serializers.ModelSerializer):
+class ProductCommentSerializer(JsonLocalizedModelSerializer):
     product_id = serializers.IntegerField(source="product.id", read_only=True)
     product_name = serializers.CharField(source="product.name", read_only=True)
     author_id = serializers.IntegerField(source="author.id", read_only=True)
@@ -565,11 +567,11 @@ class ProductCommentSerializer(serializers.ModelSerializer):
     def validate_text(self, value):
         value = value.strip()
         if len(value) < 2:
-            raise serializers.ValidationError("Коментар має містити щонайменше 2 символи.")
+            raise serializers.ValidationError(translate("comments.text_too_short"))
         return value
 
 
-class CommentPermissionUserSerializer(serializers.ModelSerializer):
+class CommentPermissionUserSerializer(JsonLocalizedModelSerializer):
     display_name = serializers.SerializerMethodField()
 
     class Meta:
@@ -580,7 +582,7 @@ class CommentPermissionUserSerializer(serializers.ModelSerializer):
         return instance.first_name.strip() or instance.username
 
 
-class CatalogSettingsSerializer(serializers.ModelSerializer):
+class CatalogSettingsSerializer(JsonLocalizedModelSerializer):
     products_per_page = serializers.IntegerField(min_value=1, max_value=60)
 
     class Meta:

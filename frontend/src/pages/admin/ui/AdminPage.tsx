@@ -1,4 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAdminCategories } from "../../../features/admin-categories/model/useAdminCategories";
 import { CategoryManagement } from "../../../features/admin-categories/ui/CategoryManagement";
@@ -8,6 +9,7 @@ import { CommentManagement } from "../../../features/comments/ui/CommentManageme
 import "./AdminPage.css";
 
 export function AdminPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const tab = searchParams.get("tab") ?? "overview";
@@ -47,13 +49,13 @@ export function AdminPage() {
     <section className="admin-overview">
       <div className="admin-overview-intro">
         <div>
-          <span className="admin-kicker">РОБОЧА ПАНЕЛЬ / 01</span>
-          <h1>Доброго дня<span>.</span></h1>
-          <p>Керуйте каталогом ROGER HONEY в одному місці. Зміни зберігаються на сервері та відображаються на сайті.</p>
+          <span className="admin-kicker">{t("adminOverview.kicker")}</span>
+          <h1>{t("adminOverview.greeting")}<span>.</span></h1>
+          <p>{t("adminOverview.description")}</p>
         </div>
         <div className="admin-overview-emblem">
           <span>RH</span>
-          <small>EST. WITH CARE</small>
+          <small>{t("adminOverview.emblem")}</small>
         </div>
       </div>
       {
@@ -63,21 +65,21 @@ export function AdminPage() {
       }
       <div className="admin-stat-grid">
         <article className="admin-stat-card">
-          <span>01 / АСОРТИМЕНТ</span>
+          <span>01 / {t("adminOverview.assortment")}</span>
           <strong>{products.isLoading ? "—" : products.products.length}</strong>
-          <small>Товарів у каталозі</small>
+          <small>{t("adminOverview.productsInCatalog")}</small>
           <span className="admin-stat-symbol">◈</span>
         </article>
         <article className="admin-stat-card">
-          <span>02 / СТРУКТУРА</span>
+          <span>02 / {t("adminOverview.structure")}</span>
           <strong>{categories.isLoading ? "—" : categories.categories.length}</strong>
-          <small>Категорій створено</small>
+          <small>{t("adminOverview.categoriesCreated")}</small>
           <span className="admin-stat-symbol">⌘</span>
         </article>
         <article className="admin-stat-card">
-          <span>03 / МЕДІА</span>
+          <span>03 / {t("adminOverview.media")}</span>
           <strong>{products.isLoading ? "—" : products.products.filter((product) => product.image_url).length}</strong>
-          <small>Товарів із зображенням</small>
+          <small>{t("adminOverview.productsWithImage")}</small>
           <span className="admin-stat-symbol">▧</span>
         </article>
       </div>
@@ -85,41 +87,41 @@ export function AdminPage() {
         <div className="admin-overview-card">
           <div className="admin-overview-card-heading">
             <div>
-              <span className="admin-kicker">ШВИДКІ ДІЇ</span>
-              <h2>Що зробимо сьогодні?</h2>
+              <span className="admin-kicker">{t("adminOverview.quickActions")}</span>
+              <h2>{t("adminOverview.whatToday")}</h2>
             </div>
           </div>
           <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=products")}>
             <span>＋</span>
             <div>
-              <strong>Додати товар</strong>
-              <small>Назва, ціна, категорія та фото</small>
+              <strong>{t("adminOverview.addProduct")}</strong>
+              <small>{t("adminOverview.addProductDescription")}</small>
             </div>
             <b><ArrowIcon direction="up-right" /></b>
           </button>
           <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=categories")}>
             <span>⌘</span>
             <div>
-              <strong>Створити категорію</strong>
-              <small>Впорядкувати каталог товарів</small>
+              <strong>{t("adminOverview.createCategory")}</strong>
+              <small>{t("adminOverview.createCategoryDescription")}</small>
             </div>
             <b><ArrowIcon direction="up-right" /></b>
           </button>
           <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=comments")}>
             <span>✎</span>
             <div>
-              <strong>Модерація коментарів</strong>
-            <small>Редагування, видалення й керування доступом</small>
+              <strong>{t("adminOverview.moderateComments")}</strong>
+            <small>{t("adminOverview.moderateCommentsDescription")}</small>
             </div>
             <b><ArrowIcon direction="up-right" /></b>
           </button>
         </div>
         <div className="admin-overview-card admin-health-card">
-          <span className="admin-kicker">ПРИНЦИП РОБОТИ</span>
+          <span className="admin-kicker">{t("adminOverview.workPrinciple")}</span>
           <div className="admin-health-mark">✓</div>
-          <h2>Дані зберігаються на сервері.</h2>
-          <p>Фотографії передаються Django як файли, записуються в медіасховище, а база даних зберігає шлях до зображення.</p>
-          <span className="admin-health-caption">НЕ LOCALSTORAGE · API FIRST</span>
+          <h2>{t("adminOverview.serverStorage")}</h2>
+          <p>{t("adminOverview.serverStorageDescription")}</p>
+          <span className="admin-health-caption">{t("adminOverview.apiFirst")}</span>
         </div>
       </div>
     </section>

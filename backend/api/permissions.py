@@ -1,10 +1,12 @@
 from rest_framework.permissions import BasePermission
 
+from localization.catalog import lazy_translate
+
 
 class IsAdminRole(BasePermission):
     """Grant write access only to active users with the explicit admin role."""
 
-    message = "Ця дія доступна лише адміністратору."
+    message = lazy_translate("api.admin_only")
 
     def has_permission(self, request, view):
         user = request.user
@@ -19,7 +21,7 @@ class IsAdminRole(BasePermission):
 class IsCommentAuthorOrAdmin(BasePermission):
     """Allow an active comment author or an administrator to edit/delete a comment."""
 
-    message = "Ви можете змінювати лише власні коментарі."
+    message = lazy_translate("api.comment_author_only")
 
     def has_permission(self, request, view):
         user = request.user

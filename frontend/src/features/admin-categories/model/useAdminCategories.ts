@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import type { Category, CategoryInput } from "../../../entities/category/model/types";
 import { createCategory, deleteCategory, getCategories, updateCategory } from "../../../entities/category/api/categoriesApi";
 import { readableApiError } from "../../../shared/api/client";
+import { useLocale } from "../../../shared/lib/i18n";
 
 export function useAdminCategories() {
+  const { locale } = useLocale();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -15,7 +17,7 @@ export function useAdminCategories() {
     try { setCategories(await getCategories()); }
     catch (requestError) { setError(readableApiError(requestError)); }
     finally { setIsLoading(false); }
-  }, []);
+  }, [locale]);
   useEffect(() => { void reload(); }, [reload]);
 
   const save = useCallback(async (input: CategoryInput, categoryId?: number) => {

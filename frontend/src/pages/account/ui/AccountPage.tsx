@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { AvatarBackground } from "../../../entities/user/model/types";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
@@ -6,16 +7,18 @@ import { readableApiError } from "../../../shared/api/client";
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 import "./AccountPage.css";
 
-const backgrounds: { value: AvatarBackground; label: string }[] = [
-  { value: "honey", label: "Медовий" },
-  { value: "forest", label: "Лісовий" },
-  { value: "ocean", label: "Морський" },
-  { value: "plum", label: "Сливовий" },
-  { value: "rose", label: "Рожевий" },
-  { value: "slate", label: "Графітовий" },
-];
+const backgrounds: AvatarBackground[] = ["honey", "forest", "ocean", "plum", "rose", "slate"];
+const backgroundLabelKeys: Record<AvatarBackground, "account.honey" | "account.forest" | "account.ocean" | "account.plum" | "account.rose" | "account.slate"> = {
+  honey: "account.honey",
+  forest: "account.forest",
+  ocean: "account.ocean",
+  plum: "account.plum",
+  rose: "account.rose",
+  slate: "account.slate",
+};
 
 export function AccountPage() {
+  const { t, i18n } = useTranslation();
   const { user, updateProfile } = useAuth();
   const [email, setEmail] = useState(user?.email ?? "");
   const [firstName, setFirstName] = useState(user?.first_name ?? "");
@@ -42,9 +45,9 @@ export function AccountPage() {
         email: email.trim(),
         first_name: firstName.trim(),
         avatar_background: background,
-        avatar_letter: letter.trim().slice(0, 1).toLocaleUpperCase("uk-UA"),
+        avatar_letter: letter.trim().slice(0, 1).toLocaleUpperCase(i18n.resolvedLanguage ?? "en"),
       });
-      setMessage("Налаштування профілю збережено.");
+      setMessage(t("account.saveSuccess"));
     } catch (requestError) {
       setError(readableApiError(requestError));
     } finally {
@@ -56,43 +59,43 @@ export function AccountPage() {
     <section className="account-page">
       <div className="wrap account-wrap">
         <div className="account-intro">
-          <span className="account-kicker">ОСОБИСТИЙ ПРОСТІР</span>
-          <h1>Ваш кабінет<span>.</span></h1>
-          <p>Оновлюйте особисті дані й налаштовуйте вигляд профілю. Ваш аватар відображатиметься у верхній навігації та біля ваших коментарів.</p>
+          <span className="account-kicker">{t("account.kicker")}</span>
+          <h1>{t("account.title")}<span>.</span></h1>
+          <p>{t("account.description")}</p>
         </div>
 
         <div className="account-grid">
           <aside className="account-preview-card">
-            <span className="account-section-label">ПОПЕРЕДНІЙ ПЕРЕГЛЯД</span>
+            <span className="account-section-label">{t("account.preview")}</span>
             <UserAvatar background={background} letter={letter || "?"} size="large" />
-            <strong>{firstName || user?.username || "Користувач"}</strong>
+            <strong>{firstName || user?.username || t("account.defaultUser")}</strong>
             <span>{email}</span>
             <div className="account-preview-line" />
-            <small>Так виглядатиме ваш профіль на сайті</small>
+            <small>{t("account.profilePreview")}</small>
           </aside>
 
           <form className="account-settings-card" onSubmit={(event) => void handleSubmit(event)}>
             <div className="account-settings-heading">
               <div>
-                <span className="account-section-label">ОСОБИСТІ ДАНІ</span>
-                <h2>Ваш профіль</h2>
+                <span className="account-section-label">{t("account.personalData")}</span>
+                <h2>{t("account.profile")}</h2>
               </div>
             </div>
 
             <div className="account-identity-fields">
               <label className="account-field account-field--text">
-                <span>Ім'я</span>
+                <span>{t("account.firstName")}</span>
                 <input
                   type="text"
                   value={firstName}
                   onChange={(event) => setFirstName(event.target.value)}
                   maxLength={150}
-                  placeholder="Як до вас звертатися"
+                  placeholder={t("account.firstNamePlaceholder")}
                   autoComplete="given-name"
                 />
               </label>
               <label className="account-field account-field--text">
-                <span>Електронна пошта</span>
+                <span>{t("account.email")}</span>
                 <input
                   type="email"
                   value={email}
@@ -106,49 +109,49 @@ export function AccountPage() {
 
             <div className="account-settings-heading account-settings-heading--secondary">
               <div>
-                <span className="account-section-label">ПЕРСОНАЛІЗАЦІЯ</span>
-                <h2>Оформлення аватара</h2>
+                <span className="account-section-label">{t("account.personalization")}</span>
+                <h2>{t("account.avatarDesign")}</h2>
               </div>
             </div>
 
             <label className="account-field">
-              <span>Літера або цифра</span>
+              <span>{t("account.avatarCharacter")}</span>
               <input
                 value={letter}
-                onChange={(event) => setLetter(event.target.value.slice(0, 1).toLocaleUpperCase("uk-UA"))}
+                onChange={(event) => setLetter(event.target.value.slice(0, 1).toLocaleUpperCase(i18n.resolvedLanguage ?? "en"))}
                 maxLength={1}
                 required
-                aria-label="Літера аватара"
+                aria-label={t("account.avatarLetterAria")}
               />
             </label>
 
             <fieldset className="account-background-field">
-              <legend>Колір тла</legend>
+              <legend>{t("account.backgroundColor")}</legend>
               <div className="account-background-options">
                 {backgrounds.map((option) => (
                   <button
-                    key={option.value}
+                    key={option}
                     type="button"
-                    className={`account-color-option account-color-option--${option.value}${background === option.value ? " is-selected" : ""}`}
-                    onClick={() => setBackground(option.value)}
-                    aria-label={option.label}
-                    aria-pressed={background === option.value}
-                    title={option.label}
+                    className={`account-color-option account-color-option--${option}${background === option ? " is-selected" : ""}`}
+                    onClick={() => setBackground(option)}
+                    aria-label={t(backgroundLabelKeys[option])}
+                    aria-pressed={background === option}
+                    title={t(backgroundLabelKeys[option])}
                   >
-                    {background === option.value && <span aria-hidden="true">✓</span>}
+                    {background === option && <span aria-hidden="true">✓</span>}
                   </button>
                 ))}
               </div>
-              <span className="account-selected-color">{backgrounds.find((option) => option.value === background)?.label}</span>
+              <span className="account-selected-color">{t(backgroundLabelKeys[background])}</span>
             </fieldset>
 
             {error && <p className="account-feedback account-feedback--error" role="alert">{error}</p>}
             {message && <p className="account-feedback" role="status">{message}</p>}
 
             <button type="submit" className="account-save-button" disabled={isSaving || !letter.trim()}>
-              {isSaving ? "Зберігаємо…" : "Зберегти налаштування"}
+              {isSaving ? t("account.saving") : t("account.saveSettings")}
             </button>
-            <Link to="/products/" className="account-back-link">Повернутися до каталогу</Link>
+            <Link to="/products/" className="account-back-link">{t("account.backToCatalog")}</Link>
           </form>
         </div>
       </div>

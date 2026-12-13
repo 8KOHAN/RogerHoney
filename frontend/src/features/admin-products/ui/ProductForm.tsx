@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { Category } from "../../../entities/category/model/types";
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { NumericStepper } from "../../../shared/ui/numeric-stepper/NumericStepper";
@@ -70,6 +71,7 @@ function ensurePrimary(images: GalleryDraft[]): GalleryDraft[] {
 }
 
 export function ProductForm({ product, categories, isSaving, onCancel, onSave }: ProductFormProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
@@ -139,7 +141,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
 
   const removeVariant = (key: string) => {
     if (variants.length === 1) {
-      setLocalError("У товару має залишатися щонайменше один варіант фасування.");
+      setLocalError(t("adminProducts.remainingVariant"));
       return;
     }
     setVariants((current) => current
@@ -180,18 +182,18 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     if (!files.length) return;
 
     if (gallery.length + files.length > MAX_GALLERY_IMAGES) {
-      setLocalError(`Можна додати не більше ${MAX_GALLERY_IMAGES} зображень до одного товару.`);
+      setLocalError(t("adminProducts.maxImages", { max: MAX_GALLERY_IMAGES }));
       return;
     }
 
     const invalidType = files.find((file) => !file.type.startsWith("image/"));
     if (invalidType) {
-      setLocalError(`Файл «${invalidType.name}» не є зображенням.`);
+      setLocalError(t("adminProducts.fileNotImage", { name: invalidType.name }));
       return;
     }
     const oversized = files.find((file) => file.size > MAX_IMAGE_SIZE);
     if (oversized) {
-      setLocalError(`Файл «${oversized.name}» перевищує 5 МБ.`);
+      setLocalError(t("adminProducts.fileTooLarge", { name: oversized.name }));
       return;
     }
 
@@ -262,15 +264,15 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     setLocalError("");
 
     if (!categories.length) {
-      setLocalError("Спочатку створіть хоча б одну категорію.");
+      setLocalError(t("adminProducts.needFirstCategory"));
       return;
     }
     if (!category || !categories.some((item) => item.id === Number(category))) {
-      setLocalError("Оберіть категорію для товару.");
+      setLocalError(t("adminProducts.chooseCategoryError"));
       return;
     }
     if (!variants.length) {
-      setLocalError("Додайте хоча б один варіант фасування.");
+      setLocalError(t("adminProducts.needVariant"));
       return;
     }
     const invalidVariant = variants.find((variant) => {
@@ -280,11 +282,11 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
         || !Number.isFinite(price) || price <= 0;
     });
     if (invalidVariant) {
-      setLocalError("Для кожного фасування вкажіть кількість і ціну, а також спільну одиницю виміру.");
+      setLocalError(t("adminProducts.variantRequired"));
       return;
     }
     if (gallery.length > MAX_GALLERY_IMAGES) {
-      setLocalError(`Можна додати не більше ${MAX_GALLERY_IMAGES} зображень до одного товару.`);
+      setLocalError(t("adminProducts.maxImages", { max: MAX_GALLERY_IMAGES }));
       return;
     }
 
@@ -312,7 +314,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
       }, product?.id);
       onCancel();
     } catch (error) {
-      setLocalError(error instanceof Error ? error.message : "Не вдалося зберегти товар.");
+      setLocalError(error instanceof Error ? error.message : t("adminProducts.saveError"));
     }
   };
 
@@ -320,10 +322,10 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     <form className="admin-form" onSubmit={(event) => void handleSubmit(event)}>
       <div className="admin-form-heading">
         <div>
-          <span className="admin-kicker">КАТАЛОГ / ТОВАР</span>
-          <h3>{product ? "Редагувати товар" : "Новий товар"}</h3>
+          <span className="admin-kicker">{t("adminProducts.formKicker")}</span>
+          <h3>{product ? t("adminProducts.editTitle") : t("adminProducts.newTitle")}</h3>
         </div>
-        <button type="button" className="admin-icon-button" onClick={onCancel} aria-label="Закрити форму">
+        <button type="button" className="admin-icon-button" onClick={onCancel} aria-label={t("adminProducts.closeForm")}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
@@ -332,7 +334,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
 
       <div className="admin-product-basics">
         <label className="admin-field">
-          <span>Назва товару *</span>
+          <span>{t("adminProducts.name")} *</span>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -342,13 +344,13 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
         </label>
 
         <div className="admin-field admin-product-category">
-          <span id="admin-product-category-label">Категорія *</span>
+          <span id="admin-product-category-label">{t("adminProducts.category")} *</span>
           <DropdownSelect
             className="admin-category-select"
             options={categories.map((item) => ({ value: String(item.id), label: item.name }))}
             value={category}
-            onChange={setCategory}
-            placeholder="Оберіть категорію"
+            onChange={(value) => setCategory(String(value ?? ""))}
+            placeholder={t("adminProducts.chooseCategory")}
             ariaLabelledBy="admin-product-category-label"
             required
             disabled={!categories.length}
@@ -357,7 +359,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
       </div>
 
       <label className="admin-field">
-        <span>Опис *</span>
+        <span>{t("adminProducts.descriptionLabel")} *</span>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value)}
@@ -370,20 +372,20 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
       <section className="admin-product-variants" aria-labelledby="product-variants-heading">
         <div className="admin-gallery-heading">
           <div>
-            <h4 id="product-variants-heading">Фасування та ціни</h4>
-            <p>Назва й опис товару спільні. Для кожного фасування задайте кількість і ціну.</p>
+            <h4 id="product-variants-heading">{t("adminProducts.variantsTitle")}</h4>
+            <p>{t("adminProducts.variantsHelp")}</p>
           </div>
           <div className="admin-variant-heading-actions">
             <button type="button" className="admin-button admin-button--quiet" onClick={sortVariantsByAmount}>
-              За зростанням кількості
+              {t("adminProducts.sortAscending")}
             </button>
-            <button type="button" className="admin-button admin-button--quiet" onClick={addVariant}>＋ Додати варіант</button>
+            <button type="button" className="admin-button admin-button--quiet" onClick={addVariant}>＋ {t("adminProducts.addVariant")}</button>
           </div>
         </div>
 
         <div className="admin-variant-common">
           <label className="admin-field">
-            <span>Одиниця виміру *</span>
+            <span>{t("adminProducts.unit")} *</span>
             <input
               value={variantUnit}
               onChange={(event) => {
@@ -391,12 +393,12 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
                 setVariantUnit(nextUnit);
                 setVariants((current) => current.map((variant) => ({ ...variant, unit: nextUnit })));
               }}
-              placeholder="г, кг, мл, л, шт."
+              placeholder={t("adminProducts.unitPlaceholder")}
               maxLength={20}
               required
             />
           </label>
-          <span>Спільна для всіх фасувань</span>
+          <span>{t("adminProducts.sharedUnit")}</span>
         </div>
 
         <div className="admin-variant-list">
@@ -404,14 +406,14 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
             <article className="admin-variant-card" key={variant.key}>
               <div className="admin-variant-card-heading">
                 <div className="admin-variant-order-controls">
-                  <span>ФАСУВАННЯ {String(index + 1).padStart(2, "0")}</span>
-                  <div className="admin-variant-order-actions" aria-label={`Порядок фасування ${index + 1}`}>
+                  <span>{t("adminProducts.variantLabel", { index: String(index + 1).padStart(2, "0") })}</span>
+                  <div className="admin-variant-order-actions" aria-label={t("adminProducts.variantOrder", { index: index + 1 })}>
                     <button
                       type="button"
                       onClick={() => moveVariant(variant.key, -1)}
                       disabled={index === 0}
-                      aria-label={`Перемістити фасування ${index + 1} вище`}
-                      title="Перемістити вище"
+                      aria-label={t("adminProducts.moveUp", { index: index + 1 })}
+                      title={t("adminProducts.moveUp", { index: index + 1 })}
                     >
                       <ArrowIcon direction="up" size={14} />
                     </button>
@@ -419,8 +421,8 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
                       type="button"
                       onClick={() => moveVariant(variant.key, 1)}
                       disabled={index === variants.length - 1}
-                      aria-label={`Перемістити фасування ${index + 1} нижче`}
-                      title="Перемістити нижче"
+                      aria-label={t("adminProducts.moveDown", { index: index + 1 })}
+                      title={t("adminProducts.moveDown", { index: index + 1 })}
                     >
                       <ArrowIcon direction="down" size={14} />
                     </button>
@@ -430,39 +432,39 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
                   type="button"
                   className="admin-text-danger"
                   onClick={() => removeVariant(variant.key)}
-                  aria-label={`Видалити варіант ${index + 1}`}
+                  aria-label={t("adminProducts.deleteVariant", { index: index + 1 })}
                   disabled={variants.length === 1}
                 >
-                  Видалити
+                  {t("adminProducts.remove")}
                 </button>
               </div>
               <div className="admin-variant-fields">
                 <label className="admin-field">
-                  <span>Кількість *</span>
+                  <span>{t("adminProducts.quantity")} *</span>
                   <NumericStepper
                     min={0.001}
                     step="any"
                     stepAmount={1}
                     value={variant.amount}
                     onChange={(value) => updateVariant(variant.key, "amount", value)}
-                    ariaLabel={`Кількість фасування ${index + 1}`}
-                    increaseLabel={`Збільшити кількість фасування ${index + 1}`}
-                    decreaseLabel={`Зменшити кількість фасування ${index + 1}`}
+                    ariaLabel={t("adminProducts.quantityAria", { index: index + 1 })}
+                    increaseLabel={t("adminProducts.increaseQuantity", { index: index + 1 })}
+                    decreaseLabel={t("adminProducts.decreaseQuantity", { index: index + 1 })}
                     placeholder="500"
                     required
                   />
                 </label>
                 <label className="admin-field admin-variant-price-field">
-                  <span>Ціна, ₴ *</span>
+                  <span>{t("adminProducts.price")} *</span>
                   <NumericStepper
                     min={0.01}
                     step={0.01}
                     stepAmount={PRICE_STEP}
                     value={variant.price}
                     onChange={(value) => updateVariant(variant.key, "price", value)}
-                    ariaLabel={`Ціна фасування ${index + 1}`}
-                    increaseLabel="Збільшити ціну на 50 гривень"
-                    decreaseLabel="Зменшити ціну на 50 гривень"
+                    ariaLabel={t("adminProducts.priceAria", { index: index + 1 })}
+                    increaseLabel={t("adminProducts.increasePrice")}
+                    decreaseLabel={t("adminProducts.decreasePrice")}
                     required
                   />
                 </label>
@@ -475,8 +477,8 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
       <section className="admin-product-gallery" aria-labelledby="product-gallery-heading">
         <div className="admin-gallery-heading">
           <div>
-            <h4 id="product-gallery-heading">Фотографії товару</h4>
-            <p>До {MAX_GALLERY_IMAGES} фото. Перетягніть картки, щоб змінити порядок, або оберіть головне фото.</p>
+            <h4 id="product-gallery-heading">{t("adminProducts.galleryTitle")}</h4>
+            <p>{t("adminProducts.galleryHelp", { max: MAX_GALLERY_IMAGES })}</p>
           </div>
           <span className="admin-gallery-count">{gallery.length}/{MAX_GALLERY_IMAGES}</span>
         </div>
@@ -502,13 +504,13 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
               onDragEnd={() => setDraggedImageKey(null)}
             >
               <div className="admin-gallery-image-wrap">
-                <img src={image.preview_url || image.image_url} alt={`Фото товару ${index + 1}`} />
+                <img src={image.preview_url || image.image_url} alt={t("adminProducts.photoAlt", { index: index + 1 })} />
                 <span className="admin-gallery-order">{String(index + 1).padStart(2, "0")}</span>
                 <button
                   type="button"
                   className="admin-gallery-remove"
                   onClick={() => removeImage(image.key)}
-                  aria-label={`Видалити фото ${index + 1}`}
+                  aria-label={t("adminProducts.deletePhoto", { index: index + 1 })}
                 >×</button>
               </div>
               <div className="admin-gallery-actions">
@@ -517,13 +519,13 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
                     type="button"
                     onClick={() => index > 0 && moveImage(image.key, gallery[index - 1].key)}
                     disabled={index === 0}
-                    aria-label={`Перемістити фото ${index + 1} вище`}
+                    aria-label={t("adminProducts.movePhotoUp", { index: index + 1 })}
                   ><ArrowIcon direction="up" size={14} /></button>
                   <button
                     type="button"
                     onClick={() => index < gallery.length - 1 && moveImage(image.key, gallery[index + 1].key)}
                     disabled={index === gallery.length - 1}
-                    aria-label={`Перемістити фото ${index + 1} нижче`}
+                    aria-label={t("adminProducts.movePhotoDown", { index: index + 1 })}
                   ><ArrowIcon direction="down" size={14} /></button>
                 </div>
                 <button
@@ -532,7 +534,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
                   onClick={() => setPrimaryImage(image.key)}
                   disabled={image.is_primary}
                 >
-                  {image.is_primary ? "★ Головне фото" : "☆ Зробити головним"}
+                  {image.is_primary ? t("adminProducts.primaryImage") : t("adminProducts.makePrimary")}
                 </button>
               </div>
             </article>
@@ -540,8 +542,8 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
           {gallery.length < MAX_GALLERY_IMAGES && (
             <label className="admin-gallery-add">
               <span className="admin-gallery-add-icon">＋</span>
-              <strong>Додати фото</strong>
-              <small>PNG, JPEG, WebP · до 5 МБ</small>
+              <strong>{t("common.addPhoto")}</strong>
+              <small>{t("common.photoFormat")}</small>
               <input type="file" accept="image/*" multiple onChange={addImages} />
             </label>
           )}
@@ -549,9 +551,9 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
       </section>
 
       <div className="admin-form-actions">
-        <button type="button" className="admin-button admin-button--quiet" onClick={onCancel}>Скасувати</button>
+        <button type="button" className="admin-button admin-button--quiet" onClick={onCancel}>{t("common.cancel")}</button>
         <button type="submit" className="admin-button admin-button--primary" disabled={isSaving || !categories.length}>
-          {isSaving ? "Збереження…" : product ? "Зберегти зміни" : "Створити товар"}
+          {isSaving ? t("adminProducts.savingForm") : product ? t("adminProducts.saveChanges") : t("adminProducts.create")}
         </button>
       </div>
     </form>
