@@ -20,19 +20,15 @@ from .translations import CategoryTranslationSerializer
 
 class CategorySerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
-    description = serializers.SerializerMethodField()
     parent = serializers.PrimaryKeyRelatedField(read_only=True, allow_null=True)
 
     class Meta:
         model = Category
-        fields = ("id", "name", "slug", "description", "parent")
+        fields = ("id", "name", "slug", "parent")
         read_only_fields = fields
 
     def get_name(self, instance):
         return self._localized_text(instance, "name")
-
-    def get_description(self, instance):
-        return self._localized_text(instance, "description")
 
     def _localized_text(self, instance, field_name):
         request = self.context.get("request")
@@ -42,7 +38,6 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class CategoryManagementSerializer(LocalizedCatalogRepresentationMixin, CategorySerializer):
     name = serializers.CharField(required=False, write_only=True, max_length=100, allow_blank=False)
-    description = serializers.CharField(required=False, write_only=True, allow_blank=True, trim_whitespace=True)
     slug = serializers.SlugField(required=False, allow_blank=True)
     parent = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(), required=False, allow_null=True)
     translations = CategoryTranslationSerializer(many=True, required=False)
@@ -68,6 +63,11 @@ class CategoryManagementSerializer(LocalizedCatalogRepresentationMixin, Category
                 raise serializers.ValidationError(_("Не можна створити циклічний зв'язок між категоріями."))
             ancestor = ancestor.parent
         return parent
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation.pop("description", None)
+        return representation
 
     def validate(self, attrs):
         validate_translation_input(
@@ -119,7 +119,6 @@ class CategoryManagementSerializer(LocalizedCatalogRepresentationMixin, Category
     def create(self, validated_data):
         translations_data = self._translation_payload(validated_data)
         validated_data.pop("name", None)
-        validated_data.pop("description", None)
         validated_data["slug"] = self._slug_from_translations({**validated_data, "translations": translations_data})
         category = Category.objects.create(**validated_data)
         _upsert_translations(category, CategoryTranslation, "category", translations_data)
@@ -129,7 +128,6 @@ class CategoryManagementSerializer(LocalizedCatalogRepresentationMixin, Category
     def update(self, instance, validated_data):
         translations_data = self._translation_payload(validated_data, instance=instance)
         validated_data.pop("name", None)
-        validated_data.pop("description", None)
         validated_data["slug"] = self._slug_from_translations(validated_data, instance=instance)
         category = super().update(instance, validated_data)
         _upsert_translations(category, CategoryTranslation, "category", translations_data)

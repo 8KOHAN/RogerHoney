@@ -1,5 +1,3 @@
-import type { SupportedLanguage } from "../../../shared/i18n";
-
 export interface ProductVariant {
   id: number;
   amount: string;
@@ -37,7 +35,7 @@ export interface Product {
   images?: ProductImage[];
   variants?: ProductVariant[];
   /** Optional translations returned by the API when multilingual catalog content is enabled. */
-  translations?: Partial<Record<SupportedLanguage, ProductTranslation>>;
+  translations?: Record<string, ProductTranslation>;
 }
 
 export interface ProductVariantInput {
@@ -65,7 +63,7 @@ export interface ProductInput {
   galleryOrder: ProductGalleryOrderItem[];
   galleryFiles: File[];
   /** Optional catalog content translations sent as a JSON object to the API. */
-  translations?: Partial<Record<SupportedLanguage, ProductTranslation>>;
+  translations?: Record<string, ProductTranslation>;
   /** Kept for backwards compatibility with the previous single-image form. */
   image?: File | null;
   clear_image?: boolean;

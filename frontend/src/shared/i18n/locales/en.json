@@ -558,5 +558,38 @@
     "network": "Could not connect to the server. Check that Django is running.",
     "generic": "Something went wrong. Check your connection and try again.",
     "request": "Request failed ({{status}})."
+  },
+  "adminTranslations": {
+    "productTitle": "Product translations",
+    "productDescription": "Choose a language from the list and enter the name and description for that language.",
+    "categoryTitle": "Category translations",
+    "categoryDescription": "Each language can have its own category name.",
+    "languageLabel": "Translation language",
+    "chooseLanguage": "Choose a language",
+    "statusMissing": "Not filled",
+    "statusPartial": "Incomplete",
+    "primaryProductRequired": "Fill in the product name and description in the primary catalog language before saving.",
+    "primaryCategoryRequired": "Enter the category name in the primary catalog language."
+  },
+  "adminCatalogLanguages": {
+    "kicker": "CATALOG SETTINGS",
+    "title": "Catalog languages",
+    "description": "Manage languages for product names, product descriptions, and category names.",
+    "languageAddedNotice": "Language added. It will appear in the language list for product and category editors.",
+    "available": "Available languages",
+    "refresh": "Refresh list",
+    "loading": "Loading languages…",
+    "empty": "No catalog languages were found.",
+    "defaultBadge": "Default",
+    "systemBadge": "System",
+    "inactiveBadge": "Inactive",
+    "createKicker": "CATALOG EXTENSIONS",
+    "addTitle": "Add language",
+    "addDescription": "This adds a language for catalog content only. The interface currently supports Ukrainian and English.",
+    "codeLabel": "Language code *",
+    "englishNameLabel": "English name *",
+    "nativeNameLabel": "Native-language name *",
+    "saving": "Saving…",
+    "addButton": "＋ Add language"
   }
 }

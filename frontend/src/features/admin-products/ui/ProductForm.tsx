@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Category } from "../../../entities/category/model/types";
+import { useCatalogLanguages } from "../../../entities/catalog/model/useCatalogLanguages";
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { NumericStepper } from "../../../shared/ui/numeric-stepper/NumericStepper";
+import { CatalogTranslationEditor, type TranslationCompletionStatus } from "../../../shared/ui/catalog-translation-editor/CatalogTranslationEditor";
 import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 import type {
   Product,
   ProductGalleryOrderItem,
   ProductImage,
   ProductInput,
+  ProductTranslation,
   ProductVariantInput,
 } from "../../../entities/product/model/types";
 
@@ -70,10 +73,31 @@ function ensurePrimary(images: GalleryDraft[]): GalleryDraft[] {
   return images.map((image, index) => ({ ...image, is_primary: index === selectedIndex }));
 }
 
+function getInitialTranslations(product: Product | null): Record<string, ProductTranslation> {
+  const translations: Record<string, ProductTranslation> = Object.fromEntries(
+    Object.entries(product?.translations ?? {}).map(([code, translation]) => [code, { ...translation }]),
+  );
+  const ukrainianTranslation: ProductTranslation = translations.uk ?? {};
+
+  translations.uk = {
+    ...ukrainianTranslation,
+    name: ukrainianTranslation.name ?? product?.name ?? "",
+    description: ukrainianTranslation.description ?? product?.description ?? "",
+  };
+
+  return translations;
+}
+
 export function ProductForm({ product, categories, isSaving, onCancel, onSave }: ProductFormProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const catalogLanguages = useCatalogLanguages();
+  const primaryLanguageCode = catalogLanguages.find((language) => language.is_default)?.code
+    ?? catalogLanguages.find((language) => language.code === "uk")?.code
+    ?? "uk";
+  const [translations, setTranslations] = useState<Record<string, ProductTranslation>>({
+    uk: { name: "", description: "" },
+  });
+  const [selectedLanguage, setSelectedLanguage] = useState("uk");
   const [category, setCategory] = useState("");
   const [variants, setVariants] = useState<VariantDraft[]>([]);
   const [variantUnit, setVariantUnit] = useState("г");
@@ -88,9 +112,27 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     return `${prefix}-${keyCounter.current}`;
   };
 
+  const updateTranslation = (languageCode: string, field: "name" | "description", value: string) => {
+    setTranslations((current) => ({
+      ...current,
+      [languageCode]: { ...current[languageCode], [field]: value },
+    }));
+  };
+
+  const getTranslationStatus = (languageCode: string): TranslationCompletionStatus => {
+    const translation: ProductTranslation = translations[languageCode] ?? {};
+    const hasName = Boolean(translation.name?.trim());
+    const hasDescription = Boolean(translation.description?.trim());
+    if (hasName && hasDescription) return "complete";
+    if (!hasName && !hasDescription) return "empty";
+    return "partial";
+  };
+
+  const currentTranslation = translations[selectedLanguage] ?? { name: "", description: "" };
+
   useEffect(() => {
-    setName(product?.name ?? "");
-    setDescription(product?.description ?? "");
+    setTranslations(getInitialTranslations(product));
+    setSelectedLanguage("uk");
     const initialCategory = product?.categories?.[0] ?? categories[0]?.id;
     setCategory(initialCategory === undefined ? "" : String(initialCategory));
     const currentVariants = product?.variants?.length
@@ -118,6 +160,29 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     setLocalError("");
     setDraggedImageKey(null);
   }, [product, categories]);
+
+  useEffect(() => {
+    setTranslations((current) => {
+      const existingPrimary: ProductTranslation = current[primaryLanguageCode] ?? {};
+      const nextName = existingPrimary.name
+        ?? product?.translations?.[primaryLanguageCode]?.name
+        ?? product?.name
+        ?? "";
+      const nextDescription = existingPrimary.description
+        ?? product?.translations?.[primaryLanguageCode]?.description
+        ?? product?.description
+        ?? "";
+
+      if (existingPrimary.name === nextName && existingPrimary.description === nextDescription) return current;
+      return {
+        ...current,
+        [primaryLanguageCode]: { ...existingPrimary, name: nextName, description: nextDescription },
+      };
+    });
+    setSelectedLanguage((current) => catalogLanguages.some((language) => language.code === current)
+      ? current
+      : primaryLanguageCode);
+  }, [catalogLanguages, primaryLanguageCode, product]);
 
   useEffect(() => () => {
     previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -263,6 +328,12 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     event.preventDefault();
     setLocalError("");
 
+    const primaryTranslation: ProductTranslation = translations[primaryLanguageCode] ?? {};
+    if (!primaryTranslation.name?.trim() || !primaryTranslation.description?.trim()) {
+      setSelectedLanguage(primaryLanguageCode);
+      setLocalError(t("adminTranslations.primaryProductRequired"));
+      return;
+    }
     if (!categories.length) {
       setLocalError(t("adminProducts.needFirstCategory"));
       return;
@@ -301,16 +372,31 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     const cheapestVariant = [...variantsInput]
       .sort((left, right) => Number(left.price) - Number(right.price))[0];
     const galleryPayload = buildGalleryPayload();
+    const translationCodes = new Set([
+      ...Object.keys(translations),
+      ...catalogLanguages.map((language) => language.code),
+      primaryLanguageCode,
+    ]);
+    const translationsPayload: Record<string, ProductTranslation> = Object.fromEntries(
+      [...translationCodes].map((languageCode) => {
+        const translation: ProductTranslation = translations[languageCode] ?? {};
+        return [languageCode, {
+          name: translation.name?.trim() ?? "",
+          description: translation.description?.trim() ?? "",
+        }] as const;
+      }),
+    );
 
     try {
       await onSave({
-        name: name.trim(),
-        description: description.trim(),
+        name: (primaryTranslation.name ?? "").trim(),
+        description: (primaryTranslation.description ?? "").trim(),
         price: cheapestVariant.price,
         categories: [Number(category)],
         variants: variantsInput,
         galleryOrder: galleryPayload.order,
         galleryFiles: galleryPayload.files,
+        translations: translationsPayload,
       }, product?.id);
       onCancel();
     } catch (error) {
@@ -332,42 +418,49 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
 
       {localError && <p className="admin-alert" role="alert">{localError}</p>}
 
-      <div className="admin-product-basics">
+      <CatalogTranslationEditor
+        title={t("adminTranslations.productTitle")}
+        description={t("adminTranslations.productDescription")}
+        languages={catalogLanguages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={setSelectedLanguage}
+        getStatus={getTranslationStatus}
+      >
         <label className="admin-field">
-          <span>{t("adminProducts.name")} *</span>
+          <span>{t("adminProducts.name")}{selectedLanguage === primaryLanguageCode ? " *" : ""}</span>
           <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            value={currentTranslation.name ?? ""}
+            onChange={(event) => updateTranslation(selectedLanguage, "name", event.target.value)}
             maxLength={150}
-            required
+            required={selectedLanguage === primaryLanguageCode}
           />
         </label>
 
-        <div className="admin-field admin-product-category">
-          <span id="admin-product-category-label">{t("adminProducts.category")} *</span>
-          <DropdownSelect
-            className="admin-category-select"
-            options={categories.map((item) => ({ value: String(item.id), label: item.name }))}
-            value={category}
-            onChange={(value) => setCategory(String(value ?? ""))}
-            placeholder={t("adminProducts.chooseCategory")}
-            ariaLabelledBy="admin-product-category-label"
-            required
-            disabled={!categories.length}
+        <label className="admin-field">
+          <span>{t("adminProducts.descriptionLabel")}{selectedLanguage === primaryLanguageCode ? " *" : ""}</span>
+          <textarea
+            value={currentTranslation.description ?? ""}
+            onChange={(event) => updateTranslation(selectedLanguage, "description", event.target.value)}
+            rows={4}
+            maxLength={5000}
+            required={selectedLanguage === primaryLanguageCode}
           />
-        </div>
-      </div>
+        </label>
+      </CatalogTranslationEditor>
 
-      <label className="admin-field">
-        <span>{t("adminProducts.descriptionLabel")} *</span>
-        <textarea
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          rows={4}
-          maxLength={5000}
+      <div className="admin-field admin-product-category">
+        <span id="admin-product-category-label">{t("adminProducts.category")} *</span>
+        <DropdownSelect
+          className="admin-category-select"
+          options={categories.map((item) => ({ value: String(item.id), label: item.name }))}
+          value={category}
+          onChange={(value) => setCategory(String(value ?? ""))}
+          placeholder={t("adminProducts.chooseCategory")}
+          ariaLabelledBy="admin-product-category-label"
           required
+          disabled={!categories.length}
         />
-      </label>
+      </div>
 
       <section className="admin-product-variants" aria-labelledby="product-variants-heading">
         <div className="admin-gallery-heading">

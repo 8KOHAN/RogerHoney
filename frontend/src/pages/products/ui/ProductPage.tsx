@@ -1,8 +1,7 @@
-import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
 import "./ProductPage.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { Product } from "../../../entities/product/model/types";
 import type { Category } from "../../../entities/category/model/types";
 import { getCategoryPath } from "../../../entities/category/lib/getCategoryPath";
@@ -139,7 +138,6 @@ export function ProductsPage() {
                 placeholder={selectedCategory === "all" ? t("catalog.allProducts") : getCategoryPath(Number(selectedCategory), categories, i18n.resolvedLanguage, t("catalog.categoryNotFound"))}
               />
             </div>
-            <Link className="underlined-link" to="/products/categories/">{t("catalog.viewCategories")} <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
           {
             loading && (

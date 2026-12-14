@@ -70,6 +70,10 @@ def _upsert_translations(instance, model, owner_field, translations_data):
     for item in translations_data:
         values = dict(item)
         language = values.pop("language")
+        should_delete = values.pop("delete", False)
+        if should_delete:
+            model.objects.filter(**{owner_field: instance, "language": language}).delete()
+            continue
         model.objects.update_or_create(
             **{owner_field: instance, "language": language},
             defaults=values,
@@ -80,6 +84,27 @@ def _find_legacy_translation(instance, model, owner_field, language):
     if instance is None:
         return None
     return model.objects.filter(**{owner_field: instance, "language": language}).first()
+
+
+def _get_or_create_active_default_language():
+    """Ensure legacy single-language form submissions have a writable language."""
+    default_code = normalize_language_code(
+        getattr(settings, "CATALOG_DEFAULT_LANGUAGE", "uk")
+    )
+    configured_names = dict(getattr(settings, "LANGUAGES", ()))
+    display_name = configured_names.get(default_code, default_code)
+    language, _created = CatalogLanguage.objects.get_or_create(
+        code=default_code,
+        defaults={
+            "name": display_name,
+            "native_name": display_name,
+            "is_active": True,
+        },
+    )
+    if not language.is_active:
+        language.is_active = True
+        language.save(update_fields=("is_active", "updated_at"))
+    return language
 
 
 def validate_translation_input(serializer, attrs, description_required_for_default, entity_label):
@@ -105,6 +130,16 @@ def validate_translation_input(serializer, attrs, description_required_for_defau
 
         for item in translations:
             code = item["language"].code
+            if item.get("delete"):
+                if serializer.instance is None:
+                    raise serializers.ValidationError({
+                        "translations": _("Не можна видаляти переклад під час створення нового запису.")
+                    })
+                if code == default_code:
+                    raise serializers.ValidationError({
+                        "translations": _("Переклад мовою за замовчуванням не можна видалити.")
+                    })
+                continue
             if code not in existing_codes and not item.get("name"):
                 raise serializers.ValidationError({
                     "translations": _("Для нового перекладу потрібно вказати назву.")
@@ -112,7 +147,7 @@ def validate_translation_input(serializer, attrs, description_required_for_defau
 
         default_item = next((item for item in translations if item["language"].code == default_code), None)
         if serializer.instance is None:
-            if default_item is None or not default_item.get("name"):
+            if default_item is None or default_item.get("delete") or not default_item.get("name"):
                 message = _(
                     "Під час створення %(entity)s обов'язково додайте переклад мовою за замовчуванням (%(language_code)s)."
                 ) % {"entity": entity_label, "language_code": default_code}
@@ -121,8 +156,12 @@ def validate_translation_input(serializer, attrs, description_required_for_defau
                 raise serializers.ValidationError({
                     "translations": _("Для перекладу мовою за замовчуванням потрібно вказати непорожній опис.")
                 })
-        elif description_required_for_default and default_item is not None and "description" in default_item:
-            if not str(default_item.get("description", "")).strip():
+        elif description_required_for_default and default_item is not None:
+            if default_item.get("delete"):
+                raise serializers.ValidationError({
+                    "translations": _("Переклад мовою за замовчуванням не можна видалити.")
+                })
+            if "description" in default_item and not str(default_item.get("description", "")).strip():
                 raise serializers.ValidationError({
                     "translations": _("Опис мовою за замовчуванням не може бути порожнім.")
                 })
@@ -150,10 +189,7 @@ def extract_translation_payload(validated_data, instance, translation_model, own
     language_code = normalize_language_code(
         getattr(settings, "CATALOG_DEFAULT_LANGUAGE", "uk")
     )
-    try:
-        language = CatalogLanguage.objects.get(code=language_code, is_active=True)
-    except CatalogLanguage.DoesNotExist as exc:
-        raise serializers.ValidationError({"language": _("Обрана мова каталогу недоступна.")}) from exc
+    language = _get_or_create_active_default_language()
 
     existing = _find_legacy_translation(instance, translation_model, owner_field, language)
     if name is serializers.empty:

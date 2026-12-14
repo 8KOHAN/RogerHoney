@@ -27,19 +27,20 @@ class BaseCatalogTranslationSerializer(serializers.ModelSerializer):
 
 class CategoryTranslationSerializer(BaseCatalogTranslationSerializer):
     name = serializers.CharField(max_length=100, required=False, allow_blank=False)
-    description = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
+    delete = serializers.BooleanField(required=False, write_only=True)
 
     class Meta:
         model = CategoryTranslation
-        fields = ("language", "name", "description", "updated_at")
+        fields = ("language", "name", "delete", "updated_at")
         read_only_fields = ("updated_at",)
 
 
 class ProductTranslationSerializer(BaseCatalogTranslationSerializer):
     name = serializers.CharField(max_length=150, required=False, allow_blank=False)
     description = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
+    delete = serializers.BooleanField(required=False, write_only=True)
 
     class Meta:
         model = ProductTranslation
-        fields = ("language", "name", "description", "updated_at")
+        fields = ("language", "name", "description", "delete", "updated_at")
         read_only_fields = ("updated_at",)

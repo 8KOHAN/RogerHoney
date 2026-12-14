@@ -5,7 +5,8 @@ export interface CatalogLanguage {
   native_name: string;
   is_active: boolean;
   is_default: boolean;
-  is_system: boolean;
+  is_system?: boolean;
+  is_required?: boolean;
   sort_order: number;
 }
 

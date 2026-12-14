@@ -32,3 +32,7 @@ export function createCatalogLanguage(input: CreateCatalogLanguageInput | string
 
   return api.post<CatalogLanguage>("/catalog-languages/", payload);
 }
+
+export function updateCatalogLanguage(id: number, input: Partial<Pick<CatalogLanguage, "is_active" | "sort_order">>) {
+  return api.patch<CatalogLanguage>(`/catalog-languages/${id}/`, input);
+}

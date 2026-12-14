@@ -7,6 +7,8 @@ export type DropdownSelectValue = string | number | null;
 export type DropdownSelectOption<T extends DropdownSelectValue> = {
     value: T;
     label: ReactNode;
+    triggerLabel?: ReactNode;
+    className?: string;
     disabled?: boolean;
 };
 
@@ -100,7 +102,7 @@ export function DropdownSelect<T extends DropdownSelectValue>({
                 onKeyDown={handleTriggerKeyDown}
             >
                 <span className={!selectedOption ? "is-placeholder" : ""}>
-                    {selectedOption?.label ?? placeholder ?? t("common.chooseValue")}
+                    {selectedOption?.triggerLabel ?? selectedOption?.label ?? placeholder ?? t("common.chooseValue")}
                 </span>
                 <span className={`shared-select__chevron${isOpen ? " is-open" : ""}`} aria-hidden="true" />
             </button>
@@ -124,6 +126,7 @@ export function DropdownSelect<T extends DropdownSelectValue>({
                                     "shared-select__option",
                                     isSelected ? "is-selected" : "",
                                     optionClassName,
+                                    option.className ?? "",
                                 ].filter(Boolean).join(" ")}
                                 key={`${typeof option.value}-${String(option.value)}`}
                                 onClick={() => {

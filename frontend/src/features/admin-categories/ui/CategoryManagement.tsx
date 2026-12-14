@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Category, CategoryInput } from "../../../entities/category/model/types";
+import { useCatalogLanguages } from "../../../entities/catalog/model/useCatalogLanguages";
+import { CatalogTranslationEditor, type TranslationCompletionStatus } from "../../../shared/ui/catalog-translation-editor/CatalogTranslationEditor";
 import "./CategoryManagement.css";
 
 type Props = {
@@ -15,24 +17,64 @@ type Props = {
 
 export function CategoryManagement({ categories, isLoading, isSaving, error, onClearError, onSave, onDelete }: Props) {
   const { t } = useTranslation();
+  const catalogLanguages = useCatalogLanguages();
+  const primaryLanguageCode = catalogLanguages.find((language) => language.is_default)?.code
+    ?? catalogLanguages.find((language) => language.code === "uk")?.code
+    ?? "uk";
   const [editing, setEditing] = useState<Category | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [name, setName] = useState("");
+  const [translations, setTranslations] = useState<Record<string, { name?: string }>>({ uk: { name: "" } });
+  const [selectedLanguage, setSelectedLanguage] = useState("uk");
   const [slug, setSlug] = useState("");
-  const [description, setDescription] = useState("");
   const [parent, setParent] = useState("null");
   const [formError, setFormError] = useState("");
 
+  const updateTranslation = (languageCode: string, value: string) => {
+    setTranslations((current) => ({
+      ...current,
+      [languageCode]: { ...current[languageCode], name: value },
+    }));
+  };
+
+  const getTranslationStatus = (languageCode: string): TranslationCompletionStatus =>
+    translations[languageCode]?.name?.trim() ? "complete" : "empty";
+
   const openForm = (category: Category | null) => {
+    const initialTranslations: Record<string, { name?: string }> = Object.fromEntries(
+      Object.entries(category?.translations ?? {}).map(([code, translation]) => [code, { name: translation.name }]),
+    );
+    const defaultTranslation: { name?: string } = initialTranslations[primaryLanguageCode] ?? {};
+    initialTranslations[primaryLanguageCode] = {
+      ...defaultTranslation,
+      name: defaultTranslation.name ?? category?.name ?? "",
+    };
     setEditing(category);
-    setName(category?.name ?? "");
+    setTranslations(initialTranslations);
+    setSelectedLanguage(primaryLanguageCode);
     setSlug(category?.slug ?? "");
-    setDescription(category?.description ?? "");
     setParent(category?.parent == null ? "null" : String(category.parent));
     setFormError("");
     setFormOpen(true);
     onClearError();
   };
+
+  useEffect(() => {
+    if (!formOpen) return;
+
+    setTranslations((current) => {
+      const existingPrimary: { name?: string } = current[primaryLanguageCode] ?? {};
+      if (existingPrimary?.name !== undefined) return current;
+      return {
+        ...current,
+        [primaryLanguageCode]: {
+          name: editing?.translations?.[primaryLanguageCode]?.name ?? editing?.name ?? "",
+        },
+      };
+    });
+    setSelectedLanguage((current) => catalogLanguages.some((language) => language.code === current)
+      ? current
+      : primaryLanguageCode);
+  }, [catalogLanguages, editing, formOpen, primaryLanguageCode]);
 
   const closeForm = () => {
     setFormOpen(false);
@@ -43,13 +85,33 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
     event.preventDefault();
     setFormError("");
 
+    const primaryName = translations[primaryLanguageCode]?.name?.trim() ?? "";
+    if (!primaryName) {
+      setSelectedLanguage(primaryLanguageCode);
+      setFormError(t("adminTranslations.primaryCategoryRequired"));
+      return;
+    }
+
+    const translationCodes = new Set([
+      ...Object.keys(translations),
+      ...catalogLanguages.map((language) => language.code),
+      primaryLanguageCode,
+    ]);
+    const translationsPayload: Record<string, { name: string }> = Object.fromEntries(
+      [...translationCodes].map((languageCode) => [
+        languageCode,
+        { name: translations[languageCode]?.name?.trim() ?? "" },
+      ] as const),
+    );
+
     try {
       await onSave(
         {
-          name: name.trim(),
+          name: primaryName,
           slug: slug.trim(),
-          description: description.trim(),
+          description: editing?.description ?? "",
           parent: parent === "null" ? null : Number(parent),
+          translations: translationsPayload,
         },
         editing?.id,
       );
@@ -104,15 +166,24 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
                 <p className="admin-alert" role="alert">{formError}</p>
               )
             }
-            <label className="admin-field">
-              <span>{t("adminCategories.name")} *</span>
-              <input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                maxLength={100}
-                required
-              />
-            </label>
+            <CatalogTranslationEditor
+              title={t("adminTranslations.categoryTitle")}
+              description={t("adminTranslations.categoryDescription")}
+              languages={catalogLanguages}
+              selectedLanguage={selectedLanguage}
+              onLanguageChange={setSelectedLanguage}
+              getStatus={getTranslationStatus}
+            >
+              <label className="admin-field">
+                <span>{t("adminCategories.name")}{selectedLanguage === primaryLanguageCode ? " *" : ""}</span>
+                <input
+                  value={translations[selectedLanguage]?.name ?? ""}
+                  onChange={(event) => updateTranslation(selectedLanguage, event.target.value)}
+                  maxLength={100}
+                  required={selectedLanguage === primaryLanguageCode}
+                />
+              </label>
+            </CatalogTranslationEditor>
             <label className="admin-field">
               <span>{t("adminCategories.slug")}</span>
               <input
@@ -121,10 +192,6 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
                 placeholder="natural-honey"
                 maxLength={100}
               />
-            </label>
-            <label className="admin-field">
-              <span>{t("adminCategories.descriptionLabel")}</span>
-              <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={3} />
             </label>
             <label className="admin-field">
               <span>{t("adminCategories.parent")}</span>
@@ -164,7 +231,6 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
                   <span className="admin-category-index">{String(index + 1).padStart(2, "0")}</span>
                   <div>
                     <h3>{category.name}</h3>
-                    <p>{category.description || t("common.noDescription")}</p>
                     <small>/{category.slug}</small>
                     {
                       category.parent !== null && (

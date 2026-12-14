@@ -11,7 +11,7 @@
 
 .admin-language-item {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(150px, auto);
   align-items: center;
   gap: 13px;
   padding: 16px 20px;
@@ -45,6 +45,35 @@
 .admin-language-copy span {
   color: #998870;
   font-size: 10px;
+}
+
+.admin-language-controls {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+
+.admin-language-active-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  color: #c8b79f;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.admin-language-active-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #c9963d;
+  cursor: pointer;
+}
+
+.admin-language-active-toggle input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .admin-language-badges {
@@ -94,8 +123,16 @@
     padding: 14px;
   }
 
-  .admin-language-badges {
+  .admin-language-controls {
     grid-column: 2;
+    justify-items: start;
+  }
+
+  .admin-language-badges {
+    justify-content: flex-start;
+  }
+
+  .admin-language-active-toggle {
     justify-content: flex-start;
   }
 }

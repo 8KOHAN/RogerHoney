@@ -5,7 +5,6 @@ import { useAuth } from "../features/auth/model/AuthProvider";
 import { LoginPage } from "../pages/login/ui/LoginPage";
 import { RegisterPage } from "../pages/register/ui/RegisterPage";
 import { AboutPage } from "../pages/about/ui/AboutPage";
-import { CategoriesPage } from "../pages/categories/ui/CategoriesPage";
 import { ComplaintPage } from "../pages/complaint/ui/ComplaintPage";
 import { ContactsPage } from "../pages/contacts/ui/ContactsPage";
 import { HomePage } from "../pages/home/ui/HomePage";
@@ -75,7 +74,7 @@ export function App() {
             <Route path="account/" element={<AccountPage />} />
             <Route path="contact/" element={<ContactsPage />} />
             <Route path="products/" element={<ProductsPage />} />
-            <Route path="products/categories/" element={<CategoriesPage />} />
+            <Route path="products/categories/" element={<Navigate to="/products/" replace />} />
             <Route path="products/:id/" element={<ProductDetailPage />} />
             <Route path="complaint/" element={<ComplaintPage />} />
           </Route>

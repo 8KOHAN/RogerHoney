@@ -617,6 +617,47 @@ class CatalogLocalizationApiTests(TestCase):
         product.refresh_from_db()
         self.assertEqual(product.price, Decimal("270.00"))
 
+    def test_admin_can_remove_optional_translations_individually(self):
+        self.make_admin()
+        ProductTranslation.objects.create(
+            product=self.product,
+            language=self.en,
+            name="Acacia honey",
+            description="English description.",
+        )
+        CategoryTranslation.objects.create(
+            category=self.category,
+            language=self.en,
+            name="Honey",
+            description="",
+        )
+
+        product_response = self.client.patch(
+            f"/api/products/{self.product.pk}/",
+            {"translations": [{"language": "en", "delete": True}]},
+            format="json",
+        )
+        self.assertEqual(product_response.status_code, 200, product_response.data)
+        self.assertFalse(ProductTranslation.objects.filter(product=self.product, language=self.en).exists())
+
+        category_response = self.client.patch(
+            f"/api/categories/{self.category.pk}/",
+            {"translations": [{"language": "en", "delete": True}]},
+            format="json",
+        )
+        self.assertEqual(category_response.status_code, 200, category_response.data)
+        self.assertFalse(CategoryTranslation.objects.filter(category=self.category, language=self.en).exists())
+
+    def test_default_translation_cannot_be_removed_from_nested_translation_editor(self):
+        self.make_admin()
+        response = self.client.patch(
+            f"/api/products/{self.product.pk}/",
+            {"translations": [{"language": "uk", "delete": True}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(ProductTranslation.objects.filter(product=self.product, language=self.uk).exists())
+
     def test_default_product_translation_requires_a_non_empty_description(self):
         self.make_admin()
         response = self.client.post(
@@ -670,6 +711,8 @@ class CatalogLocalizationApiTests(TestCase):
         self.assertEqual(category.get_translation("en").name, "Acacia honey")
         self.assertEqual(response.data["name"], "Acacia honey")
         self.assertEqual(len(response.data["translations"]), 2)
+        self.assertNotIn("description", response.data)
+        self.assertTrue(all("description" not in item for item in response.data["translations"]))
 
     def test_legacy_name_fields_always_write_default_language(self):
         self.make_admin()

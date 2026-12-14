@@ -1,5 +1,3 @@
-import type { SupportedLanguage } from "../../../shared/i18n";
-
 export interface Category {
   id: number;
   name: string;
@@ -7,7 +5,7 @@ export interface Category {
   description: string;
   parent: number | null;
   /** Optional translations returned by the API when multilingual catalog content is enabled. */
-  translations?: Partial<Record<SupportedLanguage, Partial<Pick<Category, "name" | "description">>>>;
+  translations?: Record<string, Partial<Pick<Category, "name" | "description">>>;
 }
 
 export interface CategoryInput {
@@ -15,4 +13,5 @@ export interface CategoryInput {
   slug?: string;
   description: string;
   parent: number | null;
+  translations?: Record<string, Partial<Pick<Category, "name" | "description">>>;
 }
