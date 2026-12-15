@@ -1,4 +1,4 @@
-<img width="1919" height="1079" alt="Снимок экрана 2026-11-15 234117" src="https://github.com/user-attachments/assets/a5b040bc-0dc9-4a60-8e09-5583e8a9cb81" /> 
+<img width="1919" height="1079" alt="Снимок экрана 2026-11-15 234117" src="https://github.com/user-attachments/assets/a5b040bc-0dc9-4a60-8e09-5583e8a9cb81" />
 
 <img width="1918" height="1079" alt="Снимок экрана 2026-11-15 234123" src="https://github.com/user-attachments/assets/cdcd54de-4cde-4d26-9fa1-ae45bdf790b3" />
 
