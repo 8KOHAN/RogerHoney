@@ -242,7 +242,7 @@
     }
 }
 
-/* Small-size adapter for the Shared dropdown used by comment filtering. */
+/* Keep comment filtering layout-specific; DropdownSelect owns its visual styles. */
 .admin-comment-publications-panel {
     position: relative;
     z-index: 2;
@@ -260,60 +260,6 @@
     font-size: 8px;
     font-weight: 800;
     letter-spacing: .14em;
-}
-
-.admin-comment-filter-select .shared-select__trigger {
-    min-height: 42px;
-    padding: 0 13px;
-    border-radius: 9px;
-    background: #100d09;
-    color: #f0e2c8;
-    font-size: 11px;
-}
-
-.admin-comment-filter-select .shared-select__trigger:hover:not(:disabled),
-.admin-comment-filter-select .shared-select__trigger.is-open {
-    background: #17120d;
-}
-
-.admin-comment-filter-select .shared-select__menu {
-    top: calc(100% + 7px);
-    max-height: 280px;
-    padding: 5px;
-    border-color: rgba(228, 182, 87, .38);
-    border-radius: 10px;
-    background: #17120d;
-    box-shadow: 0 18px 38px rgba(0, 0, 0, .42);
-    scrollbar-color: rgba(228, 182, 87, .55) #100d09;
-}
-
-.admin-comment-filter-select .shared-select__option {
-    min-height: 36px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    color: #c8b99f;
-    font-size: 10px;
-}
-
-.admin-comment-filter-select .shared-select__option:hover:not(:disabled),
-.admin-comment-filter-select .shared-select__option:focus-visible {
-    background: rgba(228, 182, 87, .09);
-    color: #f2d58e;
-}
-
-.admin-comment-filter-select .shared-select__option.is-selected {
-    border-color: rgba(228, 182, 87, .2);
-    background: rgba(228, 182, 87, .12);
-    color: #f0d18a;
-}
-
-.admin-comment-filter-select .shared-select__check {
-    color: #e4b657;
-    font-size: 12px;
-}
-
-.admin-comment-filter-select .shared-select__empty {
-    color: #8f7b5e;
 }
 
 @media (max-width: 680px) {

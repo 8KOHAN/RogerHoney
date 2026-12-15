@@ -138,7 +138,6 @@ export function CommentManagement() {
                     <div className="admin-comment-filter">
                         <span className="admin-comment-filter-label" id="admin-comment-filter-label">{t("adminComments.filter")}</span>
                         <DropdownSelect
-                            className="admin-comment-filter-select"
                             ariaLabelledBy="admin-comment-filter-label"
                             options={[
                                 { value: null, label: t("common.allCategories") },
