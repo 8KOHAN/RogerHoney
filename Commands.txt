@@ -2,10 +2,10 @@
 
 git add .
 git commit -m ""
-git push
 git pull
 git commit -m "merge"
-git archive --format=zip --output=archive.zip HEAD
+git push
+git archive --format=zip --output=full-archive.zip HEAD
 
 
 ### npm ###
