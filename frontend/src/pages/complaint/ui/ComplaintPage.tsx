@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import "./ComplaintPage.css";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
-import { api, readableApiError } from "../../../shared/api/client";
+import { ApiError, api, readableApiError } from "../../../shared/api/client";
 import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 
 interface ComplaintInput {
@@ -57,7 +57,11 @@ export function ComplaintPage() {
       setSuccess(true);
       setForm((current) => ({ ...initialForm, full_name: current.full_name, email: current.email }));
     } catch (submitError) {
-      setError(readableApiError(submitError));
+      setError(
+        submitError instanceof ApiError && submitError.status === 429
+          ? t("complaint.rateLimit")
+          : readableApiError(submitError),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -156,7 +160,7 @@ export function ComplaintPage() {
                     required
                   />
                 </div>
-                <div className="complaint-field">
+                <div className="complaint-field complaint-field--optional">
                   <label htmlFor="complaint-phone">{t("complaint.phone")}</label>
                   <input
                     id="complaint-phone"
@@ -168,6 +172,7 @@ export function ComplaintPage() {
                     maxLength={32}
                     placeholder="+380 ..."
                   />
+                  <small className="complaint-help">{t("complaint.phoneHelp")}</small>
                 </div>
                 <div className="complaint-field">
                   <label htmlFor="complaint-topic">{t("complaint.topic")}</label>
@@ -176,6 +181,7 @@ export function ComplaintPage() {
                     className="complaint-control complaint-select"
                     value={form.topic}
                     onChange={(event) => update("topic", event.target.value)}
+                    required
                   >
                     {
                       topics.map((value) => (
@@ -184,7 +190,7 @@ export function ComplaintPage() {
                     }
                   </select>
                 </div>
-                <div className="complaint-field complaint-field-wide">
+                <div className="complaint-field complaint-field-wide complaint-field--optional">
                   <label htmlFor="complaint-order">{t("complaint.orderNumber")}</label>
                   <input
                     id="complaint-order"

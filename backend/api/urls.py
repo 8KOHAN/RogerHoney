@@ -7,8 +7,8 @@ from .views import (
     ApiaryViewSet,
     ArticleViewSet,
     CommentPermissionUserViewSet,
-    ComplaintViewSet,
 )
+from complaints.views import ComplaintViewSet
 from catalog.views import (
     CatalogLanguageViewSet,
     CatalogSettingsView,

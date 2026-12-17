@@ -343,17 +343,17 @@
     "coverDescription": "We value honest feedback. Tell us what happened — every message deserves attention.",
     "weListen": "WE’RE LISTENING",
     "headline": "Important things should never be ignored.",
-    "lead": "Your message will be saved for the ROGER HONEY team to review.",
+    "lead": "Your message will be saved in the admin panel. If needed, the team will contact you using the details you provide.",
     "stepOneTitle": "Describe the situation",
     "stepOneBody": "Add a topic and the important details.",
     "stepTwoTitle": "We will receive your message",
-    "stepTwoBody": "Your message will be saved for follow-up.",
+    "stepTwoBody": "We will see your message in the admin panel and review it there.",
     "stepThreeTitle": "We will review your message",
-    "stepThreeBody": "Provide a current email address so we can get back to you.",
+    "stepThreeBody": "If we need more information, we will use your email address or phone number.",
     "noteTitle": "A small request",
     "noteBody": "Please do not include passwords, full payment-card details, or other confidential information.",
     "formTitle": "Send feedback",
-    "success": "Your message has been sent. Thank you for helping us improve.",
+    "success": "Your message has been saved. Thank you! We will use your contact details if a follow-up is needed.",
     "fullName": "Your name",
     "email": "Email address",
     "phone": "Phone",
@@ -370,13 +370,15 @@
     "message": "Tell us what happened",
     "messagePlaceholder": "Describe the issue, date, and any other important details…",
     "messageHelp": "Please describe the situation as specifically as possible.",
-    "privacy": "Fields marked * are required. Your contact details will only be used to handle this message.",
+    "privacy": "Email is required; phone and order number are optional. Replies are not handled on the website; we will use your contact details if follow-up is needed.",
     "submit": "Send message",
     "submitting": "Sending…",
     "headlineStart": "Important things should never",
     "headlineEmphasis": "be ignored.",
     "coverNumber": "07 / YOUR VOICE MATTERS",
-    "customerCare": "ROGER HONEY / CUSTOMER CARE"
+    "customerCare": "ROGER HONEY / CUSTOMER CARE",
+    "phoneHelp": "Optional. Add a number if you prefer to be contacted by phone.",
+    "rateLimit": "You can send one message per minute. Please wait a moment before trying again."
   },
   "adminLayout": {
     "brandSubtitle": "CONTROL ROOM",
@@ -390,7 +392,8 @@
     "title": "Control panel",
     "systemActive": "SYSTEM ACTIVE",
     "openSite": "Open website",
-    "adminLabel": "ADMIN"
+    "adminLabel": "ADMIN",
+    "complaints": "Messages"
   },
   "adminOverview": {
     "kicker": "WORKSPACE / 01",
@@ -414,7 +417,9 @@
     "serverStorage": "Your data is stored on the server.",
     "serverStorageDescription": "Images are uploaded to Django as files and stored in media storage; the database keeps the image path.",
     "apiFirst": "NO LOCALSTORAGE · API FIRST",
-    "emblem": "EST. WITH CARE"
+    "emblem": "EST. WITH CARE",
+    "viewComplaints": "Review messages",
+    "viewComplaintsDescription": "Read messages and contact details; no in-panel replies"
   },
   "adminCategories": {
     "kicker": "CATALOG STRUCTURE",
@@ -591,5 +596,28 @@
     "nativeNameLabel": "Native-language name *",
     "saving": "Saving…",
     "addButton": "＋ Add language"
+  },
+  "adminComplaints": {
+    "kicker": "CUSTOMER MESSAGES / VIEW ONLY",
+    "title": "Customer messages",
+    "description": "Review messages and contact details. This panel does not send replies or SMS messages, and requests cannot be edited.",
+    "inbox": "INBOX",
+    "received": "Received messages",
+    "searchLabel": "SEARCH",
+    "searchPlaceholder": "Name, email, phone, or message…",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "loading": "Loading messages…",
+    "empty": "There are no messages yet.",
+    "noResults": "No messages match this search.",
+    "email": "EMAIL ADDRESS",
+    "phone": "PHONE",
+    "notProvided": "Not provided",
+    "orderNumber": "ORDER NUMBER",
+    "message": "MESSAGE",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "deleteConfirm": "Delete the message from {{name}}? This action cannot be undone.",
+    "deleteAria": "Delete message from {{name}}"
   }
 }

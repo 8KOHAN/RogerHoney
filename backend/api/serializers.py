@@ -525,8 +525,8 @@ class ArticleSerializer(JsonLocalizedModelSerializer):
 class ComplaintSerializer(JsonLocalizedModelSerializer):
     class Meta:
         model = Complaint
-        fields = ("id", "full_name", "email", "phone", "topic", "order_number", "message", "status", "created_at")
-        read_only_fields = ("id", "status", "created_at")
+        fields = ("id", "full_name", "email", "phone", "topic", "order_number", "message", "created_at")
+        read_only_fields = ("id", "created_at")
 
     def validate_full_name(self, value):
         value = value.strip()

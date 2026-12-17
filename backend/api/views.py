@@ -1,4 +1,9 @@
+from datetime import timedelta
+
+from django.db import transaction
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
+from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -158,13 +163,75 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
 
 
-class ComplaintViewSet(mixins.CreateModelMixin, GenericViewSet):
-    queryset = Complaint.objects.none()
+class ComplaintViewSet(
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
+    queryset = Complaint.objects.all()
     serializer_class = ComplaintSerializer
-    permission_classes = (IsAuthenticated,)
+
+    def get_permissions(self):
+        if self.action == "create":
+            return [IsAuthenticated()]
+        return [IsAdminRole()]
+
+    def create(self, request, *args, **kwargs):
+        """Create a complaint only if this account has not submitted one in the last minute.
+
+        The conditional UPDATE is enforced by the database, so it works across backend
+        processes and does not depend on a per-process in-memory cache.
+        """
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        now = timezone.now()
+        cutoff = now - timedelta(seconds=60)
+
+        with transaction.atomic():
+            updated_users = User.objects.filter(pk=request.user.pk).filter(
+                Q(last_complaint_submitted_at__isnull=True)
+                | Q(last_complaint_submitted_at__lte=cutoff)
+            ).update(last_complaint_submitted_at=now)
+
+            if not updated_users:
+                last_submitted_at = User.objects.values_list(
+                    "last_complaint_submitted_at", flat=True
+                ).get(pk=request.user.pk)
+                retry_after = 60
+                if last_submitted_at is not None:
+                    retry_after = max(
+                        1,
+                        int((last_submitted_at + timedelta(seconds=60) - now).total_seconds()),
+                    )
+                return Response(
+                    {"detail": translate("complaints.rate_limit")},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                    headers={"Retry-After": str(retry_after)},
+                )
+
+            self.perform_create(serializer)
+
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
     def perform_create(self, serializer):
         serializer.save()
+
+    @action(detail=True, methods=("post",), url_path="delete")
+    def delete_complaint(self, request, pk=None):
+        """Provide a POST-based delete route for hosting setups that restrict DELETE."""
+        complaint = self.get_object()
+        complaint.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def destroy(self, request, *args, **kwargs):
+        """Explicitly delete the selected complaint for administrator requests."""
+        complaint = self.get_object()
+        complaint.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class CatalogSettingsView(APIView):

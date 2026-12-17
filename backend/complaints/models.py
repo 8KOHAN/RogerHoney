@@ -38,3 +38,45 @@ class Complaint(models.Model):
 
     def __str__(self):
         return f"{self.full_name} — {self.get_status_display()}"
+
+
+class ComplaintReply(models.Model):
+    class EmailStatus(models.TextChoices):
+        PENDING = "pending", _("Очікує надсилання")
+        SENT = "sent", _("Надіслано")
+        FAILED = "failed", _("Помилка надсилання")
+
+    complaint = models.ForeignKey(
+        Complaint,
+        on_delete=models.CASCADE,
+        related_name="replies",
+        verbose_name=_("Звернення"),
+    )
+    author = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.PROTECT,
+        related_name="complaint_replies",
+        verbose_name=_("Автор відповіді"),
+    )
+    message = models.TextField(verbose_name=_("Текст відповіді"))
+    email_status = models.CharField(
+        max_length=12,
+        choices=EmailStatus.choices,
+        default=EmailStatus.PENDING,
+        db_index=True,
+        verbose_name=_("Статус електронної пошти"),
+    )
+    email_error = models.CharField(max_length=500, blank=True, verbose_name=_("Помилка електронної пошти"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Створено"))
+
+    class Meta:
+        ordering = ("created_at", "id")
+        verbose_name = _("Відповідь на звернення")
+        verbose_name_plural = _("Відповіді на звернення")
+        constraints = [
+            models.CheckConstraint(condition=~Q(message=""), name="complaint_reply_message_not_empty"),
+        ]
+
+    def __str__(self):
+        return f"Відповідь на звернення #{self.complaint_id} від {self.created_at:%Y-%m-%d %H:%M}"
+

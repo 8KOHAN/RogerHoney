@@ -51,6 +51,12 @@ class User(AbstractUser):
     )
     loves_bees = models.BooleanField(default=False, verbose_name=_("Любить бджіл"))
     can_comment = models.BooleanField(default=True, verbose_name=_("Може коментувати"))
+    last_complaint_submitted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Час останнього звернення"),
+    )
     avatar_background = models.CharField(
         max_length=20,
         choices=(

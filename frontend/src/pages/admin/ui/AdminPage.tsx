@@ -6,6 +6,7 @@ import { CategoryManagement } from "../../../features/admin-categories/ui/Catego
 import { useAdminProducts } from "../../../features/admin-products/model/useAdminProducts";
 import { ProductManagement } from "../../../features/admin-products/ui/ProductManagement";
 import { CommentManagement } from "../../../features/comments/ui/CommentManagement";
+import { ComplaintManagement } from "../../../features/admin-complaints/ui/ComplaintManagement";
 import "./AdminPage.css";
 
 export function AdminPage() {
@@ -44,6 +45,7 @@ export function AdminPage() {
     );
   }
   if (tab === "comments") return <CommentManagement />;
+  if (tab === "complaints") return <ComplaintManagement />;
 
   return (
     <section className="admin-overview">
@@ -111,7 +113,15 @@ export function AdminPage() {
             <span>✎</span>
             <div>
               <strong>{t("adminOverview.moderateComments")}</strong>
-            <small>{t("adminOverview.moderateCommentsDescription")}</small>
+              <small>{t("adminOverview.moderateCommentsDescription")}</small>
+            </div>
+            <b><ArrowIcon direction="up-right" /></b>
+          </button>
+          <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=complaints")}>
+            <span>✉</span>
+            <div>
+              <strong>{t("adminOverview.viewComplaints")}</strong>
+              <small>{t("adminOverview.viewComplaintsDescription")}</small>
             </div>
             <b><ArrowIcon direction="up-right" /></b>
           </button>

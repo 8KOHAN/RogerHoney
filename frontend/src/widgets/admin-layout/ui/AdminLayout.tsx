@@ -11,6 +11,7 @@ const adminNavigation = [
   { labelKey: "adminLayout.products", tab: "products", icon: "02" },
   { labelKey: "adminLayout.categories", tab: "categories", icon: "03" },
   { labelKey: "adminLayout.comments", tab: "comments", icon: "04" },
+  { labelKey: "adminLayout.complaints", tab: "complaints", icon: "05" },
 ] as const;
 
 export function AdminLayout() {

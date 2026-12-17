@@ -91,7 +91,8 @@
   },
   "complaints": {
     "name_too_short": "Enter a name containing at least 2 characters.",
-    "message_too_short": "Describe the issue in at least 10 characters."
+    "message_too_short": "Describe the issue in at least 10 characters.",
+    "rate_limit": "Only one complaint may be submitted per minute. Please wait before trying again."
   },
   "validation": {
     "required": "This field is required.",

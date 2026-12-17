@@ -214,13 +214,12 @@
     letter-spacing: 0.025em;
 }
 
-.complaint-field label::after {
+.complaint-field:has([required]) label::after {
     color: var(--color-honey);
     content: " *";
 }
 
-.complaint-field:has(#id_phone) label::after,
-.complaint-field:has(#id_order_number) label::after {
+.complaint-field--optional label::after {
     content: "";
 }
 
