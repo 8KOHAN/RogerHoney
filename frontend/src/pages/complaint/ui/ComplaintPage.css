@@ -42,7 +42,7 @@
 
 .complaint-section {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     background:
         radial-gradient(ellipse at 5% 20%, rgba(169, 95, 44, 0.09), transparent 34rem),
         var(--color-bg);
@@ -214,7 +214,8 @@
     letter-spacing: 0.025em;
 }
 
-.complaint-field:has([required]) label::after {
+.complaint-field:has([required]) label::after,
+.complaint-field--required label::after {
     color: var(--color-honey);
     content: " *";
 }
@@ -254,9 +255,91 @@
     box-shadow: 0 0 0 3px rgba(243, 180, 62, 0.1);
 }
 
-.complaint-select option {
-    background: var(--color-surface);
+
+
+/* The topic picker matches the form controls while keeping a custom, polished menu. */
+.complaint-topic-select .shared-select__trigger {
+    min-height: 50px;
+    padding: 13px 15px;
+    border: 1px solid rgba(247, 220, 174, 0.16);
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(33, 22, 14, 0.96), rgba(14, 9, 5, 0.88));
     color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.complaint-topic-select .shared-select__trigger:hover:not(:disabled),
+.complaint-topic-select .shared-select__trigger.is-open {
+    border-color: rgba(243, 180, 62, 0.62);
+    background: linear-gradient(135deg, rgba(43, 29, 16, 0.98), rgba(22, 14, 8, 0.96));
+}
+
+.complaint-topic-select .shared-select__trigger:focus-visible {
+    border-color: var(--color-honey);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(243, 180, 62, 0.12), 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.complaint-topic-select .shared-select__chevron {
+    width: 8px;
+    height: 8px;
+    border-color: var(--color-honey-light);
+}
+
+.complaint-topic-select .complaint-topic-select__menu {
+    top: calc(100% + 8px);
+    max-height: min(360px, calc(100vh - 112px));
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 7px;
+    border-color: rgba(243, 180, 62, 0.3);
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(218, 158, 55, 0.1), transparent 58%),
+        linear-gradient(155deg, #24190f, #17100a 82%);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.complaint-topic-select .complaint-topic-select__option {
+    min-height: 45px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #dfcfb2;
+    font-size: 12px;
+}
+
+.complaint-topic-select .complaint-topic-select__option:hover:not(:disabled),
+.complaint-topic-select .complaint-topic-select__option:focus-visible {
+    border-color: rgba(236, 190, 107, 0.2);
+    background: rgba(236, 190, 107, 0.09);
+    color: #ffe0a0;
+}
+
+.complaint-topic-select .complaint-topic-select__option.is-selected {
+    border-color: rgba(236, 190, 107, 0.25);
+    background: linear-gradient(90deg, rgba(225, 177, 83, 0.16), rgba(225, 177, 83, 0.06));
+    color: #f2ca75;
+}
+
+.complaint-topic-select .complaint-topic-option-content {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.complaint-topic-select .complaint-topic-option-index {
+    display: inline-flex;
+    width: 22px;
+    flex: 0 0 22px;
+    align-items: center;
+    color: var(--color-honey);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
 }
 
 .complaint-textarea {
@@ -348,12 +431,14 @@
     margin-left: 10px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .complaint-layout {
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-        gap: 32px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 46px;
     }
+}
 
+@media (max-width: 900px) {
     .complaint-form-wrap {
         padding: 26px;
     }

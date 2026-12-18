@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { ApiError, api, readableApiError } from "../../../shared/api/client";
 import { PageCover } from "../../../shared/ui/page-cover/PageCover";
+import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 
 interface ComplaintInput {
   full_name: string;
@@ -180,21 +181,28 @@ export function ComplaintPage() {
                   />
                   <small className="complaint-help">{t("complaint.phoneHelp")}</small>
                 </div>
-                <div className="complaint-field">
-                  <label htmlFor="complaint-topic">{t("complaint.topic")}</label>
-                  <select
-                    id="complaint-topic"
-                    className="complaint-control complaint-select"
+                <div className="complaint-field complaint-field--required">
+                  <label id="complaint-topic-label">{t("complaint.topic")}</label>
+                  <DropdownSelect
+                    ariaLabelledBy="complaint-topic-label"
+                    className="complaint-topic-select"
+                    triggerClassName="complaint-topic-select__trigger"
+                    menuClassName="complaint-topic-select__menu"
+                    optionClassName="complaint-topic-select__option"
                     value={form.topic}
-                    onChange={(event) => update("topic", event.target.value)}
+                    onChange={(value) => update("topic", value)}
                     required
-                  >
-                    {
-                      topics.map((value) => (
-                        <option value={value} key={value}>{t(topicTranslationKeys[value])}</option>
-                      ))
-                    }
-                  </select>
+                    options={topics.map((value, index) => ({
+                      value,
+                      label: (
+                        <span className="complaint-topic-option-content">
+                          <span className="complaint-topic-option-index">{String(index + 1).padStart(2, "0")}</span>
+                          <span>{t(topicTranslationKeys[value])}</span>
+                        </span>
+                      ),
+                      triggerLabel: t(topicTranslationKeys[value]),
+                    }))}
+                  />
                 </div>
                 <div className="complaint-field complaint-field-wide complaint-field--optional">
                   <label htmlFor="complaint-order">{t("complaint.orderNumber")}</label>

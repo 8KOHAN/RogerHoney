@@ -1,6 +1,5 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
-import "../../../shared/ui/cards/SubsectionCards.css";
 import "./HomePage.css";
 import { Link } from "react-router-dom";
 
@@ -105,35 +104,6 @@ export function HomePage() {
           <h2>{t("home.beeStoryTitleStart")}<br /><em>{t("home.beeStoryTitleEmphasis")}</em></h2>
           <p>{t("home.beeStoryBody")}</p>
           <Link to="/about/" className="button button-light">{t("home.learnMore")} <span><ArrowIcon direction="up-right" /></span></Link>
-        </div>
-      </section>
-      <section className="home-values-section section-space">
-        <div className="wrap">
-          <div className="section-heading">
-            <div>
-              <div className="section-label"><span>05</span> / {t("home.valuesLabel")}</div>
-              <h2>{t("home.valuesTitleStart")}<br /><em>{t("home.valuesTitleEmphasis")}</em></h2>
-            </div>
-            <p>{t("home.valuesBody")}</p>
-          </div>
-          <div className="home-values-grid">
-            <article className="home-value-card reveal">
-              <span>01</span>
-              <h3>{t("home.care")}</h3>
-              <p>{t("home.careBody")}</p>
-            </article>
-            <article className="home-value-card reveal">
-              <span>02</span>
-              <h3>{t("home.seasonality")}</h3>
-              <p>{t("home.seasonalityBody")}</p>
-            </article>
-            <article className="home-value-card reveal">
-              <span>03</span>
-              <h3>{t("home.openness")}</h3>
-              <p>{t("home.opennessBody")}</p>
-            </article>
-          </div>
-          <p className="home-values-count">{t("home.valuesCount", { count: 3 })}</p>
         </div>
       </section>
     </>

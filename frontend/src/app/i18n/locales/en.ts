@@ -3,7 +3,6 @@ const englishMessages: Record<string, string> = {
   "/ КАТЕГОРІЇ": "/ CATEGORIES",
   "/ МИ ВАС ПОЧУЄМО": "/ WE HEAR YOU",
   "/ НАПИШІТЬ НАМ": "/ GET IN TOUCH",
-  "/ НАШІ ОРІЄНТИРИ": "/ OUR GUIDING PRINCIPLES",
   "/ НАШІ ПРИНЦИПИ": "/ OUR PRINCIPLES",
   "/ НАША ФІЛОСОФІЯ": "/ OUR PHILOSOPHY",
   "/ ПРОДУКЦІЯ ROGER HONEY": "/ ROGER HONEY PRODUCTS",
