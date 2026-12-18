@@ -618,6 +618,7 @@
     "delete": "Delete",
     "deleting": "Deleting…",
     "deleteConfirm": "Delete the message from {{name}}? This action cannot be undone.",
-    "deleteAria": "Delete message from {{name}}"
+    "deleteAria": "Delete message from {{name}}",
+    "deleted": "The complaint was deleted successfully."
   }
 }

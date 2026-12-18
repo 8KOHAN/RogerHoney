@@ -34,6 +34,10 @@ const topicTranslationKeys = {
 } as const;
 const topics = Object.keys(topicTranslationKeys) as Array<keyof typeof topicTranslationKeys>;
 
+type ComplaintError =
+  | { type: "rateLimit" }
+  | { type: "message"; message: string };
+
 export function ComplaintPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -42,14 +46,14 @@ export function ComplaintPage() {
     full_name: user?.first_name || user?.username || "",
     email: user?.email || "",
   });
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ComplaintError | null>(null);
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const update = (field: keyof ComplaintInput, value: string) => setForm((current) => ({ ...current, [field]: value }));
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError("");
+    setError(null);
     setSuccess(false);
     setSubmitting(true);
     try {
@@ -59,8 +63,8 @@ export function ComplaintPage() {
     } catch (submitError) {
       setError(
         submitError instanceof ApiError && submitError.status === 429
-          ? t("complaint.rateLimit")
-          : readableApiError(submitError),
+          ? { type: "rateLimit" }
+          : { type: "message", message: readableApiError(submitError) },
       );
     } finally {
       setSubmitting(false);
@@ -130,7 +134,9 @@ export function ComplaintPage() {
             }
             {
               error && (
-                <div className="complaint-error-summary" role="alert">{error}</div>
+                <div className="complaint-error-summary" role="alert">
+                  {error.type === "rateLimit" ? t("complaint.rateLimit") : error.message}
+                </div>
               )
             }
             <form className="complaint-form" onSubmit={handleSubmit}>

@@ -20,6 +20,7 @@ export function ComplaintManagement() {
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [deletingComplaintId, setDeletingComplaintId] = useState<number | null>(null);
   const locale = i18n.resolvedLanguage === "uk" ? "uk-UA" : "en-US";
@@ -54,10 +55,12 @@ export function ComplaintManagement() {
     if (!confirmed) return;
 
     setError("");
+    setSuccess("");
     setDeletingComplaintId(complaint.id);
     try {
       await deleteComplaint(complaint.id);
       setComplaints((current) => current.filter((item) => item.id !== complaint.id));
+      setSuccess(t("adminComplaints.deleted"));
     } catch (deleteError) {
       setError(readableApiError(deleteError));
     } finally {
@@ -107,6 +110,7 @@ export function ComplaintManagement() {
       </div>
 
       {error && <div className="admin-alert" role="alert">{error}</div>}
+      {success && <div className="admin-alert admin-alert--success" role="status">{success}</div>}
 
       <section className="admin-complaint-panel">
         <div className="admin-complaint-panel-heading">

@@ -1,5 +1,6 @@
 """API endpoints for support requests and administrator replies."""
 
+from django.db import transaction
 from django.db.models import Count, Max, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -13,12 +14,14 @@ from api.permissions import IsAdminRole
 from complaints.models import Complaint, ComplaintReply
 from complaints.serializers import ComplaintReplySerializer, ComplaintSerializer, ComplaintStatusSerializer
 from complaints.services import send_complaint_reply_email
+from complaints.throttling import reserve_complaint_submission
 
 
 class ComplaintViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
     """Allow customers to submit requests and administrators to manage them."""
@@ -30,6 +33,23 @@ class ComplaintViewSet(
         if self.action == "create":
             return [IsAuthenticated()]
         return [IsAdminRole()]
+
+    def perform_create(self, serializer):
+        """Apply the per-user limit only after the submitted data is valid.
+
+        The timestamp reservation and complaint creation share one transaction,
+        so a failed save does not consume the one-minute allowance.
+        """
+        with transaction.atomic():
+            reserve_complaint_submission(self.request.user.pk)
+            serializer.save()
+
+    @action(detail=True, methods=("post",), url_path="delete")
+    def delete_complaint(self, request, pk=None):
+        """Keep the POST delete endpoint used by the existing admin UI."""
+        complaint = self.get_object()
+        complaint.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def get_queryset(self):
         queryset = (

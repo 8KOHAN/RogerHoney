@@ -1,3 +1,9 @@
+.admin-alert--success {
+    border-color: rgba(125, 190, 133, .3);
+    background: rgba(55, 125, 69, .12);
+    color: #a8d6ae;
+}
+
 .admin-complaint-management {
     display: grid;
     gap: 22px;

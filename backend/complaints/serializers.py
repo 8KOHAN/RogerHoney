@@ -40,6 +40,20 @@ class ComplaintSerializer(serializers.ModelSerializer):
             "last_reply_at",
         )
 
+    def get_fields(self):
+        """Hide internal status fields from create and detail responses.
+
+        The administrator list and the dedicated status-update endpoint still
+        expose status, which the support dashboard uses to manage requests.
+        """
+        fields = super().get_fields()
+        view = self.context.get("view")
+        action = getattr(view, "action", None)
+        if action in {"create", "retrieve"}:
+            fields.pop("status", None)
+            fields.pop("status_display", None)
+        return fields
+
     def validate_full_name(self, value):
         value = value.strip()
         if len(value) < 2:
