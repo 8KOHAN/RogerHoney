@@ -2,9 +2,9 @@
 
 git add .
 git commit -m "update"
+git commit -m "merge"
 git push
 git pull
-git commit -m "merge"
 git archive --format=zip --output=full-archive.zip HEAD
 git archive --format=zip --output=frontend-archive.zip HEAD
 git archive --format=zip --output=backend-archive.zip HEAD
