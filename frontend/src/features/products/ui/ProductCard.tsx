@@ -1,6 +1,7 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ProductCard.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { saveCatalogScroll } from "../../../shared/lib/catalogNavigation";
 import type { Product } from "../../../entities/product/model/types";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
 import { getLocalizedProduct } from "../../../entities/product/lib/getLocalizedProduct";
@@ -8,25 +9,29 @@ import { useTranslation } from "react-i18next";
 
 export function ProductCard({ product }: { product: Product }) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const catalogReturnTo = `${location.pathname}${location.search}${location.hash}`;
   const localizedProduct = getLocalizedProduct(product, i18n.resolvedLanguage);
   const variants = product.variants ?? [];
   const hasPriceRange = variants.length > 1;
 
   return (
     <article className="catalog-card catalog-card--honey reveal">
-      {product.image_url ? (
-        <img
-          className="catalog-card-photo"
-          src={product.image_url}
-          alt={localizedProduct.name}
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <div className="catalog-card-image" role="img" aria-label={localizedProduct.name} />
-      )}
-      <div className="catalog-card-content">
+      <div className="catalog-card-media">
+        {product.image_url ? (
+          <img
+            className="catalog-card-photo"
+            src={product.image_url}
+            alt={localizedProduct.name}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="catalog-card-image" role="img" aria-label={localizedProduct.name} />
+        )}
         <span className="catalog-card-category">{localizedProduct.category_name}</span>
+      </div>
+      <div className="catalog-card-content">
         <h3>{localizedProduct.name}</h3>
         <p className="catalog-card-description">{localizedProduct.description}</p>
         <div className="catalog-card-bottom">
@@ -34,6 +39,11 @@ export function ProductCard({ product }: { product: Product }) {
           <Link
             className="catalog-card-read-more"
             to={`/products/${product.id}/`}
+            state={{ catalogReturnTo }}
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              saveCatalogScroll(catalogReturnTo);
+            }}
             aria-label={t("productCard.readMoreAria", { name: localizedProduct.name })}
           >
             <span>{t("common.readMore")}</span>

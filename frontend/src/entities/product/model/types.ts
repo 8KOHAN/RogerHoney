@@ -17,10 +17,22 @@ export interface ProductImage {
 }
 
 export interface ProductTranslation {
+  language: string;
+  name: string;
+  description: string;
+  updated_at?: string;
+}
+
+export interface ProductTranslationDraft {
   name?: string;
   description?: string;
-  category_name?: string;
-  category_names?: string[];
+}
+
+export interface ProductTranslationInput {
+  language: string;
+  name?: string;
+  description?: string;
+  delete?: boolean;
 }
 
 export interface Product {
@@ -34,8 +46,8 @@ export interface Product {
   image_url: string;
   images?: ProductImage[];
   variants?: ProductVariant[];
-  /** Optional translations returned by the API when multilingual catalog content is enabled. */
-  translations?: Record<string, ProductTranslation>;
+  /** Translation rows returned by the API for authenticated catalog administrators. */
+  translations?: ProductTranslation[];
 }
 
 export interface ProductVariantInput {
@@ -62,13 +74,12 @@ export interface ProductInput {
   variants: ProductVariantInput[];
   galleryOrder: ProductGalleryOrderItem[];
   galleryFiles: File[];
-  /** Optional catalog content translations sent as a JSON object to the API. */
-  translations?: Record<string, ProductTranslation>;
+  /** Translation input follows the backend's list-based JSON contract. */
+  translations?: ProductTranslationInput[];
   /** Kept for backwards compatibility with the previous single-image form. */
   image?: File | null;
   clear_image?: boolean;
 }
-
 
 export interface ProductComment {
   id: number;

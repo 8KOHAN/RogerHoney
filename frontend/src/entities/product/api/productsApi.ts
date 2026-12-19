@@ -7,11 +7,11 @@ function toFormData(input: ProductInput): FormData {
   formData.append("categories", JSON.stringify(input.categories));
   formData.append("variants", JSON.stringify(input.variants));
   formData.append("gallery_order", JSON.stringify(input.galleryOrder));
-  if (input.name !== undefined && input.description !== undefined) {
+  if (input.translations !== undefined) {
+    formData.append("translations", JSON.stringify(input.translations));
+  } else {
     formData.append("name", input.name);
     formData.append("description", input.description);
-  } else {
-    formData.append("translations", JSON.stringify(input.translations));
   }
 
   input.galleryFiles.forEach((file) => formData.append("gallery_files", file));

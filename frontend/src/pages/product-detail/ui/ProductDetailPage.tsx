@@ -2,7 +2,7 @@ import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
 import "./ProductDetailPage.css";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Product, ProductComment, ProductImage, ProductVariant } from "../../../entities/product/model/types";
 import { getProduct } from "../../../entities/product/api/productsApi";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
@@ -43,6 +43,8 @@ function getAvailableVariants(product: Product): ProductVariant[] {
 export function ProductDetailPage() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
@@ -168,6 +170,32 @@ export function ProductDetailPage() {
   const dateLocale = locale === "uk" ? "uk-UA" : "en-US";
   const localizedProduct = product ? getLocalizedProduct(product, locale) : null;
 
+  const handleBackToCatalog = () => {
+    const state = location.state as {
+      returnTo?: { pathname?: string; search?: string; hash?: string; currentPage?: number };
+    } | null;
+    const returnTo = state?.returnTo;
+
+    if (!returnTo?.pathname) {
+      navigate("/products/");
+      return;
+    }
+
+    let restoreScrollY = 0;
+    try {
+      restoreScrollY = Number(window.sessionStorage.getItem("roger-honey-products-scroll") ?? 0);
+    } catch {
+      // Returning to the catalog still works without stored scroll position.
+    }
+
+    navigate(`${returnTo.pathname}${returnTo.search ?? ""}${returnTo.hash ?? ""}`, {
+      state: {
+        restoreScrollY: Number.isFinite(restoreScrollY) ? restoreScrollY : 0,
+        restorePage: returnTo.currentPage ?? 1,
+      },
+    });
+  };
+
   const moveGallery = (direction: -1 | 1) => {
     if (gallery.length < 2) return;
     setActiveImageIndex((current) => (current + direction + gallery.length) % gallery.length);
@@ -176,27 +204,28 @@ export function ProductDetailPage() {
   return (
     <section className="product-detail-page">
       <div className="wrap product-detail-wrap">
-        <div className="product-detail-topbar">
-          <Link className="product-detail-back" to="/products/">
-            <ArrowIcon direction="left" size={15} />
-            <span>{t("common.toCatalog")}</span>
-          </Link>
-          <span className="product-detail-topline-note">ROGER HONEY <i /> {t("productDetail.catalogLabel")}</span>
-        </div>
-
         {error && <EmptyState role="alert">{error}</EmptyState>}
         {!product && !error && <EmptyState role="status">{t("common.loadingProduct")}</EmptyState>}
 
         {product && localizedProduct && (
           <>
             <header className="product-detail-heading">
-              <span className="product-detail-category"><i />{(localizedProduct.category_names ?? []).join(" · ") || localizedProduct.category_name}</span>
+              <button
+                className="product-detail-back"
+                type="button"
+                onClick={handleBackToCatalog}
+                aria-label={t("common.toCatalog")}
+                title={t("common.toCatalog")}
+              >
+                <ArrowIcon direction="left" size={21} />
+              </button>
               <h1>{localizedProduct.name}</h1>
             </header>
 
             <div className="product-detail-layout">
               <div className="product-detail-gallery">
                 <div className="product-detail-image">
+                  <span className="product-detail-category"><i />{(localizedProduct.category_names ?? []).join(" · ") || localizedProduct.category_name}</span>
                   {gallery[activeImageIndex]?.image_url ? (
                     <img src={gallery[activeImageIndex].image_url} alt={t("productDetail.photoAlt", { name: localizedProduct.name, index: activeImageIndex + 1 })} />
                   ) : (

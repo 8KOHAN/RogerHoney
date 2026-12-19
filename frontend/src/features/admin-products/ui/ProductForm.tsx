@@ -11,7 +11,8 @@ import type {
   ProductGalleryOrderItem,
   ProductImage,
   ProductInput,
-  ProductTranslation,
+  ProductTranslationDraft,
+  ProductTranslationInput,
   ProductVariantInput,
 } from "../../../entities/product/model/types";
 
@@ -73,16 +74,22 @@ function ensurePrimary(images: GalleryDraft[]): GalleryDraft[] {
   return images.map((image, index) => ({ ...image, is_primary: index === selectedIndex }));
 }
 
-function getInitialTranslations(product: Product | null): Record<string, ProductTranslation> {
-  const translations: Record<string, ProductTranslation> = Object.fromEntries(
-    Object.entries(product?.translations ?? {}).map(([code, translation]) => [code, { ...translation }]),
+function getInitialTranslations(
+  product: Product | null,
+  primaryLanguageCode: string,
+): Record<string, ProductTranslationDraft> {
+  const translations: Record<string, ProductTranslationDraft> = Object.fromEntries(
+    (product?.translations ?? []).map((translation) => [translation.language, {
+      name: translation.name,
+      description: translation.description,
+    }]),
   );
-  const ukrainianTranslation: ProductTranslation = translations.uk ?? {};
+  const primaryTranslation: ProductTranslationDraft = translations[primaryLanguageCode] ?? {};
 
-  translations.uk = {
-    ...ukrainianTranslation,
-    name: ukrainianTranslation.name ?? product?.name ?? "",
-    description: ukrainianTranslation.description ?? product?.description ?? "",
+  translations[primaryLanguageCode] = {
+    ...primaryTranslation,
+    name: primaryTranslation.name ?? product?.name ?? "",
+    description: primaryTranslation.description ?? product?.description ?? "",
   };
 
   return translations;
@@ -94,7 +101,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
   const primaryLanguageCode = catalogLanguages.find((language) => language.is_default)?.code
     ?? catalogLanguages.find((language) => language.code === "uk")?.code
     ?? "uk";
-  const [translations, setTranslations] = useState<Record<string, ProductTranslation>>({
+  const [translations, setTranslations] = useState<Record<string, ProductTranslationDraft>>({
     uk: { name: "", description: "" },
   });
   const [selectedLanguage, setSelectedLanguage] = useState("uk");
@@ -120,7 +127,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
   };
 
   const getTranslationStatus = (languageCode: string): TranslationCompletionStatus => {
-    const translation: ProductTranslation = translations[languageCode] ?? {};
+    const translation: ProductTranslationDraft = translations[languageCode] ?? {};
     const hasName = Boolean(translation.name?.trim());
     const hasDescription = Boolean(translation.description?.trim());
     if (hasName && hasDescription) return "complete";
@@ -131,8 +138,8 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
   const currentTranslation = translations[selectedLanguage] ?? { name: "", description: "" };
 
   useEffect(() => {
-    setTranslations(getInitialTranslations(product));
-    setSelectedLanguage("uk");
+    setTranslations(getInitialTranslations(product, primaryLanguageCode));
+    setSelectedLanguage(primaryLanguageCode);
     const initialCategory = product?.categories?.[0] ?? categories[0]?.id;
     setCategory(initialCategory === undefined ? "" : String(initialCategory));
     const currentVariants = product?.variants?.length
@@ -159,30 +166,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     setGallery(ensurePrimary(currentImages));
     setLocalError("");
     setDraggedImageKey(null);
-  }, [product, categories]);
-
-  useEffect(() => {
-    setTranslations((current) => {
-      const existingPrimary: ProductTranslation = current[primaryLanguageCode] ?? {};
-      const nextName = existingPrimary.name
-        ?? product?.translations?.[primaryLanguageCode]?.name
-        ?? product?.name
-        ?? "";
-      const nextDescription = existingPrimary.description
-        ?? product?.translations?.[primaryLanguageCode]?.description
-        ?? product?.description
-        ?? "";
-
-      if (existingPrimary.name === nextName && existingPrimary.description === nextDescription) return current;
-      return {
-        ...current,
-        [primaryLanguageCode]: { ...existingPrimary, name: nextName, description: nextDescription },
-      };
-    });
-    setSelectedLanguage((current) => catalogLanguages.some((language) => language.code === current)
-      ? current
-      : primaryLanguageCode);
-  }, [catalogLanguages, primaryLanguageCode, product]);
+  }, [product, categories, primaryLanguageCode]);
 
   useEffect(() => () => {
     previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -328,7 +312,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     event.preventDefault();
     setLocalError("");
 
-    const primaryTranslation: ProductTranslation = translations[primaryLanguageCode] ?? {};
+    const primaryTranslation: ProductTranslationDraft = translations[primaryLanguageCode] ?? {};
     if (!primaryTranslation.name?.trim() || !primaryTranslation.description?.trim()) {
       setSelectedLanguage(primaryLanguageCode);
       setLocalError(t("adminTranslations.primaryProductRequired"));
@@ -373,19 +357,35 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
       .sort((left, right) => Number(left.price) - Number(right.price))[0];
     const galleryPayload = buildGalleryPayload();
     const translationCodes = new Set([
-      ...Object.keys(translations),
       ...catalogLanguages.map((language) => language.code),
       primaryLanguageCode,
     ]);
-    const translationsPayload: Record<string, ProductTranslation> = Object.fromEntries(
-      [...translationCodes].map((languageCode) => {
-        const translation: ProductTranslation = translations[languageCode] ?? {};
-        return [languageCode, {
-          name: translation.name?.trim() ?? "",
-          description: translation.description?.trim() ?? "",
-        }] as const;
-      }),
+    const existingTranslationCodes = new Set(
+      (product?.translations ?? []).map((translation) => translation.language),
     );
+    const incompleteTranslationCode = [...translationCodes].find((languageCode) => {
+      if (languageCode === primaryLanguageCode) return false;
+      const translation: ProductTranslationDraft = translations[languageCode] ?? {};
+      return !translation.name?.trim() && Boolean(translation.description?.trim());
+    });
+    if (incompleteTranslationCode) {
+      setSelectedLanguage(incompleteTranslationCode);
+      setLocalError(t("adminTranslations.translationNameRequired"));
+      return;
+    }
+
+    const translationsPayload: ProductTranslationInput[] = [...translationCodes].flatMap((languageCode) => {
+      const translation: ProductTranslationDraft = translations[languageCode] ?? {};
+      const name = translation.name?.trim() ?? "";
+      const description = translation.description?.trim() ?? "";
+      if (languageCode === primaryLanguageCode || name) {
+        return [{ language: languageCode, name, description }];
+      }
+      if (existingTranslationCodes.has(languageCode)) {
+        return [{ language: languageCode, delete: true }];
+      }
+      return [];
+    });
 
     try {
       await onSave({

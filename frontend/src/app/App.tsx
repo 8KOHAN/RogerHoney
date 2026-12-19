@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import { getSavedCatalogScroll, type CatalogNavigationState } from "../shared/lib/catalogNavigation";
 import { useAuth } from "../features/auth/model/AuthProvider";
 import { LoginPage } from "../pages/login/ui/LoginPage";
 import { RegisterPage } from "../pages/register/ui/RegisterPage";
@@ -54,8 +55,22 @@ function GuestOnly({ children }: { children: ReactNode }) {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => window.scrollTo({ top: 0, behavior: "auto" }), [pathname]);
+  const location = useLocation();
+  const navigationType = useNavigationType();
+
+  useEffect(() => {
+    const navigationState = location.state as CatalogNavigationState | null;
+    const catalogUrl = `${location.pathname}${location.search}${location.hash}`;
+    const hasSavedCatalogPosition = getSavedCatalogScroll(catalogUrl) !== null;
+    const returningToCatalog = location.pathname === "/products/" && (
+      navigationState?.restoreCatalogScroll === true ||
+      (navigationType === "POP" && hasSavedCatalogPosition)
+    );
+
+    if (returningToCatalog) return;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [location.pathname]);
+
   return null;
 }
 

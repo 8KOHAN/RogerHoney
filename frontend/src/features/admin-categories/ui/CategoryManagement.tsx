@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import type { Category, CategoryInput } from "../../../entities/category/model/types";
+import type { Category, CategoryInput, CategoryTranslationInput } from "../../../entities/category/model/types";
 import { useCatalogLanguages } from "../../../entities/catalog/model/useCatalogLanguages";
 import { CatalogTranslationEditor, type TranslationCompletionStatus } from "../../../shared/ui/catalog-translation-editor/CatalogTranslationEditor";
 import "./CategoryManagement.css";
@@ -41,7 +41,10 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
 
   const openForm = (category: Category | null) => {
     const initialTranslations: Record<string, { name?: string }> = Object.fromEntries(
-      Object.entries(category?.translations ?? {}).map(([code, translation]) => [code, { name: translation.name }]),
+      (category?.translations ?? []).map((translation) => [
+        translation.language,
+        { name: translation.name },
+      ]),
     );
     const defaultTranslation: { name?: string } = initialTranslations[primaryLanguageCode] ?? {};
     initialTranslations[primaryLanguageCode] = {
@@ -67,7 +70,9 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
       return {
         ...current,
         [primaryLanguageCode]: {
-          name: editing?.translations?.[primaryLanguageCode]?.name ?? editing?.name ?? "",
+          name: editing?.translations?.find((translation) => translation.language === primaryLanguageCode)?.name
+            ?? editing?.name
+            ?? "",
         },
       };
     });
@@ -93,23 +98,28 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
     }
 
     const translationCodes = new Set([
-      ...Object.keys(translations),
       ...catalogLanguages.map((language) => language.code),
       primaryLanguageCode,
     ]);
-    const translationsPayload: Record<string, { name: string }> = Object.fromEntries(
-      [...translationCodes].map((languageCode) => [
-        languageCode,
-        { name: translations[languageCode]?.name?.trim() ?? "" },
-      ] as const),
+    const existingTranslationCodes = new Set(
+      (editing?.translations ?? []).map((translation) => translation.language),
     );
+    const translationsPayload: CategoryTranslationInput[] = [...translationCodes].flatMap((languageCode) => {
+      const name = translations[languageCode]?.name?.trim() ?? "";
+      if (name) return [{ language: languageCode, name }];
+
+      // Clearing an existing optional translation removes that translation row.
+      if (languageCode !== primaryLanguageCode && existingTranslationCodes.has(languageCode)) {
+        return [{ language: languageCode, delete: true }];
+      }
+
+      return [];
+    });
 
     try {
       await onSave(
         {
-          name: primaryName,
           slug: slug.trim(),
-          description: editing?.description ?? "",
           parent: parent === "null" ? null : Number(parent),
           translations: translationsPayload,
         },

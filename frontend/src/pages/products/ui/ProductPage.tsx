@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import "./ProductPage.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import type { Product } from "../../../entities/product/model/types";
 import type { Category } from "../../../entities/category/model/types";
 import { getCategoryPath } from "../../../entities/category/lib/getCategoryPath";
@@ -27,15 +27,22 @@ function getPaginationItems(current: number, total: number): PaginationItem[] {
 
 export function ProductsPage() {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [productsPerPage, setProductsPerPage] = useState(DEFAULT_PRODUCTS_PER_PAGE);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(() => {
+    const state = location.state as { restorePage?: unknown } | null;
+    return typeof state?.restorePage === "number" && Number.isInteger(state.restorePage) && state.restorePage > 0
+      ? state.restorePage
+      : 1;
+  });
   const productGridRef = useRef<HTMLDivElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category") ?? "all";
+  const previousSelectedCategory = useRef(selectedCategory);
 
   const selectCategory = (categoryId: string) => {
     setSearchParams(categoryId === "all" ? {} : { category: categoryId });
@@ -88,7 +95,30 @@ export function ProductsPage() {
     ? products
     : products.filter((product) => (product.categories ?? []).some((categoryId) => matchingCategoryIds.has(categoryId)));
 
-  useEffect(() => { setCurrentPage(1); }, [selectedCategory]);
+  useEffect(() => {
+    if (loading) return;
+    const state = location.state as { restoreScrollY?: unknown; restorePage?: unknown } | null;
+    const restoreScrollY = state?.restoreScrollY;
+    if (typeof restoreScrollY !== "number" || !Number.isFinite(restoreScrollY)) return;
+
+    const requestedPage = typeof state?.restorePage === "number" && Number.isInteger(state.restorePage)
+      ? Math.min(Math.max(1, state.restorePage), Math.max(1, Math.ceil(visibleProducts.length / productsPerPage)))
+      : 1;
+    setCurrentPage(requestedPage);
+
+    const firstFrame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: Math.max(0, restoreScrollY), behavior: "auto" });
+      });
+    });
+    return () => window.cancelAnimationFrame(firstFrame);
+  }, [loading, location.key, location.state, productsPerPage, visibleProducts.length]);
+
+  useEffect(() => {
+    if (previousSelectedCategory.current === selectedCategory) return;
+    previousSelectedCategory.current = selectedCategory;
+    setCurrentPage(1);
+  }, [selectedCategory]);
 
   const totalPages = Math.ceil(visibleProducts.length / productsPerPage);
   const safeCurrentPage = Math.min(currentPage, Math.max(1, totalPages));
@@ -160,7 +190,7 @@ export function ProductsPage() {
           <div className="catalog-grid" ref={productGridRef}>
             {
               pageProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} currentPage={safeCurrentPage} />
               ))
             }
           </div>
