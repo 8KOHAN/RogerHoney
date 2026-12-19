@@ -15,6 +15,24 @@ import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 import { readableApiError } from "../../../shared/api/client";
 
 const DEFAULT_PRODUCTS_PER_PAGE = 12;
+const CATALOG_POSITION_PREFIX = "roger-honey-catalog-position:";
+
+type CatalogPosition = { scrollY: number; currentPage: number };
+
+function readCatalogPosition(locationKey: string): CatalogPosition | null {
+  try {
+    const stored = window.sessionStorage.getItem(`${CATALOG_POSITION_PREFIX}${locationKey}`);
+    if (!stored) return null;
+    const value = JSON.parse(stored) as Partial<CatalogPosition>;
+    if (!Number.isFinite(value.scrollY) || !Number.isInteger(value.currentPage)) return null;
+    return {
+      scrollY: Math.max(0, value.scrollY as number),
+      currentPage: Math.max(1, value.currentPage as number),
+    };
+  } catch {
+    return null;
+  }
+}
 
 type PaginationItem = number | "leading-gap" | "trailing-gap";
 
@@ -28,21 +46,20 @@ function getPaginationItems(current: number, total: number): PaginationItem[] {
 export function ProductsPage() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const [returnPosition] = useState(() => ({
+    locationKey: location.key,
+    position: readCatalogPosition(location.key),
+  }));
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [productsPerPage, setProductsPerPage] = useState(DEFAULT_PRODUCTS_PER_PAGE);
-  const [currentPage, setCurrentPage] = useState(() => {
-    const state = location.state as { restorePage?: unknown } | null;
-    return typeof state?.restorePage === "number" && Number.isInteger(state.restorePage) && state.restorePage > 0
-      ? state.restorePage
-      : 1;
-  });
+  const [currentPage, setCurrentPage] = useState(() => returnPosition.position?.currentPage ?? 1);
   const productGridRef = useRef<HTMLDivElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category") ?? "all";
-  const previousSelectedCategory = useRef(selectedCategory);
+  const previousSelectedCategoryRef = useRef(selectedCategory);
 
   const selectCategory = (categoryId: string) => {
     setSearchParams(categoryId === "all" ? {} : { category: categoryId });
@@ -96,29 +113,25 @@ export function ProductsPage() {
     : products.filter((product) => (product.categories ?? []).some((categoryId) => matchingCategoryIds.has(categoryId)));
 
   useEffect(() => {
-    if (loading) return;
-    const state = location.state as { restoreScrollY?: unknown; restorePage?: unknown } | null;
-    const restoreScrollY = state?.restoreScrollY;
-    if (typeof restoreScrollY !== "number" || !Number.isFinite(restoreScrollY)) return;
-
-    const requestedPage = typeof state?.restorePage === "number" && Number.isInteger(state.restorePage)
-      ? Math.min(Math.max(1, state.restorePage), Math.max(1, Math.ceil(visibleProducts.length / productsPerPage)))
-      : 1;
-    setCurrentPage(requestedPage);
-
-    const firstFrame = window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        window.scrollTo({ top: Math.max(0, restoreScrollY), behavior: "auto" });
-      });
-    });
-    return () => window.cancelAnimationFrame(firstFrame);
-  }, [loading, location.key, location.state, productsPerPage, visibleProducts.length]);
-
-  useEffect(() => {
-    if (previousSelectedCategory.current === selectedCategory) return;
-    previousSelectedCategory.current = selectedCategory;
+    if (previousSelectedCategoryRef.current === selectedCategory) return;
+    previousSelectedCategoryRef.current = selectedCategory;
     setCurrentPage(1);
   }, [selectedCategory]);
+
+  useEffect(() => {
+    const savedPosition = returnPosition.position;
+    if (loading || !savedPosition || location.key !== returnPosition.locationKey) return;
+    const storageKey = `${CATALOG_POSITION_PREFIX}${returnPosition.locationKey}`;
+    try {
+      window.sessionStorage.removeItem(storageKey);
+    } catch {
+      // The saved position is optional; the catalog remains usable without session storage.
+    }
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: savedPosition.scrollY, left: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loading, location.key, returnPosition]);
 
   const totalPages = Math.ceil(visibleProducts.length / productsPerPage);
   const safeCurrentPage = Math.min(currentPage, Math.max(1, totalPages));
@@ -190,7 +203,7 @@ export function ProductsPage() {
           <div className="catalog-grid" ref={productGridRef}>
             {
               pageProducts.map((product) => (
-                <ProductCard key={product.id} product={product} currentPage={safeCurrentPage} />
+                <ProductCard key={product.id} product={product} catalogPage={safeCurrentPage} />
               ))
             }
           </div>
