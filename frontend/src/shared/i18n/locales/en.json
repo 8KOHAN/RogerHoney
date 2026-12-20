@@ -185,7 +185,7 @@
     "natureTitleEmphasis": "flower.",
     "principlesTitleStart": "Less talk.",
     "principlesTitleEmphasis": "Real care.",
-    "coverNumber": "03 / OUR STORY"
+    "coverNumber": "02 / OUR STORY"
   },
   "contacts": {
     "coverTitle": "Let’s stay",
@@ -288,7 +288,7 @@
     "emptyBody": "An administrator can create them in the control panel.",
     "viewProducts": "Browse products",
     "allCatalog": "View the full catalog",
-    "coverNumber": "05.2 / PRODUCT CATEGORIES"
+    "coverNumber": "03.2 / PRODUCT CATEGORIES"
   },
   "catalog": {
     "coverTitle": "A taste shaped by",
@@ -306,7 +306,7 @@
     "productCount_one": "{{count}} product",
     "productCount_other": "{{count}} products",
     "categoryNotFound": "Category not found",
-    "coverNumber": "05 / PRODUCTS FROM THE APIARY"
+    "coverNumber": "03 / PRODUCTS FROM THE APIARY"
   },
   "productCard": {
     "readMore": "Read more",
@@ -392,7 +392,7 @@
     "submitting": "Sending…",
     "headlineStart": "Important things should never",
     "headlineEmphasis": "be ignored.",
-    "coverNumber": "07 / YOUR VOICE MATTERS",
+    "coverNumber": "05 / YOUR VOICE MATTERS",
     "customerCare": "ROGER HONEY / CUSTOMER CARE",
     "phoneHelp": "Optional. Add a number if you prefer to be contacted by phone.",
     "rateLimit": "You can send one message per minute. Please wait a moment before trying again."

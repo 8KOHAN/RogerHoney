@@ -185,7 +185,7 @@
     "natureTitleEmphasis": "квітки.",
     "principlesTitleStart": "Не гучні слова.",
     "principlesTitleEmphasis": "Реальні справи.",
-    "coverNumber": "03 / НАША ІСТОРІЯ"
+    "coverNumber": "02 / НАША ІСТОРІЯ"
   },
   "contacts": {
     "coverTitle": "Будьмо",
@@ -288,7 +288,7 @@
     "emptyBody": "Адміністратор зможе створити їх у панелі керування.",
     "viewProducts": "Переглянути товари",
     "allCatalog": "До всього каталогу",
-    "coverNumber": "05.2 / КАТЕГОРІЇ ПРОДУКЦІЇ"
+    "coverNumber": "03.2 / КАТЕГОРІЇ ПРОДУКЦІЇ"
   },
   "catalog": {
     "coverTitle": "Смак, створений",
@@ -308,7 +308,7 @@
     "productCount_many": "{{count}} товарів",
     "productCount_other": "{{count}} товару",
     "categoryNotFound": "Категорію не знайдено",
-    "coverNumber": "05 / ПРОДУКЦІЯ ПАСІКИ"
+    "coverNumber": "03 / ПРОДУКЦІЯ ПАСІКИ"
   },
   "productCard": {
     "readMore": "Читати докладніше",
@@ -394,7 +394,7 @@
     "submitting": "Надсилання…",
     "headlineStart": "Важливе не можна",
     "headlineEmphasis": "ігнорувати.",
-    "coverNumber": "07 / ВАШ ГОЛОС ВАЖЛИВИЙ",
+    "coverNumber": "05 / ВАШ ГОЛОС ВАЖЛИВИЙ",
     "customerCare": "ROGER HONEY / ПІДТРИМКА КЛІЄНТІВ",
     "phoneHelp": "Необов’язково. Залиште номер, якщо вам зручніше отримати телефонний дзвінок.",
     "rateLimit": "Можна надсилати одне звернення на хвилину. Зачекайте трохи перед наступною спробою."

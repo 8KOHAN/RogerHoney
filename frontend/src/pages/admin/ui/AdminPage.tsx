@@ -111,6 +111,14 @@ export function AdminPage() {
             </div>
             <b><ArrowIcon direction="up-right" /></b>
           </button>
+          <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=translations")}>
+            <span aria-hidden="true">文</span>
+            <div>
+              <strong>{t("adminOverview.reviewTranslations")}</strong>
+              <small>{t("adminOverview.reviewTranslationsDescription")}</small>
+            </div>
+            <b><ArrowIcon direction="up-right" /></b>
+          </button>
           <button type="button" className="admin-quick-action" onClick={() => navigate("/admin/?tab=comments")}>
             <span>✎</span>
             <div>
