@@ -3,16 +3,27 @@ import "./ProductCard.css";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { saveCatalogScroll } from "../../../shared/lib/catalogNavigation";
 import type { Product } from "../../../entities/product/model/types";
+import type { Category } from "../../../entities/category/model/types";
+import { getLocalizedProductCategoryNames } from "../../../entities/product/lib/getLocalizedProductCategoryNames";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
 import { getLocalizedProduct } from "../../../entities/product/lib/getLocalizedProduct";
 import { useTranslation } from "react-i18next";
 
-export function ProductCard({ product, catalogPage }: { product: Product; catalogPage: number }) {
+type ProductCardProps = {
+  product: Product;
+  categories: Category[];
+  catalogPage: number;
+};
+
+export function ProductCard({ product, categories, catalogPage }: ProductCardProps) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const catalogReturnTo = `${location.pathname}${location.search}${location.hash}`;
   const localizedProduct = getLocalizedProduct(product, i18n.resolvedLanguage);
+  const categoryLabel =
+    getLocalizedProductCategoryNames(product, categories, i18n.resolvedLanguage)[0] ??
+    localizedProduct.category_name;
   const variants = product.variants ?? [];
   const hasPriceRange = variants.length > 1;
 
@@ -30,7 +41,7 @@ export function ProductCard({ product, catalogPage }: { product: Product; catalo
         ) : (
           <div className="catalog-card-image" role="img" aria-label={localizedProduct.name} />
         )}
-        <span className="catalog-card-category">{localizedProduct.category_name}</span>
+        <span className="catalog-card-category">{categoryLabel}</span>
       </div>
       <div className="catalog-card-content">
         <h3>{localizedProduct.name}</h3>

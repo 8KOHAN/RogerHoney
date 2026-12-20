@@ -5,6 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import type { Product, ProductComment, ProductImage, ProductVariant } from "../../../entities/product/model/types";
 import { getProduct } from "../../../entities/product/api/productsApi";
+import { getCategories } from "../../../entities/category/api/categoriesApi";
+import type { Category } from "../../../entities/category/model/types";
+import { getLocalizedProductCategoryNames } from "../../../entities/product/lib/getLocalizedProductCategoryNames";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
 import { getLocalizedProduct } from "../../../entities/product/lib/getLocalizedProduct";
 import { normalizeLanguage } from "../../../shared/i18n";
@@ -50,6 +53,7 @@ export function ProductDetailPage() {
   const hasCatalogReturn = Boolean(requestedCatalogReturn && isCatalogPath(requestedCatalogReturn));
   const catalogReturnTo = hasCatalogReturn ? requestedCatalogReturn as string : "/products/";
   const [product, setProduct] = useState<Product | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -63,6 +67,18 @@ export function ProductDetailPage() {
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editingCommentText, setEditingCommentText] = useState("");
   const [busyCommentId, setBusyCommentId] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    getCategories()
+      .then((loadedCategories) => {
+        if (active) setCategories(loadedCategories);
+      })
+      .catch(() => {
+        // Product API category labels remain available as a fallback.
+      });
+    return () => { active = false; };
+  }, [i18n.resolvedLanguage]);
+
   useEffect(() => {
     let active = true;
     setProduct(null);
@@ -172,6 +188,9 @@ export function ProductDetailPage() {
   const locale = normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
   const dateLocale = locale === "uk" ? "uk-UA" : "en-US";
   const localizedProduct = product ? getLocalizedProduct(product, locale) : null;
+  const localizedCategoryNames = product
+    ? getLocalizedProductCategoryNames(product, categories, locale)
+    : [];
 
   const moveGallery = (direction: -1 | 1) => {
     if (gallery.length < 2) return;
@@ -211,7 +230,7 @@ export function ProductDetailPage() {
                 <div className="product-detail-image">
                   <span className="product-detail-category">
                     <i aria-hidden="true" />
-                    {(localizedProduct.category_names ?? []).join(" · ") || localizedProduct.category_name}
+                    {localizedCategoryNames.join(" · ") || localizedProduct.category_name}
                   </span>
                   {gallery[activeImageIndex]?.image_url ? (
                     <img src={gallery[activeImageIndex].image_url} alt={t("productDetail.photoAlt", { name: localizedProduct.name, index: activeImageIndex + 1 })} />

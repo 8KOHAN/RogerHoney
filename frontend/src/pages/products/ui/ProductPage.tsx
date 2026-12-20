@@ -114,7 +114,7 @@ export function ProductsPage() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, []);
+  }, [i18n.resolvedLanguage]);
 
   const matchingCategoryIds = useMemo(() => {
     if (selectedCategory === "all") return null;
@@ -236,7 +236,7 @@ export function ProductsPage() {
           <div className="catalog-grid" ref={productGridRef}>
             {
               pageProducts.map((product) => (
-                <ProductCard key={product.id} product={product} catalogPage={safeCurrentPage} />
+                <ProductCard key={product.id} product={product} categories={categories} catalogPage={safeCurrentPage} />
               ))
             }
           </div>
