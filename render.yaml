@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rogerhoney-8kohan
+    name: rogerhoney
     runtime: python
     region: frankfurt
     plan: free
