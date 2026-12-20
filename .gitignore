@@ -6,7 +6,6 @@ __pycache__/
 venv/
 .env
 staticfiles/
-media/
 
 # Node / React
 frontend/node_modules/
