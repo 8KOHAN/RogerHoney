@@ -1,3 +1,6 @@
+сайт - https://rogerhoney.onrender.com/
+апи - https://rogerhoney.onrender.com/api/docs/#/
+
 <img width="1919" height="1079" alt="Головна" src="https://github.com/user-attachments/assets/31cec0a6-7d31-4917-89d9-3fcba9f20b49" />
 
 <img width="1919" height="1020" alt="Про нас" src="https://github.com/user-attachments/assets/fcb9b00d-7bb7-44c3-a60a-a9bc64a6bd13" />
