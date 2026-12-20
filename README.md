@@ -96,7 +96,6 @@ REST API задокументований через OpenAPI та Swagger UI. У
 - **Мови й налаштування каталогу:** `/api/catalog-languages/`, `/api/catalog-settings/`
 - **Перевірка повноти перекладів:** `/api/catalog-translation-audit/`
 - **Звернення:** `/api/complaints/`
-- **Пасіки й публікації:** `/api/apiaries/`, `/api/news/`
 
 Для запитів, що змінюють дані, використовується сесійна авторизація Django та CSRF-токен. Мову відповіді API можна передати через заголовок `X-Language` (`uk` або `en`).
 
