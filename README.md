@@ -14,4 +14,4 @@
 
 <img width="1919" height="1079" alt="Снимок экрана 2026-12-20 211518" src="https://github.com/user-attachments/assets/2d102926-9219-4eb2-8bfe-3b7b261ccca6" />
 
-<img width="597" height="823" alt="Снимок экрана 2026-12-20 212057" src="https://github.com/user-attachments/assets/c156f763-b161-441f-938e-b5698b333eb5" />
+<img width="597" height="815" alt="Снимок экрана 2026-12-20 213135" src="https://github.com/user-attachments/assets/ba3e1a41-eb2a-44fe-972e-af50d183e5b6" />
