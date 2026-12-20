@@ -7,6 +7,7 @@ import { useAdminProducts } from "../../../features/admin-products/model/useAdmi
 import { ProductManagement } from "../../../features/admin-products/ui/ProductManagement";
 import { CommentManagement } from "../../../features/comments/ui/CommentManagement";
 import { ComplaintManagement } from "../../../features/admin-complaints/ui/ComplaintManagement";
+import { CatalogTranslationAudit } from "../../../features/catalog-translation-audit/ui/CatalogTranslationAudit";
 import "./AdminPage.css";
 
 export function AdminPage() {
@@ -46,6 +47,7 @@ export function AdminPage() {
   }
   if (tab === "comments") return <CommentManagement />;
   if (tab === "complaints") return <ComplaintManagement />;
+  if (tab === "translations") return <CatalogTranslationAudit />;
 
   return (
     <section className="admin-overview">

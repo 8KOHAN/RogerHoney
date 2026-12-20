@@ -22,6 +22,7 @@ type ProductFormProps = {
   isSaving: boolean;
   onCancel: () => void;
   onSave: (input: ProductInput, productId?: number) => Promise<unknown>;
+  initialLanguageCode?: string;
 };
 
 type VariantDraft = ProductVariantInput & { key: string };
@@ -95,7 +96,7 @@ function getInitialTranslations(
   return translations;
 }
 
-export function ProductForm({ product, categories, isSaving, onCancel, onSave }: ProductFormProps) {
+export function ProductForm({ product, categories, isSaving, onCancel, onSave, initialLanguageCode }: ProductFormProps) {
   const { t } = useTranslation();
   const catalogLanguages = useCatalogLanguages();
   const primaryLanguageCode = catalogLanguages.find((language) => language.is_default)?.code
@@ -139,7 +140,10 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
 
   useEffect(() => {
     setTranslations(getInitialTranslations(product, primaryLanguageCode));
-    setSelectedLanguage(primaryLanguageCode);
+    const requestedLanguageCode = initialLanguageCode && catalogLanguages.some((language) => language.code === initialLanguageCode)
+      ? initialLanguageCode
+      : primaryLanguageCode;
+    setSelectedLanguage(requestedLanguageCode);
     const initialCategory = product?.categories?.[0] ?? categories[0]?.id;
     setCategory(initialCategory === undefined ? "" : String(initialCategory));
     const currentVariants = product?.variants?.length
@@ -166,7 +170,13 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave }:
     setGallery(ensurePrimary(currentImages));
     setLocalError("");
     setDraggedImageKey(null);
-  }, [product, categories, primaryLanguageCode]);
+  }, [product, categories, primaryLanguageCode, initialLanguageCode]);
+
+  useEffect(() => {
+    if (initialLanguageCode && catalogLanguages.some((language) => language.code === initialLanguageCode)) {
+      setSelectedLanguage(initialLanguageCode);
+    }
+  }, [catalogLanguages, initialLanguageCode]);
 
   useEffect(() => () => {
     previewUrls.current.forEach((url) => URL.revokeObjectURL(url));

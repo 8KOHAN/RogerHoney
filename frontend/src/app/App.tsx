@@ -61,7 +61,7 @@ function ScrollToTop() {
   useEffect(() => {
     const navigationState = location.state as CatalogNavigationState | null;
     const catalogUrl = `${location.pathname}${location.search}${location.hash}`;
-    const hasSavedCatalogPosition = getSavedCatalogScroll(catalogUrl) !== null;
+    const hasSavedCatalogPosition = getSavedCatalogScroll(location.key, catalogUrl) !== null;
     const returningToCatalog = location.pathname === "/products/" && (
       navigationState?.restoreCatalogScroll === true ||
       (navigationType === "POP" && hasSavedCatalogPosition)

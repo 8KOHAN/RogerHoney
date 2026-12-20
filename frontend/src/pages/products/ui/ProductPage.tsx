@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import "./ProductPage.css";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import type { Product } from "../../../entities/product/model/types";
 import type { Category } from "../../../entities/category/model/types";
 import { getCategoryPath } from "../../../entities/category/lib/getCategoryPath";
@@ -13,26 +13,19 @@ import { PageCover } from "../../../shared/ui/page-cover/PageCover";
 import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
 import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 import { readableApiError } from "../../../shared/api/client";
+import { getSavedCatalogScroll, type CatalogNavigationState } from "../../../shared/lib/catalogNavigation";
 
 const DEFAULT_PRODUCTS_PER_PAGE = 12;
-const CATALOG_POSITION_PREFIX = "roger-honey-catalog-position:";
 
-type CatalogPosition = { scrollY: number; currentPage: number };
+type CatalogDataCache = {
+  products: Product[];
+  categories: Category[];
+  productsPerPage: number;
+};
 
-function readCatalogPosition(locationKey: string): CatalogPosition | null {
-  try {
-    const stored = window.sessionStorage.getItem(`${CATALOG_POSITION_PREFIX}${locationKey}`);
-    if (!stored) return null;
-    const value = JSON.parse(stored) as Partial<CatalogPosition>;
-    if (!Number.isFinite(value.scrollY) || !Number.isInteger(value.currentPage)) return null;
-    return {
-      scrollY: Math.max(0, value.scrollY as number),
-      currentPage: Math.max(1, value.currentPage as number),
-    };
-  } catch {
-    return null;
-  }
-}
+// Keep the catalog available while a product page is open so returning to it
+// does not wait for the API before restoring the previous scroll position.
+let catalogDataCache: CatalogDataCache | null = null;
 
 type PaginationItem = number | "leading-gap" | "trailing-gap";
 
@@ -46,15 +39,40 @@ function getPaginationItems(current: number, total: number): PaginationItem[] {
 export function ProductsPage() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
-  const [returnPosition] = useState(() => ({
-    locationKey: location.key,
-    position: readCatalogPosition(location.key),
-  }));
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const navigationType = useNavigationType();
+  const catalogUrl = `${location.pathname}${location.search}${location.hash}`;
+  const [returnPosition] = useState(() => {
+    const navigationState = location.state as CatalogNavigationState | null;
+    const savedPosition = getSavedCatalogScroll(location.key, catalogUrl);
+    const shouldRestorePosition = navigationState?.restoreCatalogScroll === true || navigationType === "POP";
+    const statePosition = navigationState?.restoreCatalogScroll === true &&
+      typeof navigationState.catalogScrollY === "number" &&
+      Number.isFinite(navigationState.catalogScrollY)
+      ? {
+          locationKey: navigationState.catalogLocationKey ?? location.key,
+          url: catalogUrl,
+          scrollY: Math.max(0, navigationState.catalogScrollY),
+          currentPage: typeof navigationState.catalogCurrentPage === "number" &&
+            Number.isInteger(navigationState.catalogCurrentPage) && navigationState.catalogCurrentPage > 0
+            ? navigationState.catalogCurrentPage
+            : 1,
+          updatedAt: Date.now(),
+        }
+      : null;
+
+    return {
+      url: catalogUrl,
+      position: shouldRestorePosition ? savedPosition ?? statePosition : null,
+    };
+  });
+  const initialCatalogData = catalogDataCache;
+  const [products, setProducts] = useState<Product[]>(() => initialCatalogData?.products ?? []);
+  const [categories, setCategories] = useState<Category[]>(() => initialCatalogData?.categories ?? []);
+  const [loading, setLoading] = useState(() => initialCatalogData === null);
   const [error, setError] = useState("");
-  const [productsPerPage, setProductsPerPage] = useState(DEFAULT_PRODUCTS_PER_PAGE);
+  const [productsPerPage, setProductsPerPage] = useState(
+    () => initialCatalogData?.productsPerPage ?? DEFAULT_PRODUCTS_PER_PAGE,
+  );
   const [currentPage, setCurrentPage] = useState(() => returnPosition.position?.currentPage ?? 1);
   const productGridRef = useRef<HTMLDivElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -74,13 +92,23 @@ export function ProductsPage() {
     ])
       .then(([loadedProducts, loadedCategories, catalogSettings]) => {
         if (!active) return;
+        const pageSize = Number(catalogSettings.products_per_page) || DEFAULT_PRODUCTS_PER_PAGE;
+        const normalizedPageSize = Math.max(1, Math.min(60, pageSize));
+
+        catalogDataCache = {
+          products: loadedProducts,
+          categories: loadedCategories,
+          productsPerPage: normalizedPageSize,
+        };
         setProducts(loadedProducts);
         setCategories(loadedCategories);
-        const pageSize = Number(catalogSettings.products_per_page) || DEFAULT_PRODUCTS_PER_PAGE;
-        setProductsPerPage(Math.max(1, Math.min(60, pageSize)));
+        setProductsPerPage(normalizedPageSize);
       })
       .catch((requestError: unknown) => {
-        if (active) setError(readableApiError(requestError));
+        // Keep cached data visible if a background refresh fails.
+        if (active && initialCatalogData === null) {
+          setError(readableApiError(requestError));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -118,20 +146,25 @@ export function ProductsPage() {
     setCurrentPage(1);
   }, [selectedCategory]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const savedPosition = returnPosition.position;
-    if (loading || !savedPosition || location.key !== returnPosition.locationKey) return;
-    const storageKey = `${CATALOG_POSITION_PREFIX}${returnPosition.locationKey}`;
-    try {
-      window.sessionStorage.removeItem(storageKey);
-    } catch {
-      // The saved position is optional; the catalog remains usable without session storage.
+    if (loading || !savedPosition) return;
+
+    // The global stylesheet enables smooth scrolling. Temporarily override it
+    // so history restoration happens synchronously, before the browser paints.
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.getPropertyValue("scroll-behavior");
+    const previousScrollBehaviorPriority = root.style.getPropertyPriority("scroll-behavior");
+
+    root.style.setProperty("scroll-behavior", "auto", "important");
+    window.scrollTo({ top: savedPosition.scrollY, left: 0, behavior: "auto" });
+
+    if (previousScrollBehavior) {
+      root.style.setProperty("scroll-behavior", previousScrollBehavior, previousScrollBehaviorPriority);
+    } else {
+      root.style.removeProperty("scroll-behavior");
     }
-    const frame = window.requestAnimationFrame(() => {
-      window.scrollTo({ top: savedPosition.scrollY, left: 0, behavior: "auto" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [loading, location.key, returnPosition]);
+  }, [loading, returnPosition]);
 
   const totalPages = Math.ceil(visibleProducts.length / productsPerPage);
   const safeCurrentPage = Math.min(currentPage, Math.max(1, totalPages));
@@ -148,7 +181,7 @@ export function ProductsPage() {
   return (
     <>
       <PageCover
-        className="products-cover"
+        className={`products-cover${returnPosition.position && loading ? " products-cover--restoring" : ""}`}
         number={t("catalog.coverNumber")}
         title={t("catalog.coverTitle")}
         emphasis={t("catalog.coverEmphasis")}

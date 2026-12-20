@@ -1,4 +1,9 @@
 /* Public product catalog layout. */
+
+/* Prevent the full-screen cover from flashing while a history return loads. */
+.products-cover--restoring {
+  visibility: hidden;
+}
 .catalog-section {
   position: relative;
   background: var(--color-bg);

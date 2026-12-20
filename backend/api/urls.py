@@ -8,6 +8,7 @@ from .views import (
     ArticleViewSet,
     CommentPermissionUserViewSet,
 )
+from catalog.translation_audit import CatalogTranslationAuditView
 from complaints.views import ComplaintViewSet
 from catalog.views import (
     CatalogLanguageViewSet,
@@ -27,4 +28,11 @@ router.register("apiaries", ApiaryViewSet, basename="apiary")
 router.register("news", ArticleViewSet, basename="article")
 router.register("complaints", ComplaintViewSet, basename="complaint")
 
-urlpatterns = [path("catalog-settings/", CatalogSettingsView.as_view(), name="catalog-settings")] + router.urls
+urlpatterns = [
+    path("catalog-settings/", CatalogSettingsView.as_view(), name="catalog-settings"),
+    path(
+        "catalog-translation-audit/",
+        CatalogTranslationAuditView.as_view(),
+        name="catalog-translation-audit",
+    ),
+] + router.urls

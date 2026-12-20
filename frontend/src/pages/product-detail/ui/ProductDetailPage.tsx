@@ -2,7 +2,7 @@ import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
 import "./ProductDetailPage.css";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import type { Product, ProductComment, ProductImage, ProductVariant } from "../../../entities/product/model/types";
 import { getProduct } from "../../../entities/product/api/productsApi";
 import { formatPrice } from "../../../entities/product/lib/formatPrice";
@@ -19,6 +19,7 @@ import {
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
 import { EmptyState } from "../../../shared/ui/feedback/EmptyState";
 import type { FormEvent } from "react";
+import { isCatalogPath, type CatalogNavigationState } from "../../../shared/lib/catalogNavigation";
 
 function formatAmount(value: string, language: string): string {
   const amount = Number(value);
@@ -43,6 +44,11 @@ function getAvailableVariants(product: Product): ProductVariant[] {
 export function ProductDetailPage() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const location = useLocation();
+  const navigationState = location.state as CatalogNavigationState | null;
+  const requestedCatalogReturn = navigationState?.catalogReturnTo;
+  const hasCatalogReturn = Boolean(requestedCatalogReturn && isCatalogPath(requestedCatalogReturn));
+  const catalogReturnTo = hasCatalogReturn ? requestedCatalogReturn as string : "/products/";
   const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
@@ -184,7 +190,13 @@ export function ProductDetailPage() {
               <div className="product-detail-title-row">
                 <Link
                   className="product-detail-title-back"
-                  to="/products/"
+                  to={catalogReturnTo}
+                  state={hasCatalogReturn ? {
+                    restoreCatalogScroll: true,
+                    catalogLocationKey: navigationState?.catalogLocationKey,
+                    catalogScrollY: navigationState?.catalogScrollY,
+                    catalogCurrentPage: navigationState?.catalogCurrentPage,
+                  } : undefined}
                   aria-label={t("common.toCatalog")}
                   title={t("common.toCatalog")}
                 >

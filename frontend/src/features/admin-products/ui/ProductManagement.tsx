@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Category } from "../../../entities/category/model/types";
 import type { Product } from "../../../entities/product/model/types";
@@ -27,8 +28,11 @@ type ProductManagementProps = {
 export function ProductManagement(props: ProductManagementProps) {
   const { t, i18n } = useTranslation();
   const { products, categories, isLoading, isSaving, error, onClearError, onSave, onDelete } = props;
+  const [searchParams, setSearchParams] = useSearchParams();
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [initialLanguageCode, setInitialLanguageCode] = useState<string | undefined>();
+  const [focusNotice, setFocusNotice] = useState("");
   const [search, setSearch] = useState("");
   const [productsPerPage, setProductsPerPage] = useState(12);
   const [savedProductsPerPage, setSavedProductsPerPage] = useState(12);
@@ -82,8 +86,41 @@ export function ProductManagement(props: ProductManagementProps) {
     );
   }, [products, search, i18n.resolvedLanguage]);
 
-  const startCreate = () => { setEditingProduct(null); setFormOpen(true); onClearError(); };
-  const startEdit = (product: Product) => { setEditingProduct(product); setFormOpen(true); onClearError(); };
+  const startCreate = () => {
+    setEditingProduct(null);
+    setInitialLanguageCode(undefined);
+    setFocusNotice("");
+    setFormOpen(true);
+    onClearError();
+  };
+  const startEdit = (product: Product, languageCode?: string) => {
+    setEditingProduct(product);
+    setInitialLanguageCode(languageCode);
+    setFocusNotice("");
+    setFormOpen(true);
+    onClearError();
+  };
+
+  useEffect(() => {
+    const focusProduct = searchParams.get("focusProduct");
+    if (!focusProduct || isLoading) return;
+
+    const productId = Number(focusProduct);
+    const languageCode = searchParams.get("language") ?? undefined;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("focusProduct");
+    nextParams.delete("focusCategory");
+    nextParams.delete("language");
+    setSearchParams(nextParams, { replace: true });
+
+    if (!Number.isSafeInteger(productId) || productId <= 0) return;
+    const product = products.find((item) => item.id === productId);
+    if (product) {
+      startEdit(product, languageCode);
+    } else {
+      setFocusNotice(t("adminCatalogTranslationAudit.focusTargetMissing"));
+    }
+  }, [isLoading, products, searchParams, setSearchParams, t]);
   const deleteProduct = async (product: Product) => {
     if (!window.confirm(t("adminProducts.removeConfirm", { name: product.name }))) return;
     try { await onDelete(product.id); } catch { /* The hook displays the API error above the table. */ }
@@ -99,6 +136,7 @@ export function ProductManagement(props: ProductManagementProps) {
         </div>
         <button type="button" className="admin-button admin-button--primary" onClick={startCreate}>＋ {t("adminProducts.add")}</button>
       </div>
+      {focusNotice && <div className="admin-notice" role="status">{focusNotice}</div>}
       {
         error && (
           <div className="admin-alert" role="alert">{error}</div>
@@ -113,6 +151,7 @@ export function ProductManagement(props: ProductManagementProps) {
         formOpen ?
           <ProductForm
             product={editingProduct}
+            initialLanguageCode={initialLanguageCode}
             categories={categories}
             isSaving={isSaving}
             onCancel={() => setFormOpen(false)}

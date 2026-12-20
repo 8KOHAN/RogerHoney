@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Category, CategoryInput, CategoryTranslationInput } from "../../../entities/category/model/types";
 import { useCatalogLanguages } from "../../../entities/catalog/model/useCatalogLanguages";
@@ -17,6 +18,7 @@ type Props = {
 
 export function CategoryManagement({ categories, isLoading, isSaving, error, onClearError, onSave, onDelete }: Props) {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const catalogLanguages = useCatalogLanguages();
   const primaryLanguageCode = catalogLanguages.find((language) => language.is_default)?.code
     ?? catalogLanguages.find((language) => language.code === "uk")?.code
@@ -25,9 +27,11 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
   const [formOpen, setFormOpen] = useState(false);
   const [translations, setTranslations] = useState<Record<string, { name?: string }>>({ uk: { name: "" } });
   const [selectedLanguage, setSelectedLanguage] = useState("uk");
+  const [initialLanguageCode, setInitialLanguageCode] = useState<string | undefined>();
   const [slug, setSlug] = useState("");
   const [parent, setParent] = useState("null");
   const [formError, setFormError] = useState("");
+  const [focusNotice, setFocusNotice] = useState("");
 
   const updateTranslation = (languageCode: string, value: string) => {
     setTranslations((current) => ({
@@ -39,7 +43,7 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
   const getTranslationStatus = (languageCode: string): TranslationCompletionStatus =>
     translations[languageCode]?.name?.trim() ? "complete" : "empty";
 
-  const openForm = (category: Category | null) => {
+  const openForm = useCallback((category: Category | null, requestedLanguageCode?: string) => {
     const initialTranslations: Record<string, { name?: string }> = Object.fromEntries(
       (category?.translations ?? []).map((translation) => [
         translation.language,
@@ -53,13 +57,38 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
     };
     setEditing(category);
     setTranslations(initialTranslations);
-    setSelectedLanguage(primaryLanguageCode);
+    setInitialLanguageCode(requestedLanguageCode);
+    setSelectedLanguage(catalogLanguages.some((language) => language.code === requestedLanguageCode)
+      ? requestedLanguageCode ?? primaryLanguageCode
+      : primaryLanguageCode);
     setSlug(category?.slug ?? "");
     setParent(category?.parent == null ? "null" : String(category.parent));
     setFormError("");
+    setFocusNotice("");
     setFormOpen(true);
     onClearError();
-  };
+  }, [catalogLanguages, onClearError, primaryLanguageCode]);
+
+  useEffect(() => {
+    const focusCategory = searchParams.get("focusCategory");
+    if (!focusCategory || isLoading) return;
+
+    const categoryId = Number(focusCategory);
+    const languageCode = searchParams.get("language") ?? undefined;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("focusProduct");
+    nextParams.delete("focusCategory");
+    nextParams.delete("language");
+    setSearchParams(nextParams, { replace: true });
+
+    if (!Number.isSafeInteger(categoryId) || categoryId <= 0) return;
+    const category = categories.find((item) => item.id === categoryId);
+    if (category) {
+      openForm(category, languageCode);
+    } else {
+      setFocusNotice(t("adminCatalogTranslationAudit.focusTargetMissing"));
+    }
+  }, [categories, isLoading, openForm, searchParams, setSearchParams, t]);
 
   useEffect(() => {
     if (!formOpen) return;
@@ -76,10 +105,13 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
         },
       };
     });
-    setSelectedLanguage((current) => catalogLanguages.some((language) => language.code === current)
-      ? current
-      : primaryLanguageCode);
-  }, [catalogLanguages, editing, formOpen, primaryLanguageCode]);
+    setSelectedLanguage((current) => {
+      if (initialLanguageCode && catalogLanguages.some((language) => language.code === initialLanguageCode)) {
+        return initialLanguageCode;
+      }
+      return catalogLanguages.some((language) => language.code === current) ? current : primaryLanguageCode;
+    });
+  }, [catalogLanguages, editing, formOpen, initialLanguageCode, primaryLanguageCode]);
 
   const closeForm = () => {
     setFormOpen(false);
@@ -151,6 +183,7 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
           ＋ {t("adminCategories.add")}
         </button>
       </div>
+      {focusNotice && <div className="admin-notice" role="status">{focusNotice}</div>}
       {
         error && (
           <div className="admin-alert" role="alert">{error}</div>
