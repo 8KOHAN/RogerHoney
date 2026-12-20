@@ -148,3 +148,12 @@
     padding-inline: 7px;
   }
 }
+
+/* Keep the product cover heading fully visible on narrow screens. */
+@media (max-width: 680px) {
+  .products-cover .page-cover-content h1 {
+    max-width: 100%;
+    font-size: clamp(40px, 10.5vw, 64px);
+    line-height: 1.04;
+  }
+}
