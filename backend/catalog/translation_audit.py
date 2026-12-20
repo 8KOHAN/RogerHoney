@@ -2,6 +2,8 @@
 
 from django.conf import settings
 from django.db.models import Q
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -40,6 +42,70 @@ class CatalogTranslationAuditView(APIView):
 
     permission_classes = (IsAuthenticated, IsAdminRole)
 
+    @extend_schema(
+        summary="Audit catalog translation completeness",
+        responses={
+            200: inline_serializer(
+                name="CatalogTranslationAuditResponse",
+                fields={
+                    "summary": inline_serializer(
+                        name="CatalogTranslationAuditSummary",
+                        fields={
+                            "products_count": serializers.IntegerField(),
+                            "categories_count": serializers.IntegerField(),
+                            "languages_count": serializers.IntegerField(),
+                            "checked_translations": serializers.IntegerField(),
+                            "incomplete_translations": serializers.IntegerField(),
+                            "required_fields": serializers.IntegerField(),
+                            "missing_fields": serializers.IntegerField(),
+                            "missing_product_names": serializers.IntegerField(),
+                            "missing_product_descriptions": serializers.IntegerField(),
+                            "missing_category_names": serializers.IntegerField(),
+                            "completion_percentage": serializers.IntegerField(),
+                        },
+                    ),
+                    "languages": inline_serializer(
+                        name="CatalogTranslationLanguageSummary",
+                        many=True,
+                        fields={
+                            "code": serializers.CharField(),
+                            "name": serializers.CharField(),
+                            "native_name": serializers.CharField(),
+                            "is_active": serializers.BooleanField(),
+                            "is_default": serializers.BooleanField(),
+                            "products_count": serializers.IntegerField(),
+                            "categories_count": serializers.IntegerField(),
+                            "required_fields": serializers.IntegerField(),
+                            "missing_fields": serializers.IntegerField(),
+                            "missing_product_names": serializers.IntegerField(),
+                            "missing_product_descriptions": serializers.IntegerField(),
+                            "missing_category_names": serializers.IntegerField(),
+                            "incomplete_translations": serializers.IntegerField(),
+                            "completion_percentage": serializers.IntegerField(),
+                        },
+                    ),
+                    "items": inline_serializer(
+                        name="CatalogTranslationAuditItem",
+                        many=True,
+                        fields={
+                            "id": serializers.CharField(),
+                            "entity_type": serializers.ChoiceField(choices=("product", "category")),
+                            "entity_id": serializers.IntegerField(),
+                            "entity_name": serializers.CharField(),
+                            "slug": serializers.CharField(allow_null=True),
+                            "language_code": serializers.CharField(),
+                            "language_name": serializers.CharField(),
+                            "language_native_name": serializers.CharField(),
+                            "translation_exists": serializers.BooleanField(),
+                            "missing_fields": serializers.ListField(child=serializers.CharField()),
+                        },
+                    ),
+                },
+            ),
+            401: OpenApiResponse(description="Authentication is required."),
+            403: OpenApiResponse(description="Administrator access is required."),
+        },
+    )
     def get(self, request):
         default_language_code = normalize_language_code(
             getattr(settings, "CATALOG_DEFAULT_LANGUAGE", "uk")

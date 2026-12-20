@@ -5,7 +5,8 @@ from django.db import IntegrityError, transaction
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
-from rest_framework import status
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import serializers, status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -35,6 +36,15 @@ def validation_error_response(detail, serializer):
 class CsrfTokenView(CsrfProtectedAPIView):
     """Return a CSRF token and set its cookie on the response."""
 
+    @extend_schema(
+        summary="Get a CSRF token",
+        responses={
+            200: inline_serializer(
+                name="CsrfTokenResponse",
+                fields={"csrfToken": serializers.CharField()},
+            ),
+        },
+    )
     def get(self, request):
         return Response({"csrfToken": get_token(request._request)})
 
@@ -42,6 +52,18 @@ class CsrfTokenView(CsrfProtectedAPIView):
 class RegisterView(CsrfProtectedAPIView):
     """Register a regular user and create an authenticated session."""
 
+    @extend_schema(
+        summary="Register a regular user account",
+        request=RegisterSerializer,
+        responses={
+            201: inline_serializer(
+                name="RegisterResponse",
+                fields={"user": UserSerializer()},
+            ),
+            400: OpenApiResponse(description="The registration data is invalid."),
+            409: OpenApiResponse(description="The username or email is already in use."),
+        },
+    )
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         if not serializer.is_valid():
@@ -64,6 +86,18 @@ class RegisterView(CsrfProtectedAPIView):
 class LoginView(CsrfProtectedAPIView):
     """Create a session for a user authenticated by username or email."""
 
+    @extend_schema(
+        summary="Sign in and create a session",
+        request=LoginSerializer,
+        responses={
+            200: inline_serializer(
+                name="LoginResponse",
+                fields={"user": UserSerializer()},
+            ),
+            400: OpenApiResponse(description="The login request is invalid."),
+            401: OpenApiResponse(description="The credentials are invalid."),
+        },
+    )
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         if not serializer.is_valid():
@@ -81,6 +115,16 @@ class LoginView(CsrfProtectedAPIView):
 class LogoutView(CsrfProtectedAPIView):
     """End the current session."""
 
+    @extend_schema(
+        summary="Sign out and end the current session",
+        responses={
+            200: inline_serializer(
+                name="LogoutResponse",
+                fields={"detail": serializers.CharField()},
+            ),
+            401: OpenApiResponse(description="There is no active authenticated session."),
+        },
+    )
     def post(self, request):
         if not request.user.is_authenticated:
             return Response(
@@ -97,6 +141,16 @@ class LogoutView(CsrfProtectedAPIView):
 class CurrentUserView(CsrfProtectedAPIView):
     """Read and update the profile of the currently authenticated user."""
 
+    @extend_schema(
+        summary="Get the current user's profile",
+        responses={
+            200: inline_serializer(
+                name="CurrentUserResponse",
+                fields={"user": UserSerializer()},
+            ),
+            401: OpenApiResponse(description="Authentication is required."),
+        },
+    )
     def get(self, request):
         if not request.user.is_authenticated:
             return Response(
@@ -105,6 +159,19 @@ class CurrentUserView(CsrfProtectedAPIView):
             )
         return Response({"user": UserSerializer(request.user).data})
 
+    @extend_schema(
+        summary="Update the current user's profile",
+        request=ProfileSerializer,
+        responses={
+            200: inline_serializer(
+                name="CurrentUserUpdateResponse",
+                fields={"user": UserSerializer()},
+            ),
+            400: OpenApiResponse(description="The profile data is invalid."),
+            401: OpenApiResponse(description="Authentication is required."),
+            409: OpenApiResponse(description="The email address is already in use."),
+        },
+    )
     def patch(self, request):
         if not request.user.is_authenticated:
             return Response(

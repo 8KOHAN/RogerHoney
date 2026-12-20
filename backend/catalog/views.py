@@ -3,7 +3,8 @@
 from django.conf import settings
 from django.db.models.deletion import ProtectedError
 from django.utils.translation import gettext as _
-from rest_framework import mixins, status, viewsets
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -280,10 +281,28 @@ class CatalogSettingsView(APIView):
             return [AllowAny()]
         return [IsAdminRole()]
 
+    @extend_schema(
+        summary="Get public catalog settings",
+        responses=CatalogSettingsSerializer,
+    )
     def get(self, request):
         catalog_settings = CatalogSettings.get_solo()
         return Response(CatalogSettingsSerializer(catalog_settings).data)
 
+    @extend_schema(
+        summary="Update catalog settings",
+        request=inline_serializer(
+            name="CatalogSettingsUpdateRequest",
+            fields={
+                "products_per_page": serializers.IntegerField(
+                    min_value=1,
+                    max_value=60,
+                    required=False,
+                ),
+            },
+        ),
+        responses=CatalogSettingsSerializer,
+    )
     def patch(self, request):
         catalog_settings = CatalogSettings.get_solo()
         serializer = CatalogSettingsSerializer(catalog_settings, data=request.data, partial=True)

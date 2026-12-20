@@ -431,6 +431,8 @@
     "addProductDescription": "Name, price, category, and photos",
     "createCategory": "Create a category",
     "createCategoryDescription": "Organize the product catalog",
+    "reviewTranslations": "Review translations",
+    "reviewTranslationsDescription": "Check product and category translations for each language.",
     "moderateComments": "Moderate comments",
     "moderateCommentsDescription": "Edit, delete, and manage access",
     "workPrinciple": "HOW IT WORKS",

@@ -1,0 +1,3021 @@
+openapi: 3.0.3
+info:
+  title: ROGER HONEY API
+  version: 1.0.0
+  description: |-
+    OpenAPI documentation for the ROGER HONEY backend.
+
+    Authentication uses Django sessions. Before sending an unsafe request, call GET /api/auth/csrf/ to initialize the CSRF cookie, then sign in through POST /api/auth/login/. The Swagger UI adds the CSRF header automatically when the cookie is present.
+
+    Set the optional X-Language header to en or uk to select the response language.
+paths:
+  /api/apiaries/:
+    get:
+      operationId: api_apiaries_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Apiary'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/apiaries/{id}/:
+    get:
+      operationId: api_apiaries_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Пасіка.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Apiary'
+          description: ''
+  /api/auth/csrf/:
+    get:
+      operationId: api_auth_csrf_retrieve
+      description: Return a CSRF token and set its cookie on the response.
+      summary: Get a CSRF token
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfTokenResponse'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/auth/login/:
+    post:
+      operationId: api_auth_login_create
+      description: Create a session for a user authenticated by username or email.
+      summary: Sign in and create a session
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+        '400':
+          description: The login request is invalid.
+        '401':
+          description: The credentials are invalid.
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/auth/logout/:
+    post:
+      operationId: api_auth_logout_create
+      description: End the current session.
+      summary: Sign out and end the current session
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: ''
+        '401':
+          description: There is no active authenticated session.
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/auth/me/:
+    get:
+      operationId: api_auth_me_retrieve
+      description: Read and update the profile of the currently authenticated user.
+      summary: Get the current user's profile
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUserResponse'
+          description: ''
+        '401':
+          description: Authentication is required.
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+    patch:
+      operationId: api_auth_me_partial_update
+      description: Read and update the profile of the currently authenticated user.
+      summary: Update the current user's profile
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUserUpdateResponse'
+          description: ''
+        '400':
+          description: The profile data is invalid.
+        '401':
+          description: Authentication is required.
+        '409':
+          description: The email address is already in use.
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/auth/register/:
+    post:
+      operationId: api_auth_register_create
+      description: Register a regular user and create an authenticated session.
+      summary: Register a regular user account
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+          description: ''
+        '400':
+          description: The registration data is invalid.
+        '409':
+          description: The username or email is already in use.
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/catalog-languages/:
+    get:
+      operationId: api_catalog_languages_list
+      description: Expose supported catalog languages; only administrators may manage
+        them.
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CatalogLanguage'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+    post:
+      operationId: api_catalog_languages_create
+      description: Expose supported catalog languages; only administrators may manage
+        them.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogLanguageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CatalogLanguageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CatalogLanguageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogLanguage'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/catalog-languages/{id}/:
+    get:
+      operationId: api_catalog_languages_retrieve
+      description: Expose supported catalog languages; only administrators may manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мова каталогу.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogLanguage'
+          description: ''
+    put:
+      operationId: api_catalog_languages_update
+      description: Expose supported catalog languages; only administrators may manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мова каталогу.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogLanguageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CatalogLanguageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CatalogLanguageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogLanguage'
+          description: ''
+    patch:
+      operationId: api_catalog_languages_partial_update
+      description: Expose supported catalog languages; only administrators may manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мова каталогу.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalogLanguageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalogLanguageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalogLanguageRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogLanguage'
+          description: ''
+    delete:
+      operationId: api_catalog_languages_destroy
+      description: Expose supported catalog languages; only administrators may manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Мова каталогу.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/catalog-settings/:
+    get:
+      operationId: api_catalog_settings_retrieve
+      description: Public read access; only administrators can change catalog pagination.
+      summary: Get public catalog settings
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogSettings'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+    patch:
+      operationId: api_catalog_settings_partial_update
+      description: Public read access; only administrators can change catalog pagination.
+      summary: Update catalog settings
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalogSettingsUpdateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalogSettingsUpdateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCatalogSettingsUpdateRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogSettings'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/catalog-translation-audit/:
+    get:
+      operationId: api_catalog_translation_audit_retrieve
+      description: Return missing product/category content translations to administrators.
+      summary: Audit catalog translation completeness
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogTranslationAuditResponse'
+          description: ''
+        '401':
+          description: Authentication is required.
+        '403':
+          description: Administrator access is required.
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/categories/:
+    get:
+      operationId: api_categories_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+    post:
+      operationId: api_categories_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryManagementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryManagementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryManagementRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryManagement'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/categories/{id}/:
+    get:
+      operationId: api_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категорія.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    put:
+      operationId: api_categories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категорія.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryManagementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryManagementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryManagementRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryManagement'
+          description: ''
+    patch:
+      operationId: api_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категорія.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryManagementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryManagementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryManagementRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryManagement'
+          description: ''
+    delete:
+      operationId: api_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категорія.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/categories/{id}/translations/{language_code}/:
+    delete:
+      operationId: api_categories_translations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категорія.
+        required: true
+      - in: path
+        name: language_code
+        schema:
+          type: string
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/comment-users/:
+    get:
+      operationId: api_comment_users_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommentPermissionUser'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/comment-users/{id}/comment-permission/:
+    patch:
+      operationId: api_comment_users_comment_permission_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Користувач.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentPermissionUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentPermissionUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommentPermissionUserRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentPermissionUser'
+          description: ''
+  /api/comments/:
+    get:
+      operationId: api_comments_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductComment'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/comments/{id}/:
+    put:
+      operationId: api_comments_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Коментар до товару.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductCommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductCommentRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductComment'
+          description: ''
+    patch:
+      operationId: api_comments_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Коментар до товару.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductCommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductCommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductCommentRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductComment'
+          description: ''
+    delete:
+      operationId: api_comments_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Коментар до товару.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/complaints/:
+    get:
+      operationId: api_complaints_list
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Complaint'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+    post:
+      operationId: api_complaints_create
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/complaints/{id}/:
+    get:
+      operationId: api_complaints_retrieve
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+    delete:
+      operationId: api_complaints_destroy
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/complaints/{id}/delete/:
+    post:
+      operationId: api_complaints_delete_create
+      description: Keep the POST delete endpoint used by the existing admin UI.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/complaints/{id}/replies/:
+    get:
+      operationId: api_complaints_replies_retrieve
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintReply'
+          description: ''
+    post:
+      operationId: api_complaints_replies_create
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintReply'
+          description: ''
+  /api/complaints/{id}/replies/{reply_id}/retry-email/:
+    post:
+      operationId: api_complaints_replies_retry_email_create
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - in: path
+        name: reply_id
+        schema:
+          type: string
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintReplyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintReply'
+          description: ''
+  /api/complaints/{id}/status/:
+    patch:
+      operationId: api_complaints_status_partial_update
+      description: Allow customers to submit requests and administrators to manage
+        them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Скарга.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedComplaintStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedComplaintStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedComplaintStatusRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintStatus'
+          description: ''
+  /api/news/:
+    get:
+      operationId: api_news_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/news/{slug}/:
+    get:
+      operationId: api_news_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: URL-код
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+          description: ''
+  /api/products/:
+    get:
+      operationId: api_products_list
+      description: Public catalog reads and administrator-only catalog management.
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+    post:
+      operationId: api_products_create
+      description: Public catalog reads and administrator-only catalog management.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductManagementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductManagementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductManagementRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductManagement'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+  /api/products/{id}/:
+    get:
+      operationId: api_products_retrieve
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    put:
+      operationId: api_products_update
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductManagementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductManagementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductManagementRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductManagement'
+          description: ''
+    patch:
+      operationId: api_products_partial_update
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductManagementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductManagementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductManagementRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductManagement'
+          description: ''
+    delete:
+      operationId: api_products_destroy
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/products/{id}/comments/:
+    get:
+      operationId: api_products_comments_retrieve
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    post:
+      operationId: api_products_comments_create
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/products/{id}/translations/{language_code}/:
+    delete:
+      operationId: api_products_translations_destroy
+      description: Public catalog reads and administrator-only catalog management.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар.
+        required: true
+      - in: path
+        name: language_code
+        schema:
+          type: string
+        required: true
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /health/:
+    get:
+      operationId: health_retrieve
+      description: Report whether the API process is responding.
+      summary: Check API health
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+          description: ''
+      parameters:
+      - name: X-Language
+        in: header
+        required: false
+        description: Language for localized API responses.
+        schema:
+          type: string
+          enum:
+          - en
+          - uk
+          default: en
+components:
+  schemas:
+    Apiary:
+      type: object
+      description: ModelSerializer with JSON-backed default validation errors.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Назва
+          maxLength: 120
+        location:
+          type: string
+          title: Розташування
+          maxLength: 180
+        description:
+          type: string
+          title: Опис
+        hive_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Кількість вуликів
+        established_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: Рік заснування
+      required:
+      - description
+      - id
+      - location
+      - name
+    Article:
+      type: object
+      description: ModelSerializer with JSON-backed default validation errors.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Заголовок
+          maxLength: 180
+        slug:
+          type: string
+          title: URL-код
+          maxLength: 180
+          pattern: ^[-a-zA-Z0-9_]+$
+        excerpt:
+          type: string
+          title: Короткий опис
+          maxLength: 280
+        content:
+          type: string
+          title: Текст
+      required:
+      - content
+      - excerpt
+      - id
+      - slug
+      - title
+    AvatarBackgroundEnum:
+      enum:
+      - honey
+      - forest
+      - ocean
+      - plum
+      - rose
+      - slate
+      type: string
+      description: |-
+        * `honey` - Медовий
+        * `forest` - Лісовий
+        * `ocean` - Морський
+        * `plum` - Сливовий
+        * `rose` - Рожевий
+        * `slate` - Графітовий
+    CatalogLanguage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 35
+        name:
+          type: string
+          title: Назва мови
+          maxLength: 80
+        native_name:
+          type: string
+          title: Назва рідною мовою
+          maxLength: 80
+        is_active:
+          type: boolean
+          title: Активна
+        is_default:
+          type: string
+          readOnly: true
+        is_required:
+          type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Створено
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Оновлено
+      required:
+      - code
+      - created_at
+      - id
+      - is_default
+      - is_required
+      - name
+      - native_name
+      - updated_at
+    CatalogLanguageRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 35
+        name:
+          type: string
+          minLength: 1
+          title: Назва мови
+          maxLength: 80
+        native_name:
+          type: string
+          minLength: 1
+          title: Назва рідною мовою
+          maxLength: 80
+        is_active:
+          type: boolean
+          title: Активна
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - code
+      - name
+      - native_name
+    CatalogSettings:
+      type: object
+      properties:
+        products_per_page:
+          type: integer
+          maximum: 60
+          minimum: 1
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Оновлено
+      required:
+      - products_per_page
+      - updated_at
+    CatalogTranslationAuditItem:
+      type: object
+      properties:
+        id:
+          type: string
+        entity_type:
+          $ref: '#/components/schemas/EntityTypeEnum'
+        entity_id:
+          type: integer
+        entity_name:
+          type: string
+        slug:
+          type: string
+          nullable: true
+        language_code:
+          type: string
+        language_name:
+          type: string
+        language_native_name:
+          type: string
+        translation_exists:
+          type: boolean
+        missing_fields:
+          type: array
+          items:
+            type: string
+      required:
+      - entity_id
+      - entity_name
+      - entity_type
+      - id
+      - language_code
+      - language_name
+      - language_native_name
+      - missing_fields
+      - slug
+      - translation_exists
+    CatalogTranslationAuditResponse:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/CatalogTranslationAuditSummary'
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogTranslationLanguageSummary'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogTranslationAuditItem'
+      required:
+      - items
+      - languages
+      - summary
+    CatalogTranslationAuditSummary:
+      type: object
+      properties:
+        products_count:
+          type: integer
+        categories_count:
+          type: integer
+        languages_count:
+          type: integer
+        checked_translations:
+          type: integer
+        incomplete_translations:
+          type: integer
+        required_fields:
+          type: integer
+        missing_fields:
+          type: integer
+        missing_product_names:
+          type: integer
+        missing_product_descriptions:
+          type: integer
+        missing_category_names:
+          type: integer
+        completion_percentage:
+          type: integer
+      required:
+      - categories_count
+      - checked_translations
+      - completion_percentage
+      - incomplete_translations
+      - languages_count
+      - missing_category_names
+      - missing_fields
+      - missing_product_descriptions
+      - missing_product_names
+      - products_count
+      - required_fields
+    CatalogTranslationLanguageSummary:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        native_name:
+          type: string
+        is_active:
+          type: boolean
+        is_default:
+          type: boolean
+        products_count:
+          type: integer
+        categories_count:
+          type: integer
+        required_fields:
+          type: integer
+        missing_fields:
+          type: integer
+        missing_product_names:
+          type: integer
+        missing_product_descriptions:
+          type: integer
+        missing_category_names:
+          type: integer
+        incomplete_translations:
+          type: integer
+        completion_percentage:
+          type: integer
+      required:
+      - categories_count
+      - code
+      - completion_percentage
+      - incomplete_translations
+      - is_active
+      - is_default
+      - missing_category_names
+      - missing_fields
+      - missing_product_descriptions
+      - missing_product_names
+      - name
+      - native_name
+      - products_count
+      - required_fields
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          title: URL-код
+          pattern: ^[-a-zA-Z0-9_]+$
+        parent:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - name
+      - parent
+      - slug
+    CategoryManagement:
+      type: object
+      description: Keep stable top-level API fields while returning the requested
+        translation.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          oneOf:
+          - type: string
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: integer
+          nullable: true
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryTranslation'
+      required:
+      - id
+    CategoryManagementRequest:
+      type: object
+      description: Keep stable top-level API fields while returning the requested
+        translation.
+      properties:
+        name:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 100
+        slug:
+          oneOf:
+          - type: string
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: integer
+          nullable: true
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryTranslationRequest'
+    CategoryTranslation:
+      type: object
+      properties:
+        language:
+          type: string
+          title: Код мови
+        name:
+          type: string
+          maxLength: 100
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Оновлено
+      required:
+      - language
+      - updated_at
+    CategoryTranslationRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          minLength: 1
+          title: Код мови
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        delete:
+          type: boolean
+          writeOnly: true
+      required:
+      - language
+    CommentPermissionUser:
+      type: object
+      description: ModelSerializer with JSON-backed default validation errors.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        display_name:
+          type: string
+          readOnly: true
+        can_comment:
+          type: boolean
+          title: Може коментувати
+      required:
+      - display_name
+      - id
+      - username
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          title: Ім'я
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          title: Електронна пошта
+          maxLength: 254
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 32
+        topic:
+          allOf:
+          - $ref: '#/components/schemas/TopicEnum'
+          title: Тема
+        topic_display:
+          type: string
+          readOnly: true
+        order_number:
+          type: string
+          title: Номер замовлення
+          maxLength: 64
+        message:
+          type: string
+          title: Опис звернення
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Створено
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Оновлено
+        replies_count:
+          type: integer
+          readOnly: true
+        last_reply_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - email
+      - full_name
+      - id
+      - last_reply_at
+      - message
+      - replies_count
+      - status
+      - status_display
+      - topic_display
+      - updated_at
+    ComplaintReply:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        message:
+          type: string
+          maxLength: 5000
+          minLength: 2
+        author_name:
+          type: string
+          readOnly: true
+        email_status:
+          allOf:
+          - $ref: '#/components/schemas/EmailStatusEnum'
+          readOnly: true
+          title: Статус електронної пошти
+        email_error:
+          type: string
+          readOnly: true
+          title: Помилка електронної пошти
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Створено
+      required:
+      - author_name
+      - created_at
+      - email_error
+      - email_status
+      - id
+      - message
+    ComplaintReplyRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 2
+          maxLength: 5000
+      required:
+      - message
+    ComplaintRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          title: Ім'я
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Електронна пошта
+          maxLength: 254
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 32
+        topic:
+          allOf:
+          - $ref: '#/components/schemas/TopicEnum'
+          title: Тема
+        order_number:
+          type: string
+          title: Номер замовлення
+          maxLength: 64
+        message:
+          type: string
+          minLength: 1
+          title: Опис звернення
+      required:
+      - email
+      - full_name
+      - message
+    ComplaintStatus:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          title: Статус
+    CsrfTokenResponse:
+      type: object
+      properties:
+        csrfToken:
+          type: string
+      required:
+      - csrfToken
+    CurrentUserResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - user
+    CurrentUserUpdateResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - user
+    EmailStatusEnum:
+      enum:
+      - pending
+      - sent
+      - failed
+      type: string
+      description: |-
+        * `pending` - Очікує надсилання
+        * `sent` - Надіслано
+        * `failed` - Помилка надсилання
+    EntityTypeEnum:
+      enum:
+      - product
+      - category
+      type: string
+      description: |-
+        * `product` - product
+        * `category` - category
+    HealthCheckResponse:
+      type: object
+      properties:
+        service:
+          type: string
+        status:
+          type: string
+      required:
+      - service
+      - status
+    LoginRequest:
+      type: object
+      description: Authenticate using either a username or an email address.
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - identifier
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - user
+    LogoutResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    PatchedCatalogLanguageRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 35
+        name:
+          type: string
+          minLength: 1
+          title: Назва мови
+          maxLength: 80
+        native_name:
+          type: string
+          minLength: 1
+          title: Назва рідною мовою
+          maxLength: 80
+        is_active:
+          type: boolean
+          title: Активна
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedCatalogSettingsUpdateRequestRequest:
+      type: object
+      properties:
+        products_per_page:
+          type: integer
+          maximum: 60
+          minimum: 1
+    PatchedCategoryManagementRequest:
+      type: object
+      description: Keep stable top-level API fields while returning the requested
+        translation.
+      properties:
+        name:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 100
+        slug:
+          oneOf:
+          - type: string
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        parent:
+          type: integer
+          nullable: true
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryTranslationRequest'
+    PatchedCommentPermissionUserRequest:
+      type: object
+      description: ModelSerializer with JSON-backed default validation errors.
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          maxLength: 150
+        can_comment:
+          type: boolean
+          title: Може коментувати
+    PatchedComplaintStatusRequest:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          title: Статус
+    PatchedProductCommentRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    PatchedProductManagementRequest:
+      type: object
+      description: Keep stable top-level API fields while returning the requested
+        translation.
+      properties:
+        name:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+          writeOnly: true
+          minLength: 1
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Ціна
+        categories:
+          type: array
+          items:
+            type: integer
+        image:
+          type: string
+          format: binary
+          writeOnly: true
+          nullable: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantRequest'
+        gallery_files:
+          type: array
+          items:
+            type: string
+            format: binary
+          writeOnly: true
+        gallery_order:
+          writeOnly: true
+        clear_image:
+          type: boolean
+          writeOnly: true
+          default: false
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductTranslationRequest'
+    PatchedProfileRequest:
+      type: object
+      description: Validate the editable fields on the current user's profile.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        avatar_background:
+          $ref: '#/components/schemas/AvatarBackgroundEnum'
+        avatar_letter:
+          type: string
+          minLength: 1
+          maxLength: 1
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Ціна
+        categories:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        category_names:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        image_url:
+          type: string
+          readOnly: true
+        images:
+          type: string
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+          readOnly: true
+      required:
+      - categories
+      - category_name
+      - category_names
+      - description
+      - id
+      - image_url
+      - images
+      - name
+      - price
+      - variants
+    ProductComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product_id:
+          type: integer
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        author_id:
+          type: integer
+          readOnly: true
+        author_name:
+          type: string
+          readOnly: true
+        author_avatar_background:
+          type: string
+          readOnly: true
+        author_avatar_letter:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          maxLength: 2000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Створено
+      required:
+      - author_avatar_background
+      - author_avatar_letter
+      - author_id
+      - author_name
+      - created_at
+      - id
+      - product_id
+      - product_name
+      - text
+    ProductCommentRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - text
+    ProductManagement:
+      type: object
+      description: Keep stable top-level API fields while returning the requested
+        translation.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Ціна
+        categories:
+          type: array
+          items:
+            type: integer
+        category_names:
+          type: string
+          readOnly: true
+        category_name:
+          type: string
+          readOnly: true
+        image_url:
+          type: string
+          readOnly: true
+        images:
+          type: string
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductTranslation'
+      required:
+      - categories
+      - category_name
+      - category_names
+      - id
+      - image_url
+      - images
+    ProductManagementRequest:
+      type: object
+      description: Keep stable top-level API fields while returning the requested
+        translation.
+      properties:
+        name:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+          writeOnly: true
+          minLength: 1
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Ціна
+        categories:
+          type: array
+          items:
+            type: integer
+        image:
+          type: string
+          format: binary
+          writeOnly: true
+          nullable: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantRequest'
+        gallery_files:
+          type: array
+          items:
+            type: string
+            format: binary
+          writeOnly: true
+        gallery_order:
+          writeOnly: true
+        clear_image:
+          type: boolean
+          writeOnly: true
+          default: false
+        translations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductTranslationRequest'
+      required:
+      - categories
+    ProductTranslation:
+      type: object
+      properties:
+        language:
+          type: string
+          title: Код мови
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Оновлено
+      required:
+      - language
+      - updated_at
+    ProductTranslationRequest:
+      type: object
+      properties:
+        language:
+          type: string
+          minLength: 1
+          title: Код мови
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+        delete:
+          type: boolean
+          writeOnly: true
+      required:
+      - language
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        unit:
+          type: string
+          maxLength: 20
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        sort_order:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - amount
+      - price
+      - unit
+    ProductVariantRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        unit:
+          type: string
+          minLength: 1
+          maxLength: 20
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        sort_order:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+          default: true
+      required:
+      - amount
+      - price
+      - unit
+    RegisterRequest:
+      type: object
+      description: Validate registration data and create a regular user account.
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password_confirm:
+          type: string
+          writeOnly: true
+          minLength: 1
+        loves_bees:
+          type: boolean
+          default: false
+      required:
+      - email
+      - password
+      - password_confirm
+      - username
+    RegisterResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - user
+    RoleEnum:
+      enum:
+      - user
+      - admin
+      type: string
+      description: |-
+        * `user` - Користувач
+        * `admin` - Адміністратор
+    StatusEnum:
+      enum:
+      - new
+      - in_progress
+      - resolved
+      type: string
+      description: |-
+        * `new` - Нова
+        * `in_progress` - В опрацюванні
+        * `resolved` - Вирішена
+    TopicEnum:
+      enum:
+      - product_quality
+      - order_payment
+      - delivery
+      - service
+      - website
+      - other
+      type: string
+      description: |-
+        * `product_quality` - Якість продукції
+        * `order_payment` - Замовлення та оплата
+        * `delivery` - Доставка
+        * `service` - Обслуговування
+        * `website` - Робота сайту
+        * `other` - Інше
+    User:
+      type: object
+      description: Expose the public account fields expected by the frontend.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Електронна пошта
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+          title: Роль
+        loves_bees:
+          type: boolean
+          readOnly: true
+          title: Любить бджіл
+        can_comment:
+          type: boolean
+          readOnly: true
+          title: Може коментувати
+        avatar_background:
+          allOf:
+          - $ref: '#/components/schemas/AvatarBackgroundEnum'
+          readOnly: true
+          title: Тло аватара
+        avatar_letter:
+          type: string
+          readOnly: true
+          title: Літера аватара
+      required:
+      - avatar_background
+      - avatar_letter
+      - can_comment
+      - email
+      - first_name
+      - id
+      - last_name
+      - loves_bees
+      - role
+      - username
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

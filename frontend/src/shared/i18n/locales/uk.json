@@ -433,6 +433,8 @@
     "addProductDescription": "Назва, ціна, категорія та фото",
     "createCategory": "Створити категорію",
     "createCategoryDescription": "Впорядкувати каталог товарів",
+    "reviewTranslations": "Перевірити переклади",
+    "reviewTranslationsDescription": "Перевіряйте переклади товарів і категорій для кожної мови.",
     "moderateComments": "Модерація коментарів",
     "moderateCommentsDescription": "Редагування, видалення й керування доступом",
     "workPrinciple": "ПРИНЦИП РОБОТИ",
