@@ -136,7 +136,7 @@ export function CategoryManagement({ categories, isLoading, isSaving, error, onC
     const existingTranslationCodes = new Set(
       (editing?.translations ?? []).map((translation) => translation.language),
     );
-    const translationsPayload: CategoryTranslationInput[] = [...translationCodes].flatMap((languageCode) => {
+    const translationsPayload = [...translationCodes].flatMap<CategoryTranslationInput>((languageCode) => {
       const name = translations[languageCode]?.name?.trim() ?? "";
       if (name) return [{ language: languageCode, name }];
 

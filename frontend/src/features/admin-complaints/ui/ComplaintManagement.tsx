@@ -5,14 +5,14 @@ import { deleteComplaint, getComplaints } from "../../../entities/complaint/api/
 import { readableApiError } from "../../../shared/api/client";
 import "./ComplaintManagement.css";
 
-const topicTranslationKeys: Record<ComplaintTopic, string> = {
+const topicTranslationKeys = {
   product_quality: "complaint.topicProduct",
   order_payment: "complaint.topicOrder",
   delivery: "complaint.topicDelivery",
   service: "complaint.topicService",
   website: "complaint.topicWebsite",
   other: "complaint.topicOther",
-};
+} as const satisfies Record<ComplaintTopic, string>;
 
 export function ComplaintManagement() {
   const { t, i18n } = useTranslation();

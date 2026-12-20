@@ -384,7 +384,7 @@ export function ProductForm({ product, categories, isSaving, onCancel, onSave, i
       return;
     }
 
-    const translationsPayload: ProductTranslationInput[] = [...translationCodes].flatMap((languageCode) => {
+    const translationsPayload = [...translationCodes].flatMap<ProductTranslationInput>((languageCode) => {
       const translation: ProductTranslationDraft = translations[languageCode] ?? {};
       const name = translation.name?.trim() ?? "";
       const description = translation.description?.trim() ?? "";

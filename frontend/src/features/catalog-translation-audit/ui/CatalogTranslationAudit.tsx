@@ -286,7 +286,7 @@ export function CatalogTranslationAudit() {
               </label>
               <div className="catalog-translation-audit__filter">
                 <span id="catalog-audit-entity-filter-label">{t("adminCatalogTranslationAudit.entityFilter")}</span>
-                <DropdownSelect
+                <DropdownSelect<EntityFilter>
                   className="catalog-translation-audit__select"
                   triggerClassName="catalog-translation-audit__select-trigger"
                   menuClassName="catalog-translation-audit__select-menu"
@@ -312,7 +312,7 @@ export function CatalogTranslationAudit() {
               </div>
               <div className="catalog-translation-audit__filter">
                 <span id="catalog-audit-field-filter-label">{t("adminCatalogTranslationAudit.missingFieldFilter")}</span>
-                <DropdownSelect
+                <DropdownSelect<FieldFilter>
                   className="catalog-translation-audit__select"
                   triggerClassName="catalog-translation-audit__select-trigger"
                   menuClassName="catalog-translation-audit__select-menu"
