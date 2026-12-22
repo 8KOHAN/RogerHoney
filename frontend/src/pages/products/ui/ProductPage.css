@@ -7,6 +7,8 @@
 .catalog-section {
   position: relative;
   background: var(--color-bg);
+  /* The catalog applies its own scroll position after filters and pages change. */
+  overflow-anchor: none;
 }
 
 .catalog-toolbar {

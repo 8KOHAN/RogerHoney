@@ -25,9 +25,16 @@
 
 .catalog-card-media {
   position: relative;
+  display: block;
   flex: 0 0 250px;
   overflow: hidden;
   background: #2b1e12;
+  text-decoration: none;
+}
+
+.catalog-card-media:focus-visible {
+  outline: 2px solid var(--color-honey-light);
+  outline-offset: -3px;
 }
 
 .catalog-card-photo,

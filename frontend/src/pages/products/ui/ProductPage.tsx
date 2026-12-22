@@ -36,6 +36,29 @@ function getPaginationItems(current: number, total: number): PaginationItem[] {
   return [1, "leading-gap", current - 1, current, current + 1, "trailing-gap", total];
 }
 
+function scrollToCatalogToolbar(target: HTMLElement | null): void {
+  if (!target) return;
+
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+  const topGap = window.matchMedia("(max-width: 640px)").matches ? 8 : 20;
+  const targetTop = target.getBoundingClientRect().top + window.scrollY - headerBottom - topGap;
+
+  // The global stylesheet enables smooth scrolling. Keep this correction
+  // synchronous so content-height changes cannot interrupt the final position.
+  const root = document.documentElement;
+  const previousScrollBehavior = root.style.getPropertyValue("scroll-behavior");
+  const previousScrollBehaviorPriority = root.style.getPropertyPriority("scroll-behavior");
+  root.style.setProperty("scroll-behavior", "auto", "important");
+  window.scrollTo({ top: Math.max(0, targetTop), left: 0, behavior: "auto" });
+
+  if (previousScrollBehavior) {
+    root.style.setProperty("scroll-behavior", previousScrollBehavior, previousScrollBehaviorPriority);
+  } else {
+    root.style.removeProperty("scroll-behavior");
+  }
+}
+
 export function ProductsPage() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -74,12 +97,20 @@ export function ProductsPage() {
     () => initialCatalogData?.productsPerPage ?? DEFAULT_PRODUCTS_PER_PAGE,
   );
   const [currentPage, setCurrentPage] = useState(() => returnPosition.position?.currentPage ?? 1);
-  const productGridRef = useRef<HTMLDivElement>(null);
+  const catalogToolbarRef = useRef<HTMLDivElement>(null);
+  const pendingPaginationScrollRef = useRef(false);
+  const pendingCategoryScrollRef = useRef(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category") ?? "all";
-  const previousSelectedCategoryRef = useRef(selectedCategory);
 
   const selectCategory = (categoryId: string) => {
+    if (categoryId === selectedCategory) return;
+
+    // Reset the page in the same interaction as the filter change. Doing this
+    // in a passive effect caused an intermediate render with a stale page and
+    // could trigger browser scroll anchoring when categories had different sizes.
+    pendingCategoryScrollRef.current = true;
+    setCurrentPage(1);
     setSearchParams(categoryId === "all" ? {} : { category: categoryId });
   };
 
@@ -140,12 +171,6 @@ export function ProductsPage() {
     ? products
     : products.filter((product) => (product.categories ?? []).some((categoryId) => matchingCategoryIds.has(categoryId)));
 
-  useEffect(() => {
-    if (previousSelectedCategoryRef.current === selectedCategory) return;
-    previousSelectedCategoryRef.current = selectedCategory;
-    setCurrentPage(1);
-  }, [selectedCategory]);
-
   useLayoutEffect(() => {
     const savedPosition = returnPosition.position;
     if (loading || !savedPosition) return;
@@ -172,10 +197,28 @@ export function ProductsPage() {
   const pageProducts = visibleProducts.slice(firstVisibleIndex, firstVisibleIndex + productsPerPage);
   const paginationItems = getPaginationItems(safeCurrentPage, totalPages);
 
+  useLayoutEffect(() => {
+    if (!pendingPaginationScrollRef.current) return;
+    pendingPaginationScrollRef.current = false;
+
+    // Run after React commits the new product list so the target is measured
+    // against the final layout, even when the next page has fewer cards.
+    scrollToCatalogToolbar(catalogToolbarRef.current);
+  }, [safeCurrentPage]);
+
+  useLayoutEffect(() => {
+    if (!pendingCategoryScrollRef.current) return;
+    pendingCategoryScrollRef.current = false;
+
+    // Keep category changes anchored to the filter instead of allowing the
+    // browser to preserve a card position in a list that has just changed.
+    scrollToCatalogToolbar(catalogToolbarRef.current);
+  }, [selectedCategory, safeCurrentPage]);
+
   const changePage = (page: number) => {
     if (page < 1 || page > totalPages || page === safeCurrentPage) return;
+    pendingPaginationScrollRef.current = true;
     setCurrentPage(page);
-    productGridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -196,7 +239,7 @@ export function ProductsPage() {
             </div>
 
           </div>
-          <div className="catalog-toolbar">
+          <div className="catalog-toolbar" ref={catalogToolbarRef}>
             <div className="catalog-category-filter">
               <span className="catalog-filter-label" id="catalog-category-label">{t("catalog.category")}</span>
               <DropdownSelect
@@ -233,7 +276,7 @@ export function ProductsPage() {
               </EmptyState>
             )
           }
-          <div className="catalog-grid" ref={productGridRef}>
+          <div className="catalog-grid">
             {
               pageProducts.map((product) => (
                 <ProductCard key={product.id} product={product} categories={categories} catalogPage={safeCurrentPage} />

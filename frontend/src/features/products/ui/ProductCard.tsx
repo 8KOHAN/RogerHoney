@@ -1,6 +1,7 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./ProductCard.css";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import type { MouseEvent } from "react";
 import { saveCatalogScroll } from "../../../shared/lib/catalogNavigation";
 import type { Product } from "../../../entities/product/model/types";
 import type { Category } from "../../../entities/category/model/types";
@@ -20,6 +21,7 @@ export function ProductCard({ product, categories, catalogPage }: ProductCardPro
   const location = useLocation();
   const navigate = useNavigate();
   const catalogReturnTo = `${location.pathname}${location.search}${location.hash}`;
+  const productUrl = `/products/${product.id}/`;
   const localizedProduct = getLocalizedProduct(product, i18n.resolvedLanguage);
   const categoryLabel =
     getLocalizedProductCategoryNames(product, categories, i18n.resolvedLanguage)[0] ??
@@ -27,9 +29,31 @@ export function ProductCard({ product, categories, catalogPage }: ProductCardPro
   const variants = product.variants ?? [];
   const hasPriceRange = variants.length > 1;
 
+  const handleProductNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    const catalogScrollY = window.scrollY;
+    saveCatalogScroll(location.key, catalogReturnTo, catalogScrollY, catalogPage);
+    navigate(productUrl, {
+      state: {
+        catalogReturnTo,
+        catalogLocationKey: location.key,
+        catalogScrollY,
+        catalogCurrentPage: catalogPage,
+      },
+    });
+  };
+
   return (
     <article className="catalog-card catalog-card--honey reveal">
-      <div className="catalog-card-media">
+      <Link
+        className="catalog-card-media"
+        to={productUrl}
+        state={{ catalogReturnTo }}
+        onClick={handleProductNavigation}
+        aria-label={t("productCard.readMoreAria", { name: localizedProduct.name })}
+      >
         {product.image_url ? (
           <img
             className="catalog-card-photo"
@@ -42,7 +66,7 @@ export function ProductCard({ product, categories, catalogPage }: ProductCardPro
           <div className="catalog-card-image" role="img" aria-label={localizedProduct.name} />
         )}
         <span className="catalog-card-category">{categoryLabel}</span>
-      </div>
+      </Link>
       <div className="catalog-card-content">
         <h3>{localizedProduct.name}</h3>
         <p className="catalog-card-description">{localizedProduct.description}</p>
@@ -50,23 +74,9 @@ export function ProductCard({ product, categories, catalogPage }: ProductCardPro
           <strong>{hasPriceRange ? t("common.priceFrom", { price: formatPrice(product.price, i18n.resolvedLanguage) }) : formatPrice(product.price, i18n.resolvedLanguage)}</strong>
           <Link
             className="catalog-card-read-more"
-            to={`/products/${product.id}/`}
+            to={productUrl}
             state={{ catalogReturnTo }}
-            onClick={(event) => {
-              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-              event.preventDefault();
-              const catalogScrollY = window.scrollY;
-              saveCatalogScroll(location.key, catalogReturnTo, catalogScrollY, catalogPage);
-              navigate(`/products/${product.id}/`, {
-                state: {
-                  catalogReturnTo,
-                  catalogLocationKey: location.key,
-                  catalogScrollY,
-                  catalogCurrentPage: catalogPage,
-                },
-              });
-            }}
+            onClick={handleProductNavigation}
             aria-label={t("productCard.readMoreAria", { name: localizedProduct.name })}
           >
             <span>{t("common.readMore")}</span>

@@ -418,6 +418,13 @@
         line-height: 1.02;
     }
 
+    .about-cover .page-cover-content h1 {
+        max-width: 100%;
+        font-size: clamp(40px, 10.5vw, 64px);
+        line-height: 1.04;
+        overflow-wrap: anywhere;
+    }
+
     .cover-number {
         margin-bottom: 27px;
         font-size: 8px;
