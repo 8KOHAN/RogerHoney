@@ -288,7 +288,7 @@ export function ProductDetailPage() {
                 </div>
 
                 {availableVariants.length > 0 ? (
-                  <div className="product-detail-variant-options">
+                  <div className={`product-detail-variant-options${availableVariants.length === 1 ? " is-single" : ""}`}>
                     {availableVariants.map((variant) => (
                       <button
                         type="button"
