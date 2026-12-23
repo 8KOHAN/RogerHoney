@@ -3,11 +3,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .views import (
-    ApiaryViewSet,
-    ArticleViewSet,
-    CommentPermissionUserViewSet,
-)
+from .views import CommentPermissionUserViewSet
 from catalog.translation_audit import CatalogTranslationAuditView
 from complaints.views import ComplaintViewSet
 from catalog.views import (
@@ -24,8 +20,6 @@ router.register("comments", ProductCommentViewSet, basename="comment")
 router.register("comment-users", CommentPermissionUserViewSet, basename="comment-user")
 router.register("categories", CategoryViewSet, basename="category")
 router.register("catalog-languages", CatalogLanguageViewSet, basename="catalog-language")
-router.register("apiaries", ApiaryViewSet, basename="apiary")
-router.register("news", ArticleViewSet, basename="article")
 router.register("complaints", ComplaintViewSet, basename="complaint")
 
 urlpatterns = [

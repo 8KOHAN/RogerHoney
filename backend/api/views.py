@@ -12,17 +12,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
-from apiaries.models import Apiary
 from catalog.models import CatalogSettings, Category, Product, ProductComment
 from complaints.models import Complaint
-from journal.models import Article
 from accounts.models import User
 from localization import translate
 
 from .permissions import IsAdminRole, IsCommentAuthorOrAdmin
 from .serializers import (
-    ApiarySerializer,
-    ArticleSerializer,
     CategorySerializer,
     CatalogSettingsSerializer,
     ComplaintSerializer,
@@ -148,19 +144,6 @@ class CategoryViewSet(viewsets.ModelViewSet):
                 {"detail": translate("catalog.category_in_use")},
                 status=status.HTTP_409_CONFLICT,
             )
-
-
-class ApiaryViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Apiary.objects.all()
-    serializer_class = ApiarySerializer
-    permission_classes = (IsAuthenticated,)
-
-
-class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Article.objects.filter(is_published=True)
-    serializer_class = ArticleSerializer
-    permission_classes = (IsAuthenticated,)
-    lookup_field = "slug"
 
 
 class ComplaintViewSet(

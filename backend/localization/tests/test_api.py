@@ -59,7 +59,7 @@ class JsonLocaleApiTests(TestCase):
         self.assertEqual(ukrainian.data["errors"]["username"][0], "Вкажіть ім’я користувача.")
 
     def test_default_drf_permission_errors_are_localized(self):
-        response = self.client.get("/api/news/", HTTP_X_LANGUAGE="uk")
+        response = self.client.post("/api/complaints/", {}, format="json", HTTP_X_LANGUAGE="uk")
 
         self.assertIn(response.status_code, (401, 403))
         self.assertEqual(

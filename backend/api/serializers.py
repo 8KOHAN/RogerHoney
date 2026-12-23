@@ -4,10 +4,8 @@ from decimal import Decimal
 from django.utils.text import slugify
 from rest_framework import serializers
 
-from apiaries.models import Apiary
 from catalog.models import CatalogSettings, Category, Product, ProductComment, ProductImage, ProductVariant
 from complaints.models import Complaint
-from journal.models import Article
 from accounts.models import User
 from localization import translate
 from localization.serializers import JsonLocalizedModelSerializer
@@ -508,18 +506,6 @@ class ProductSerializer(JsonLocalizedModelSerializer):
         if hasattr(updated, "_prefetched_objects_cache"):
             updated._prefetched_objects_cache = {}
         return updated
-
-
-class ApiarySerializer(JsonLocalizedModelSerializer):
-    class Meta:
-        model = Apiary
-        fields = ("id", "name", "location", "description", "hive_count", "established_year")
-
-
-class ArticleSerializer(JsonLocalizedModelSerializer):
-    class Meta:
-        model = Article
-        fields = ("id", "title", "slug", "excerpt", "content")
 
 
 class ComplaintSerializer(JsonLocalizedModelSerializer):

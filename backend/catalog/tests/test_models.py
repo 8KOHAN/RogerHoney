@@ -2,8 +2,6 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from apiaries.models import Apiary
-from journal.models import Article
 from .models import (
     CatalogLanguage,
     Category,
@@ -37,9 +35,9 @@ class CatalogModelTests(TestCase):
         product.categories.add(self.category)
         self.assertEqual(list(product.categories.all()), [self.category])
 
-    def test_all_five_models_are_available(self):
-        model_names = {model.__name__ for model in (Category, Product, ProductComment, Apiary, Article, Review)}
-        self.assertEqual(model_names, {"Category", "Product", "ProductComment", "Apiary", "Article", "Review"})
+    def test_catalog_models_are_available(self):
+        model_names = {model.__name__ for model in (Category, Product, ProductComment, Review)}
+        self.assertEqual(model_names, {"Category", "Product", "ProductComment", "Review"})
 
     def test_price_filter_formats_hryvnia(self):
         self.assertEqual(format_price(Decimal("1250.00")), "1 250 ₴")

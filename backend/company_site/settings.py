@@ -40,8 +40,6 @@ INSTALLED_APPS = [
     "api.apps.ApiConfig",
     "pages.apps.PagesConfig",
     "catalog.apps.CatalogConfig",
-    "journal.apps.JournalConfig",
-    "apiaries.apps.ApiariesConfig",
     "complaints.apps.ComplaintsConfig",
 ]
 
