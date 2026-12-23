@@ -1,0 +1,76 @@
+.admin-catalog-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+  z-index: 5;
+  padding: 17px 22px;
+  border-bottom: 1px solid rgba(236, 190, 107, .12);
+  background: rgba(236, 190, 107, .025);
+}
+
+.admin-catalog-settings-copy {
+  display: grid;
+  gap: 5px;
+}
+
+.admin-catalog-settings-copy strong {
+  color: #eee2cc;
+  font-size: 11px;
+}
+
+.admin-catalog-settings-copy>span {
+  color: #8f7f69;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.admin-catalog-settings-error,
+.admin-catalog-settings-success {
+  font-size: 10px;
+}
+
+.admin-catalog-settings-error {
+  color: #e99f91;
+}
+
+.admin-catalog-settings-success {
+  color: #d5b96d;
+}
+
+.admin-catalog-settings-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.admin-catalog-settings-select {
+  display: grid;
+  min-width: 190px;
+  gap: 8px;
+  color: #b6a48b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .admin-catalog-settings {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .admin-catalog-settings-controls {
+    align-items: flex-end;
+  }
+
+  .admin-catalog-settings-select {
+    flex: 1;
+  }
+
+  .admin-catalog-settings-dropdown {
+    width: 100%;
+  }
+
+}

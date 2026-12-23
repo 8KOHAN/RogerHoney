@@ -72,15 +72,15 @@ export function ProductsPage() {
       typeof navigationState.catalogScrollY === "number" &&
       Number.isFinite(navigationState.catalogScrollY)
       ? {
-          locationKey: navigationState.catalogLocationKey ?? location.key,
-          url: catalogUrl,
-          scrollY: Math.max(0, navigationState.catalogScrollY),
-          currentPage: typeof navigationState.catalogCurrentPage === "number" &&
-            Number.isInteger(navigationState.catalogCurrentPage) && navigationState.catalogCurrentPage > 0
-            ? navigationState.catalogCurrentPage
-            : 1,
-          updatedAt: Date.now(),
-        }
+        locationKey: navigationState.catalogLocationKey ?? location.key,
+        url: catalogUrl,
+        scrollY: Math.max(0, navigationState.catalogScrollY),
+        currentPage: typeof navigationState.catalogCurrentPage === "number" &&
+          Number.isInteger(navigationState.catalogCurrentPage) && navigationState.catalogCurrentPage > 0
+          ? navigationState.catalogCurrentPage
+          : 1,
+        updatedAt: Date.now(),
+      }
       : null;
 
     return {

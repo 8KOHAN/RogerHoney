@@ -2,17 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Category } from "../../../entities/category/model/types";
-import type { Product } from "../../../entities/product/model/types";
-import type { ProductInput } from "../../../entities/product/model/types";
-import { ProductForm } from "./ProductForm";
-import { getCatalogSettings, updateCatalogSettings } from "../../../entities/catalog/api/catalogSettingsApi";
-import { readableApiError } from "../../../shared/api/client";
-import { ProductTable } from "./ProductTable";
-import { DropdownSelect } from "../../../shared/ui/dropdown-select/DropdownSelect";
+import type { Product, ProductInput } from "../../../entities/product/model/types";
+import { useCatalogDisplaySettings } from "../model/useCatalogDisplaySettings";
+import { ProductForm } from "./components/product-form/ProductForm";
+import { ProductTable } from "./components/product-table/ProductTable";
+import { CatalogDisplaySettings } from "./components/catalog-display-settings/CatalogDisplaySettings";
 import "./ProductManagement.css";
-
-const PAGE_SIZE_OPTIONS = [6, 9, 12, 18, 24, 36, 48, 60];
-
 
 type ProductManagementProps = {
   products: Product[];
@@ -34,48 +29,8 @@ export function ProductManagement(props: ProductManagementProps) {
   const [initialLanguageCode, setInitialLanguageCode] = useState<string | undefined>();
   const [focusNotice, setFocusNotice] = useState("");
   const [search, setSearch] = useState("");
-  const [productsPerPage, setProductsPerPage] = useState(12);
-  const [savedProductsPerPage, setSavedProductsPerPage] = useState(12);
-  const [settingsLoading, setSettingsLoading] = useState(true);
-  const [settingsSaving, setSettingsSaving] = useState(false);
-  const [settingsError, setSettingsError] = useState("");
-  const [settingsMessage, setSettingsMessage] = useState("");
-  const pageSizeOptions = Array.from(new Set([...PAGE_SIZE_OPTIONS, savedProductsPerPage])).sort((a, b) => a - b);
+  const catalogSettings = useCatalogDisplaySettings();
 
-  useEffect(() => {
-    let active = true;
-    getCatalogSettings()
-      .then((settings) => {
-        if (!active) return;
-        const value = Math.max(1, Math.min(60, Number(settings.products_per_page) || 12));
-        setProductsPerPage(value);
-        setSavedProductsPerPage(value);
-      })
-      .catch((requestError: unknown) => {
-        if (active) setSettingsError(readableApiError(requestError));
-      })
-      .finally(() => {
-        if (active) setSettingsLoading(false);
-      });
-    return () => { active = false; };
-  }, []);
-
-  const saveCatalogSettings = async () => {
-    setSettingsSaving(true);
-    setSettingsError("");
-    setSettingsMessage("");
-    try {
-      const settings = await updateCatalogSettings(productsPerPage);
-      const value = settings.products_per_page;
-      setProductsPerPage(value);
-      setSavedProductsPerPage(value);
-      setSettingsMessage(t("adminProducts.settingsSaved"));
-    } catch (requestError) {
-      setSettingsError(readableApiError(requestError));
-    } finally {
-      setSettingsSaving(false);
-    }
-  };
   const visibleProducts = useMemo(() => {
     const locale = i18n.resolvedLanguage === "uk" ? "uk-UA" : "en-US";
     const query = search.trim().toLocaleLowerCase(locale);
@@ -121,6 +76,7 @@ export function ProductManagement(props: ProductManagementProps) {
       setFocusNotice(t("adminCatalogTranslationAudit.focusTargetMissing"));
     }
   }, [isLoading, products, searchParams, setSearchParams, t]);
+
   const deleteProduct = async (product: Product) => {
     if (!window.confirm(t("adminProducts.removeConfirm", { name: product.name }))) return;
     try { await onDelete(product.id); } catch { /* The hook displays the API error above the table. */ }
@@ -174,38 +130,16 @@ export function ProductManagement(props: ProductManagementProps) {
                 />
               </label>
             </div>
-            <div className="admin-catalog-settings">
-              <div className="admin-catalog-settings-copy">
-                <strong>{t("adminProducts.catalogDisplay")}</strong>
-                <span>{t("adminProducts.catalogDisplayDescription")}</span>
-                {settingsError && <small className="admin-catalog-settings-error" role="alert">{settingsError}</small>}
-                {settingsMessage && <small className="admin-catalog-settings-success" role="status">{settingsMessage}</small>}
-              </div>
-              <div className="admin-catalog-settings-controls">
-                <div className="admin-catalog-settings-select">
-                  <span id="catalog-page-size-label">{t("adminProducts.pageSize")}</span>
-                  <DropdownSelect
-                    className="admin-catalog-settings-dropdown"
-                    ariaLabelledBy="catalog-page-size-label"
-                    options={pageSizeOptions.map((value) => ({ value, label: t("adminProducts.count", { count: value }) }))}
-                    value={productsPerPage}
-                    onChange={(value) => {
-                      setProductsPerPage(value);
-                      setSettingsMessage("");
-                    }}
-                    disabled={settingsLoading || settingsSaving}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="admin-button admin-button--primary"
-                  onClick={() => void saveCatalogSettings()}
-                  disabled={settingsLoading || settingsSaving || productsPerPage === savedProductsPerPage}
-                >
-                  {settingsSaving ? t("adminProducts.saving") : t("adminProducts.save")}
-                </button>
-              </div>
-            </div>
+            <CatalogDisplaySettings
+              productsPerPage={catalogSettings.productsPerPage}
+              savedProductsPerPage={catalogSettings.savedProductsPerPage}
+              isLoading={catalogSettings.isLoading}
+              isSaving={catalogSettings.isSaving}
+              error={catalogSettings.error}
+              message={catalogSettings.message}
+              onProductsPerPageChange={catalogSettings.changeProductsPerPage}
+              onSave={() => void catalogSettings.save()}
+            />
             <ProductTable
               products={visibleProducts}
               isLoading={isLoading}

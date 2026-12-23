@@ -1,6 +1,7 @@
-import type { Product } from "../../../entities/product/model/types";
+import type { Product } from "../../../../../entities/product/model/types";
 import { useTranslation } from "react-i18next";
-import { formatPrice } from "../../../entities/product/lib/formatPrice";
+import "./ProductTable.css";
+import { formatPrice } from "../../../../../entities/product/lib/formatPrice";
 
 type ProductTableProps = {
   products: Product[];

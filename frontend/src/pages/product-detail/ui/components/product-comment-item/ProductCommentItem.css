@@ -1,0 +1,99 @@
+.product-comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px 4px;
+  border-bottom: 1px solid rgba(247, 220, 174, .1);
+}
+
+.product-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 11px;
+}
+
+.product-comment-meta strong {
+  color: var(--color-text);
+  font-size: 11px;
+}
+
+.product-comment-meta time {
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+.product-comment-body p {
+  margin: 8px 0 0;
+  color: var(--color-text-soft);
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.product-comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.product-comment-actions button {
+  min-height: 29px;
+  padding: 0 10px;
+  border: 1px solid rgba(243, 180, 62, .25);
+  border-radius: 999px;
+  background: rgba(243, 180, 62, .06);
+  color: var(--color-honey-light);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.product-comment-actions button.is-quiet {
+  border-color: var(--color-line-strong);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.product-comment-actions button.is-danger {
+  border-color: rgba(219, 117, 98, .3);
+  background: rgba(153, 54, 41, .08);
+  color: #df9b8e;
+}
+
+.product-comment-actions button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.product-comment-edit-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.product-comment-edit-form textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .18);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.product-comment-edit-form textarea:focus {
+  border-color: rgba(243, 180, 62, .62);
+  outline: none;
+}

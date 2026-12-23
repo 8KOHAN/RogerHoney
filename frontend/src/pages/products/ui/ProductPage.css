@@ -4,6 +4,7 @@
 .products-cover--restoring {
   visibility: hidden;
 }
+
 .catalog-section {
   position: relative;
   background: var(--color-bg);
