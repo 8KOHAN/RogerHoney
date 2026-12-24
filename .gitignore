@@ -23,6 +23,7 @@ coverage/
 .DS_Store
 Thumbs.db
 backend/.env
+backend/.local-db-export.json
 *.sqlite3*
 
 
