@@ -95,3 +95,30 @@
         margin-top: 54px;
     }
 }
+.product-comments-notice {
+    margin: 12px 0 0;
+    color: #a9c98d;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+.product-comments-load-more,
+.product-comment-load-more-replies {
+    justify-self: start;
+    margin: 18px 0 22px;
+    padding: 9px 13px;
+    border: 1px solid rgba(243, 180, 62, .28);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-honey-light);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.product-comments-load-more:disabled,
+.product-comment-load-more-replies:disabled {
+    cursor: wait;
+    opacity: .65;
+}

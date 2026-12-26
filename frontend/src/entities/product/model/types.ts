@@ -87,8 +87,13 @@ export interface ProductComment {
   product_name: string;
   author_id: number;
   author_name: string;
-  author_avatar_background: import("../../user/model/types").AvatarBackground;
+  author_role: UserRole;
+  author_can_comment: boolean;
+  author_avatar_background: AvatarBackground;
   author_avatar_letter: string;
+  parent_id: number | null;
+  reply_count: number;
   text: string;
   created_at: string;
 }
+

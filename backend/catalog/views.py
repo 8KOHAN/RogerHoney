@@ -1,10 +1,12 @@
 """Viewsets for localized catalog resources."""
 
 from django.conf import settings
+from django.db.models import Count
 from django.db.models.deletion import ProtectedError
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import mixins, serializers, status, viewsets
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -34,6 +36,14 @@ from catalog.serializers import (
     ProductManagementSerializer,
     ProductSerializer,
 )
+
+
+class ProductCommentPagination(PageNumberPagination):
+    """Bound comment payloads so large discussions are loaded incrementally."""
+
+    page_size = 20
+    page_size_query_param = "page_size"
+    max_page_size = 50
 
 
 class CatalogLanguageViewSet(viewsets.ModelViewSet):
@@ -141,16 +151,42 @@ class ProductViewSet(viewsets.ModelViewSet):
         if request.method == "GET":
             comments = product.comments.select_related("author", "product").prefetch_related(
                 "product__translations__language"
-            )
-            serializer = ProductCommentSerializer(comments, many=True, context={"request": request})
-            return Response(serializer.data)
+            ).annotate(reply_count=Count("replies", distinct=True))
+            parent_param = request.query_params.get("parent_id")
+            if parent_param is None:
+                comments = comments.filter(parent__isnull=True).order_by("-created_at", "-id")
+            else:
+                try:
+                    parent_id = int(parent_param)
+                except (TypeError, ValueError) as exc:
+                    raise ValidationError({"parent_id": _("Вкажіть коректний ID коментаря.")}) from exc
+                if not product.comments.filter(pk=parent_id).exists():
+                    raise ValidationError({"parent_id": _("Коментар не належить цьому товару.")})
+                comments = comments.filter(parent_id=parent_id).order_by("created_at", "id")
 
-        if not getattr(request.user, "can_comment", True):
+            paginator = ProductCommentPagination()
+            page = paginator.paginate_queryset(comments, request, view=self)
+            serializer = ProductCommentSerializer(
+                page,
+                many=True,
+                context={"request": request, "product": product},
+            )
+            response = paginator.get_paginated_response(serializer.data)
+            response.data["total_count"] = product.comments.count()
+            return response
+
+        if (
+            getattr(request.user, "role", None) != User.Role.ADMIN
+            and not getattr(request.user, "can_comment", True)
+        ):
             return Response(
                 {"detail": _("Для вашого облікового запису тимчасово вимкнено можливість залишати коментарі.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        serializer = ProductCommentSerializer(data=request.data, context={"request": request})
+        serializer = ProductCommentSerializer(
+            data=request.data,
+            context={"request": request, "product": product},
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save(product=product, author=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -164,7 +200,7 @@ class ProductCommentViewSet(
 ):
     queryset = ProductComment.objects.select_related("product", "author").prefetch_related(
         "product__translations__language"
-    )
+    ).annotate(reply_count=Count("replies", distinct=True))
     serializer_class = ProductCommentSerializer
 
     def get_permissions(self):

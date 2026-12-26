@@ -320,7 +320,9 @@ class CatalogLocalizationApiTests(TestCase):
             format="json",
         )
         self.assertEqual(inactive.status_code, 200, inactive.data)
-        public_languages = self.client.get("/api/catalog-languages/")
+        public_client = APIClient()
+        public_languages = public_client.get("/api/catalog-languages/")
+        self.assertEqual(public_languages.status_code, 200, public_languages.data)
         self.assertNotIn("pl", {item["code"] for item in public_languages.data})
 
     def test_default_language_and_default_translation_cannot_be_removed(self):

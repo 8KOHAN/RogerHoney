@@ -33,7 +33,7 @@
       "invalid": "Confirm that you love bees.",
       "required": "Confirm that you love bees to create an account."
     },
-    "invalid_credentials": "Incorrect login credentials.",
+    "invalid_credentials": "Invalid sign-in credentials.",
     "account_deactivated": "This account has been deactivated.",
     "loves_bees_required": "You must confirm that you love bees before signing in.",
     "registration_details_invalid": "Check the form fields.",
@@ -87,7 +87,8 @@
   "comments": {
     "disabled": "Commenting has been temporarily disabled for your account.",
     "text_too_short": "A comment must contain at least 2 characters.",
-    "invalid_can_comment": "Provide a boolean value for can_comment."
+    "invalid_can_comment": "Provide a boolean value for can_comment.",
+    "reply_product_mismatch": "You can only reply to a comment on the same product."
   },
   "complaints": {
     "name_too_short": "Enter a name containing at least 2 characters.",

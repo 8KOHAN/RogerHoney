@@ -12,11 +12,15 @@ class AuthenticationApiTests(TestCase):
         self.client = APIClient()
 
     def test_api_authentication_errors_follow_accept_language(self):
+        csrf_response = self.client.get("/api/auth/csrf/")
+        self.assertEqual(csrf_response.status_code, 200, csrf_response.data)
+
         response = self.client.post(
             "/api/auth/login/",
             {"identifier": "missing-user", "password": "WrongPassword!903"},
             format="json",
             HTTP_ACCEPT_LANGUAGE="en",
+            HTTP_X_CSRFTOKEN=csrf_response.data["csrfToken"],
         )
 
         self.assertEqual(response.status_code, 401)

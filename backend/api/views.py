@@ -44,15 +44,25 @@ class ProductViewSet(viewsets.ModelViewSet):
         product = self.get_object()
         if request.method == "GET":
             comments = product.comments.select_related("author", "product").all()
-            serializer = ProductCommentSerializer(comments, many=True, context={"request": request})
+            serializer = ProductCommentSerializer(
+                comments,
+                many=True,
+                context={"request": request, "product": product},
+            )
             return Response(serializer.data)
 
-        if not getattr(request.user, "can_comment", True):
+        if (
+            getattr(request.user, "role", None) != User.Role.ADMIN
+            and not getattr(request.user, "can_comment", True)
+        ):
             return Response(
                 {"detail": translate("comments.disabled")},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        serializer = ProductCommentSerializer(data=request.data, context={"request": request})
+        serializer = ProductCommentSerializer(
+            data=request.data,
+            context={"request": request, "product": product},
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save(product=product, author=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)

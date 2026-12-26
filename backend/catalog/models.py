@@ -308,6 +308,14 @@ class ProductComment(models.Model):
         related_name="product_comments",
         verbose_name=_("Автор"),
     )
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="replies",
+        verbose_name=_("Відповідь на коментар"),
+    )
     text = models.TextField(max_length=2000, verbose_name=_("Коментар"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Створено"))
 

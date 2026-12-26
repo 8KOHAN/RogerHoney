@@ -272,3 +272,16 @@
     opacity: .7;
     transition: opacity .15s ease;
 }
+.admin-comment-row-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+}
+
+@media (max-width: 680px) {
+    .admin-comment-row-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

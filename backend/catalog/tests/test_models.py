@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from .models import (
+from catalog.models import (
     CatalogLanguage,
     Category,
     CategoryTranslation,
@@ -11,7 +11,7 @@ from .models import (
     ProductTranslation,
     Review,
 )
-from .templatetags.company_filters import format_price
+from catalog.templatetags.company_filters import format_price
 
 
 class CatalogModelTests(TestCase):

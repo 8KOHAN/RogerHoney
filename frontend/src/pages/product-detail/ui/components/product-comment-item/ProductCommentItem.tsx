@@ -6,35 +6,58 @@ import "./ProductCommentItem.css";
 
 type ProductCommentItemProps = {
   comment: ProductComment;
+  replies: ProductComment[];
+  repliesByParent: Map<number, ProductComment[]>;
+  expandedReplyIds: Set<number>;
+  hasMoreRepliesByParent: Record<number, boolean>;
+  replyLoadingIds: Set<number>;
+  onToggleReplies: (comment: ProductComment) => void;
+  onLoadMoreReplies: (parentId: number) => void;
   dateLocale: string;
   canManage: boolean;
-  isEditing: boolean;
+  isAdmin: boolean;
+  currentUserId?: number;
+  canReply: boolean;
+  editingCommentId: number | null;
   editingText: string;
-  isBusy: boolean;
+  busyCommentId: number | null;
+  busyPermissionUserId: number | null;
+  replyingToCommentId: number | null;
+  replyText: string;
+  isSendingReply: boolean;
   onStartEdit: (comment: ProductComment) => void;
   onCancelEdit: () => void;
   onEditingTextChange: (value: string) => void;
   onSaveEdit: (event: FormEvent<HTMLFormElement>) => void;
   onDelete: (comment: ProductComment) => void;
+  onStartReply: (comment: ProductComment) => void;
+  onCancelReply: () => void;
+  onReplyTextChange: (value: string) => void;
+  onSubmitReply: (event: FormEvent<HTMLFormElement>, parent: ProductComment) => void;
+  onToggleCommentPermission: (comment: ProductComment) => void;
 };
 
-export function ProductCommentItem({
-  comment,
-  dateLocale,
-  canManage,
-  isEditing,
-  editingText,
-  isBusy,
-  onStartEdit,
-  onCancelEdit,
-  onEditingTextChange,
-  onSaveEdit,
-  onDelete,
-}: ProductCommentItemProps) {
+export function ProductCommentItem(props: ProductCommentItemProps) {
+  const {
+    comment, replies, repliesByParent, expandedReplyIds,
+    hasMoreRepliesByParent, replyLoadingIds, onToggleReplies, onLoadMoreReplies,
+    dateLocale, canManage, isAdmin, currentUserId, canReply, editingCommentId,
+    editingText, busyCommentId, busyPermissionUserId, replyingToCommentId,
+    replyText, isSendingReply, onStartEdit, onCancelEdit, onEditingTextChange,
+    onSaveEdit, onDelete, onStartReply, onCancelReply, onReplyTextChange,
+    onSubmitReply, onToggleCommentPermission,
+  } = props;
   const { t } = useTranslation();
+  const isEditing = editingCommentId === comment.id;
+  const isBusy = busyCommentId === comment.id;
+  const isPermissionBusy = busyPermissionUserId === comment.author_id;
+  const isReplyFormOpen = replyingToCommentId === comment.id;
+  const isRepliesExpanded = expandedReplyIds.has(comment.id);
+  const isRepliesLoading = replyLoadingIds.has(comment.id);
+  const canBlockAuthor = isAdmin && comment.author_role === "user" && comment.author_id !== currentUserId;
 
   return (
-    <article className="product-comment-item">
+    <article className={`product-comment-item${comment.parent_id !== null ? " is-reply" : ""}`}>
       <UserAvatar background={comment.author_avatar_background} letter={comment.author_avatar_letter} size="medium" />
       <div className="product-comment-body">
         <div className="product-comment-meta">
@@ -70,14 +93,106 @@ export function ProductCommentItem({
         ) : (
           <p>{comment.text}</p>
         )}
-        {canManage && !isEditing && (
+
+        {!isEditing && (
           <div className="product-comment-actions">
-            <button type="button" className="is-quiet" onClick={() => onStartEdit(comment)} disabled={isBusy}>
-              {t("productDetail.edit")}
-            </button>
-            <button type="button" className="is-danger" onClick={() => onDelete(comment)} disabled={isBusy}>
-              {isBusy ? t("productDetail.deleting") : t("productDetail.delete")}
-            </button>
+            {canReply && (
+              <button type="button" className="is-quiet" onClick={() => onStartReply(comment)} disabled={isBusy}>
+                {t("productDetail.reply")}
+              </button>
+            )}
+            {comment.reply_count > 0 && (
+              <button
+                type="button"
+                className="is-quiet product-comment-replies-toggle"
+                onClick={() => onToggleReplies(comment)}
+                aria-expanded={isRepliesExpanded}
+                aria-controls={`comment-replies-${comment.id}`}
+                disabled={isRepliesLoading}
+              >
+                {isRepliesLoading
+                  ? t("productDetail.loadingReplies")
+                  : isRepliesExpanded
+                    ? t("productDetail.hideReplies", { count: comment.reply_count })
+                    : t("productDetail.viewReplies", { count: comment.reply_count })}
+              </button>
+            )}
+            {canManage && (
+              <>
+                <button type="button" className="is-quiet" onClick={() => onStartEdit(comment)} disabled={isBusy}>
+                  {t("productDetail.edit")}
+                </button>
+                <button type="button" className="is-danger" onClick={() => onDelete(comment)} disabled={isBusy}>
+                  {isBusy ? t("productDetail.deleting") : t("productDetail.delete")}
+                </button>
+              </>
+            )}
+            {canBlockAuthor && (
+              <button
+                type="button"
+                className={comment.author_can_comment ? "is-danger" : "is-quiet"}
+                onClick={() => onToggleCommentPermission(comment)}
+                disabled={busyPermissionUserId !== null}
+                aria-label={comment.author_can_comment
+                  ? t("adminComments.blockCommentAuthor", { name: comment.author_name })
+                  : t("adminComments.unblockCommentAuthor", { name: comment.author_name })}
+              >
+                {isPermissionBusy
+                  ? t("adminComments.saving")
+                  : comment.author_can_comment ? t("adminComments.block") : t("adminComments.allow")}
+              </button>
+            )}
+          </div>
+        )}
+
+        {isReplyFormOpen && (
+          <form className="product-comment-reply-form" onSubmit={(event) => onSubmitReply(event, comment)}>
+            <textarea
+              value={replyText}
+              onChange={(event) => onReplyTextChange(event.target.value)}
+              rows={2}
+              maxLength={2000}
+              minLength={2}
+              placeholder={t("productDetail.replyPlaceholder")}
+              aria-label={t("productDetail.replyAria", { author: comment.author_name })}
+              disabled={isSendingReply}
+              autoFocus
+            />
+            <div className="product-comment-actions">
+              <button type="button" className="is-quiet" onClick={onCancelReply} disabled={isSendingReply}>
+                {t("productDetail.cancelReply")}
+              </button>
+              <button type="submit" disabled={isSendingReply || replyText.trim().length < 2}>
+                {isSendingReply ? t("productDetail.sendingReply") : t("productDetail.sendReply")}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {isRepliesExpanded && (
+          <div className="product-comment-replies" id={`comment-replies-${comment.id}`}>
+            {isRepliesLoading && replies.length === 0 && (
+              <p className="product-comment-replies-status">{t("productDetail.loadingReplies")}</p>
+            )}
+            {replies.map((reply) => (
+              <ProductCommentItem
+                key={reply.id}
+                {...props}
+                comment={reply}
+                replies={repliesByParent.get(reply.id) ?? []}
+                canManage={Boolean(isAdmin || reply.author_id === currentUserId)}
+              />
+            ))}
+            {isRepliesExpanded && hasMoreRepliesByParent[comment.id] && (
+              <button
+                type="button"
+                className="product-comment-load-more-replies"
+                onClick={() => onLoadMoreReplies(comment.id)}
+                disabled={isRepliesLoading}
+              >
+                {isRepliesLoading ? t("productDetail.loadingReplies") : t("productDetail.loadMoreReplies")}
+              </button>
+            )}
           </div>
         )}
       </div>

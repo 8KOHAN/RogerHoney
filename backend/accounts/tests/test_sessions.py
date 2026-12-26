@@ -1,7 +1,7 @@
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from .models import User
+from accounts.models import User
 
 
 class AccountSessionApiTests(TestCase):
@@ -15,11 +15,18 @@ class AccountSessionApiTests(TestCase):
             loves_bees=True,
         )
 
+    def get_csrf_token(self):
+        response = self.client.get("/api/auth/csrf/")
+        self.assertEqual(response.status_code, 200, response.data)
+        return response.data["csrfToken"]
+
     def test_login_accepts_email_and_creates_a_session(self):
+        csrf_token = self.get_csrf_token()
         response = self.client.post(
             "/api/auth/login/",
             {"identifier": "SESSION-USER@EXAMPLE.COM", "password": "StrongPass!749"},
             format="json",
+            HTTP_X_CSRFTOKEN=csrf_token,
         )
 
         self.assertEqual(response.status_code, 200, response.data)
@@ -30,11 +37,13 @@ class AccountSessionApiTests(TestCase):
         self.assertEqual(profile.data["user"]["username"], self.user.username)
 
     def test_invalid_login_returns_401(self):
+        csrf_token = self.get_csrf_token()
         response = self.client.post(
             "/api/auth/login/",
             {"identifier": self.user.username, "password": "incorrect-password"},
             format="json",
             HTTP_X_LANGUAGE="uk",
+            HTTP_X_CSRFTOKEN=csrf_token,
         )
 
         self.assertEqual(response.status_code, 401)
@@ -42,10 +51,12 @@ class AccountSessionApiTests(TestCase):
 
     def test_anonymous_user_cannot_read_or_update_profile(self):
         get_response = self.client.get("/api/auth/me/")
+        csrf_token = self.get_csrf_token()
         patch_response = self.client.patch(
             "/api/auth/me/",
             {"first_name": "Updated"},
             format="json",
+            HTTP_X_CSRFTOKEN=csrf_token,
         )
 
         self.assertEqual(get_response.status_code, 401)
@@ -53,8 +64,14 @@ class AccountSessionApiTests(TestCase):
 
     def test_logout_ends_the_session(self):
         self.client.force_login(self.user)
+        csrf_token = self.get_csrf_token()
 
-        logout_response = self.client.post("/api/auth/logout/", {}, format="json")
+        logout_response = self.client.post(
+            "/api/auth/logout/",
+            {},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
         profile_response = self.client.get("/api/auth/me/")
 
         self.assertEqual(logout_response.status_code, 200)
@@ -63,7 +80,7 @@ class AccountSessionApiTests(TestCase):
     def test_unsafe_auth_request_requires_a_csrf_token(self):
         csrf_client = APIClient(enforce_csrf_checks=True)
         registration_data = {
-            "username": "csrf-user",
+            "username": "csrf_user",
             "email": "csrf-user@example.com",
             "password": "StrongPass!749",
             "password_confirm": "StrongPass!749",

@@ -42,6 +42,7 @@ EN_MESSAGES = {
     "Вкажіть ім'я щонайменше з двох символів.": "Enter a name containing at least two characters.",
     "Опишіть ситуацію щонайменше 10 символами.": "Describe the situation using at least 10 characters.",
     "Коментар має містити щонайменше 2 символи.": "A comment must contain at least 2 characters.",
+    "Відповідь має стосуватися того самого товару.": "A reply must belong to the same product as its parent comment.",
     "Для вашого облікового запису тимчасово вимкнено можливість залишати коментарі.": "Commenting has been temporarily disabled for your account.",
     "Вкажіть коректний ID категорії.": "Enter a valid category ID.",
     "Передайте логічне значення can_comment.": "Provide a boolean value for can_comment.",

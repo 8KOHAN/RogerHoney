@@ -1,13 +1,13 @@
 """Permission classes tied to account roles."""
 
-from django.utils.translation import gettext_lazy as _
+from localization.catalog import lazy_translate
 from rest_framework.permissions import BasePermission
 
 
 class IsAdminRole(BasePermission):
     """Grant access only to active users with the explicit administrator role."""
 
-    message = _("Ця дія доступна лише адміністратору.")
+    message = lazy_translate("api.admin_only")
 
     def has_permission(self, request, view):
         user = request.user

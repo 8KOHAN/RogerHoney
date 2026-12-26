@@ -8,6 +8,7 @@ from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -100,7 +101,17 @@ class LoginView(CsrfProtectedAPIView):
     )
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
-        if not serializer.is_valid():
+        try:
+            is_valid = serializer.is_valid()
+        except AuthenticationFailed:
+            # SessionAuthentication does not provide a WWW-Authenticate challenge,
+            # so DRF would otherwise turn AuthenticationFailed into HTTP 403.
+            return Response(
+                {"detail": translate("auth.invalid_credentials")},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        if not is_valid:
             return validation_error_response(
                 translate("auth.login_details_required"),
                 serializer,

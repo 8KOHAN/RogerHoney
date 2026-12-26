@@ -4,6 +4,60 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+def seed_languages_and_migrate_legacy_text(apps, schema_editor):
+    """Create base catalog languages and preserve existing Ukrainian catalog text."""
+    database = schema_editor.connection.alias
+    CatalogLanguage = apps.get_model("catalog", "CatalogLanguage")
+    Category = apps.get_model("catalog", "Category")
+    Product = apps.get_model("catalog", "Product")
+    CategoryTranslation = apps.get_model("catalog", "CategoryTranslation")
+    ProductTranslation = apps.get_model("catalog", "ProductTranslation")
+
+    languages = CatalogLanguage.objects.using(database)
+    ukrainian, _ = languages.get_or_create(
+        code="uk",
+        defaults={
+            "name": "Ukrainian",
+            "native_name": "Українська",
+            "is_active": True,
+            "is_default": True,
+            "is_system": True,
+            "sort_order": 0,
+        },
+    )
+    english, _ = languages.get_or_create(
+        code="en",
+        defaults={
+            "name": "English",
+            "native_name": "English",
+            "is_active": True,
+            "is_default": False,
+            "is_system": True,
+            "sort_order": 1,
+        },
+    )
+
+    # The Ukrainian text was the original source of truth before localization.
+    for category in Category.objects.using(database).all().iterator():
+        CategoryTranslation.objects.using(database).update_or_create(
+            category_id=category.pk,
+            language_id=ukrainian.pk,
+            defaults={"name": category.name, "description": category.description},
+        )
+
+    for product in Product.objects.using(database).all().iterator():
+        ProductTranslation.objects.using(database).update_or_create(
+            product_id=product.pk,
+            language_id=ukrainian.pk,
+            defaults={"name": product.name, "description": product.description},
+        )
+
+
+def keep_migrated_catalog_text(apps, schema_editor):
+    """The original fields remain available until migration 0006 is reversed."""
+    pass
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -63,5 +117,9 @@ class Migration(migrations.Migration):
                 'ordering': ('language__sort_order', 'language__code'),
                 'constraints': [models.UniqueConstraint(fields=('product', 'language'), name='product_language_translation_unique')],
             },
+        ),
+        migrations.RunPython(
+            seed_languages_and_migrate_legacy_text,
+            keep_migrated_catalog_text,
         ),
     ]

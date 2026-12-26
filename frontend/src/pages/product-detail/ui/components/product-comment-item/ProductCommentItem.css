@@ -97,3 +97,68 @@
   border-color: rgba(243, 180, 62, .62);
   outline: none;
 }
+
+.product-comment-reply-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(243, 180, 62, .14);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .12);
+}
+
+.product-comment-reply-form textarea {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 11px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .16);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.product-comment-reply-form textarea:focus {
+  border-color: rgba(243, 180, 62, .62);
+  outline: none;
+}
+
+.product-comment-replies {
+  display: grid;
+  gap: 0;
+  margin: 15px 0 0 2px;
+  padding-left: clamp(12px, 2vw, 22px);
+  border-left: 1px solid rgba(243, 180, 62, .19);
+}
+
+.product-comment-item.is-reply {
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.product-comment-item.is-reply:last-child {
+  border-bottom: 0;
+}
+
+.product-comment-replies > .product-comment-item:first-child {
+  padding-top: 0;
+}
+
+
+.product-comment-replies-toggle {
+    color: var(--color-honey-light);
+}
+
+.product-comment-replies-status {
+    margin: 8px 0;
+    color: var(--color-muted);
+    font-size: 11px;
+}
+
+.product-comment-load-more-replies {
+    margin: 8px 0 0;
+}

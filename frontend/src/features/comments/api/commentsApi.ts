@@ -2,11 +2,25 @@ import type { CommentPermissionUser } from "../../../entities/user/model/types";
 import type { ProductComment } from "../../../entities/product/model/types";
 import { api } from "../../../shared/api/client";
 
-export const getProductComments = (productId: number) =>
-  api.get<ProductComment[]>(`/products/${productId}/comments/`);
+export interface ProductCommentPage {
+  count: number;
+  total_count: number;
+  next: string | null;
+  previous: string | null;
+  results: ProductComment[];
+}
 
-export const createProductComment = (productId: number, text: string) =>
-  api.post<ProductComment>(`/products/${productId}/comments/`, { text });
+export const getProductComments = (productId: number, page = 1, pageSize = 20) =>
+  api.get<ProductCommentPage>(`/products/${productId}/comments/?page=${page}&page_size=${pageSize}`);
+
+export const getProductCommentReplies = (productId: number, parentId: number, page = 1, pageSize = 10) =>
+  api.get<ProductCommentPage>(`/products/${productId}/comments/?parent_id=${parentId}&page=${page}&page_size=${pageSize}`);
+
+export const createProductComment = (productId: number, text: string, parentId?: number) =>
+  api.post<ProductComment>(`/products/${productId}/comments/`, {
+    text,
+    ...(parentId === undefined ? {} : { parent_id: parentId }),
+  });
 
 export const updateProductComment = (commentId: number, text: string) =>
   api.patch<ProductComment>(`/comments/${commentId}/`, { text });

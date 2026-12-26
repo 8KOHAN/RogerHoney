@@ -1558,6 +1558,23 @@ paths:
           - en
           - uk
           default: en
+      - in: query
+        name: parent_id
+        schema:
+          type: integer
+        description: Return replies to this comment instead of top-level comments.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Page number.
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+        description: Number of comments per page (default 20, maximum 50).
       tags:
       - api
       security:
@@ -1567,8 +1584,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Product'
-          description: ''
+                $ref: '#/components/schemas/ProductCommentPage'
+          description: Paginated comments or replies. The total_count field includes all comments for the product.
     post:
       operationId: api_products_comments_create
       description: Public catalog reads and administrator-only catalog management.
@@ -1594,11 +1611,11 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Product'
+                $ref: '#/components/schemas/ProductComment'
           description: ''
   /api/products/{id}/translations/{language_code}/:
     delete:
@@ -2493,6 +2510,21 @@ components:
         author_avatar_letter:
           type: string
           readOnly: true
+        author_role:
+          type: string
+          readOnly: true
+          enum:
+          - user
+          - admin
+        author_can_comment:
+          type: boolean
+          readOnly: true
+        parent_id:
+          type: integer
+          nullable: true
+        reply_count:
+          type: integer
+          readOnly: true
         text:
           type: string
           maxLength: 2000
@@ -2504,16 +2536,47 @@ components:
       required:
       - author_avatar_background
       - author_avatar_letter
+      - author_can_comment
       - author_id
       - author_name
+      - author_role
       - created_at
       - id
+      - parent_id
       - product_id
       - product_name
       - text
+    ProductCommentPage:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Number of results matching the current parent filter.
+        total_count:
+          type: integer
+          description: Total number of comments and replies for the product.
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductComment'
+      required:
+      - count
+      - next
+      - previous
+      - results
+      - total_count
     ProductCommentRequest:
       type: object
       properties:
+        parent_id:
+          type: integer
+          nullable: true
         text:
           type: string
           minLength: 1

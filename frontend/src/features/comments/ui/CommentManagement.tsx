@@ -26,6 +26,7 @@ export function CommentManagement() {
     const [isCommentsLoading, setIsCommentsLoading] = useState(true);
     const [isUsersLoading, setIsUsersLoading] = useState(true);
     const [busyId, setBusyId] = useState<number | null>(null);
+    const [busyCommentPermissionUserId, setBusyCommentPermissionUserId] = useState<number | null>(null);
     const [commentsReloadKey, setCommentsReloadKey] = useState(0);
     const [supportReloadKey, setSupportReloadKey] = useState(0);
     const [error, setError] = useState("");
@@ -77,7 +78,9 @@ export function CommentManagement() {
         setNotice("");
         try {
             await deleteProductComment(comment.id);
-            setComments((current) => current.filter((item) => item.id !== comment.id));
+            setComments((current) => current
+                .filter((item) => item.id !== comment.id)
+                .map((item) => item.parent_id === comment.id ? { ...item, parent_id: null } : item));
             setNotice(t("adminComments.deleted"));
         } catch (requestError) {
             setError(readableApiError(requestError));
@@ -100,6 +103,28 @@ export function CommentManagement() {
             setError(readableApiError(requestError));
         } finally {
             setBusyId(null);
+        }
+    };
+
+    const toggleCommentAuthorPermission = async (comment: ProductComment) => {
+        setBusyCommentPermissionUserId(comment.author_id);
+        setError("");
+        setNotice("");
+        try {
+            const updated = await updateCommentPermission(comment.author_id, !comment.author_can_comment);
+            setComments((current) => current.map((item) => item.author_id === updated.id
+                ? { ...item, author_can_comment: updated.can_comment }
+                : item));
+            setUsers((current) => current.map((item) => item.id === updated.id
+                ? updated
+                : item));
+            setNotice(updated.can_comment
+                ? t("adminComments.allowedAgain", { name: updated.display_name })
+                : t("adminComments.blockedNow", { name: updated.display_name }));
+        } catch (requestError) {
+            setError(readableApiError(requestError));
+        } finally {
+            setBusyCommentPermissionUserId(null);
         }
     };
 
@@ -173,9 +198,26 @@ export function CommentManagement() {
                                         </div>
                                         <p>{comment.text}</p>
                                     </div>
-                                    <button type="button" className="admin-comment-delete" onClick={() => void removeComment(comment)} disabled={busyId === comment.id} aria-label={t("adminComments.deleteComment")}>
-                                        {busyId === comment.id ? "…" : t("adminComments.delete")}
-                                    </button>
+                                    <div className="admin-comment-row-actions">
+                                        {comment.author_role === "user" && (
+                                            <button
+                                                type="button"
+                                                className={`admin-comment-permission-button ${comment.author_can_comment ? "is-block" : "is-allow"}`}
+                                                onClick={() => void toggleCommentAuthorPermission(comment)}
+                                                disabled={busyCommentPermissionUserId !== null}
+                                                aria-label={comment.author_can_comment
+                                                    ? t("adminComments.blockCommentAuthor", { name: comment.author_name })
+                                                    : t("adminComments.unblockCommentAuthor", { name: comment.author_name })}
+                                            >
+                                                {busyCommentPermissionUserId === comment.author_id
+                                                    ? t("adminComments.saving")
+                                                    : comment.author_can_comment ? t("adminComments.block") : t("adminComments.allow")}
+                                            </button>
+                                        )}
+                                        <button type="button" className="admin-comment-delete" onClick={() => void removeComment(comment)} disabled={busyId === comment.id} aria-label={t("adminComments.deleteComment")}>
+                                            {busyId === comment.id ? "…" : t("adminComments.delete")}
+                                        </button>
+                                    </div>
                                 </article>
                             ))}
                         </div>
