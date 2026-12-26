@@ -23,6 +23,17 @@ class ProductCommentApiTests(TestCase):
             loves_bees=True,
         )
 
+    def test_comments_can_be_read_anonymously_but_creation_requires_authentication(self):
+        self.product.comments.create(author=self.user, text="Публічний коментар")
+        url = f"/api/products/{self.product.pk}/comments/"
+
+        listed = self.client.get(url)
+        self.assertEqual(listed.status_code, 200, listed.data)
+        self.assertEqual(listed.data["count"], 1)
+
+        created = self.client.post(url, {"text": "Коментар без авторизації"}, format="json")
+        self.assertEqual(created.status_code, 403, created.data)
+
     def test_authenticated_user_can_create_and_read_product_comment(self):
         self.client.force_authenticate(user=self.user)
         created = self.client.post(
@@ -71,6 +82,39 @@ class ProductCommentApiTests(TestCase):
         self.assertEqual(replies.data["results"][0]["id"], reply_response.data["id"])
 
 
+    def test_reply_count_includes_all_nested_descendants(self):
+        root = self.product.comments.create(author=self.user, text="Початковий коментар")
+        reply = self.product.comments.create(author=self.user, parent=root, text="Відповідь першого рівня")
+        nested_reply = self.product.comments.create(
+            author=self.user,
+            parent=reply,
+            text="Відповідь другого рівня",
+        )
+        self.product.comments.create(
+            author=self.user,
+            parent=nested_reply,
+            text="Відповідь третього рівня",
+        )
+
+        root_page = self.client.get(f"/api/products/{self.product.pk}/comments/")
+        self.assertEqual(root_page.status_code, 200)
+        self.assertEqual(root_page.data["results"][0]["id"], root.pk)
+        self.assertEqual(root_page.data["results"][0]["reply_count"], 3)
+
+        first_level_page = self.client.get(
+            f"/api/products/{self.product.pk}/comments/",
+            {"parent_id": root.pk},
+        )
+        self.assertEqual(first_level_page.status_code, 200)
+        self.assertEqual(first_level_page.data["results"][0]["reply_count"], 2)
+
+        second_level_page = self.client.get(
+            f"/api/products/{self.product.pk}/comments/",
+            {"parent_id": reply.pk},
+        )
+        self.assertEqual(second_level_page.status_code, 200)
+        self.assertEqual(second_level_page.data["results"][0]["reply_count"], 1)
+
     def test_product_comments_are_paginated_and_replies_are_requested_separately(self):
         parent = self.product.comments.create(author=self.user, text="Кореневий коментар")
         for index in range(25):
@@ -93,6 +137,32 @@ class ProductCommentApiTests(TestCase):
         self.assertEqual(replies_page.data["count"], 12)
         self.assertEqual(len(replies_page.data["results"]), 10)
         self.assertIsNotNone(replies_page.data["next"])
+
+
+    def test_comment_thread_is_limited_to_four_levels(self):
+        self.client.force_authenticate(user=self.user)
+        url = f"/api/products/{self.product.pk}/comments/"
+        parent_id = None
+
+        # Level 1 is the root comment; three nested replies bring the thread to level 4.
+        for level in range(4):
+            payload = {"text": f"Comment level {level + 1}"}
+            if parent_id is not None:
+                payload["parent_id"] = parent_id
+
+            response = self.client.post(url, payload, format="json")
+            self.assertEqual(response.status_code, 201, response.data)
+            parent_id = response.data["id"]
+
+        too_deep_response = self.client.post(
+            url,
+            {"text": "Fifth level must be rejected", "parent_id": parent_id},
+            format="json",
+        )
+        self.assertEqual(too_deep_response.status_code, 400, too_deep_response.data)
+        self.assertIn("parent_id", too_deep_response.data)
+        self.assertEqual(self.product.comments.count(), 4)
+
 
     def test_reply_cannot_target_a_comment_from_another_product(self):
         other_product = create_product(

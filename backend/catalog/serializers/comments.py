@@ -7,6 +7,9 @@ from catalog.localization import get_requested_catalog_language_code
 from catalog.models import ProductComment
 
 
+MAX_COMMENT_NESTING_LEVEL = 4
+
+
 class ProductCommentSerializer(serializers.ModelSerializer):
     product_id = serializers.IntegerField(source="product.id", read_only=True)
     product_name = serializers.SerializerMethodField()
@@ -55,10 +58,29 @@ class ProductCommentSerializer(serializers.ModelSerializer):
             product = self.instance.product
         if product is not None and parent.product_id != product.pk:
             raise serializers.ValidationError(_("Відповідь має стосуватися того самого товару."))
+
+        # Count the parent itself as level 1 so the complete thread has at most
+        # four levels, including the original comment.
+        parent_level = 1
+        ancestor = parent.parent
+        visited_ids = {parent.pk}
+        while ancestor is not None and ancestor.pk not in visited_ids:
+            parent_level += 1
+            visited_ids.add(ancestor.pk)
+            ancestor = ancestor.parent
+
+        if parent_level >= MAX_COMMENT_NESTING_LEVEL:
+            raise serializers.ValidationError(
+                _("Максимальна глибина вкладеності коментарів — 4 рівні.")
+            )
         return parent
 
 
     def get_reply_count(self, instance):
+        descendant_counts = self.context.get("descendant_counts")
+        if descendant_counts is not None:
+            return descendant_counts.get(instance.pk, 0)
+
         annotated_count = getattr(instance, "reply_count", None)
         if annotated_count is not None:
             return annotated_count

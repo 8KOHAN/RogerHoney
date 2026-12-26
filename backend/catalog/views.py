@@ -1,6 +1,7 @@
 """Viewsets for localized catalog resources."""
 
 from django.conf import settings
+from django.db import connection
 from django.db.models import Count
 from django.db.models.deletion import ProtectedError
 from django.utils.translation import gettext as _
@@ -44,6 +45,35 @@ class ProductCommentPagination(PageNumberPagination):
     page_size = 20
     page_size_query_param = "page_size"
     max_page_size = 50
+
+
+def get_comment_descendant_counts(product_id, comment_ids):
+    """Count all descendants for a page of comments without loading comment text."""
+    if not comment_ids:
+        return {}
+
+    table = connection.ops.quote_name(ProductComment._meta.db_table)
+    placeholders = ", ".join(["%s"] * len(comment_ids))
+    sql = f"""
+        WITH RECURSIVE comment_descendants(root_id, descendant_id) AS (
+            SELECT id, id
+            FROM {table}
+            WHERE id IN ({placeholders}) AND product_id = %s
+
+            UNION ALL
+
+            SELECT tree.root_id, child.id
+            FROM comment_descendants AS tree
+            INNER JOIN {table} AS child ON child.parent_id = tree.descendant_id
+            WHERE child.product_id = %s
+        )
+        SELECT root_id, COUNT(*) - 1 AS descendant_count
+        FROM comment_descendants
+        GROUP BY root_id
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(sql, [*comment_ids, product_id, product_id])
+        return {comment_id: count for comment_id, count in cursor.fetchall()}
 
 
 class CatalogLanguageViewSet(viewsets.ModelViewSet):
@@ -95,6 +125,9 @@ class ProductViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return [AllowAny()]
         if self.action == "comments":
+            # Product discussions are public, but only authenticated users may post.
+            if self.request.method == "GET":
+                return [AllowAny()]
             return [IsAuthenticated()]
         return [IsAdminRole()]
 
@@ -151,7 +184,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         if request.method == "GET":
             comments = product.comments.select_related("author", "product").prefetch_related(
                 "product__translations__language"
-            ).annotate(reply_count=Count("replies", distinct=True))
+            )
             parent_param = request.query_params.get("parent_id")
             if parent_param is None:
                 comments = comments.filter(parent__isnull=True).order_by("-created_at", "-id")
@@ -166,10 +199,16 @@ class ProductViewSet(viewsets.ModelViewSet):
 
             paginator = ProductCommentPagination()
             page = paginator.paginate_queryset(comments, request, view=self)
+            page_comment_ids = [comment.pk for comment in page] if page else []
+            descendant_counts = get_comment_descendant_counts(product.pk, page_comment_ids)
             serializer = ProductCommentSerializer(
                 page,
                 many=True,
-                context={"request": request, "product": product},
+                context={
+                    "request": request,
+                    "product": product,
+                    "descendant_counts": descendant_counts,
+                },
             )
             response = paginator.get_paginated_response(serializer.data)
             response.data["total_count"] = product.comments.count()

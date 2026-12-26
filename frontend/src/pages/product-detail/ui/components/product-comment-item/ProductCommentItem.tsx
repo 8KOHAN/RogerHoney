@@ -4,7 +4,10 @@ import type { ProductComment } from "../../../../../entities/product/model/types
 import { UserAvatar } from "../../../../../shared/ui/data-display/UserAvatar";
 import "./ProductCommentItem.css";
 
+const MAX_COMMENT_NESTING_LEVEL = 4;
+
 type ProductCommentItemProps = {
+  depth: number;
   comment: ProductComment;
   replies: ProductComment[];
   repliesByParent: Map<number, ProductComment[]>;
@@ -51,8 +54,9 @@ export function ProductCommentItem(props: ProductCommentItemProps) {
   const isEditing = editingCommentId === comment.id;
   const isBusy = busyCommentId === comment.id;
   const isPermissionBusy = busyPermissionUserId === comment.author_id;
-  const isReplyFormOpen = replyingToCommentId === comment.id;
-  const isRepliesExpanded = expandedReplyIds.has(comment.id);
+  const isAtMaxNestingLevel = props.depth >= MAX_COMMENT_NESTING_LEVEL - 1;
+  const isReplyFormOpen = !isAtMaxNestingLevel && replyingToCommentId === comment.id;
+  const isRepliesExpanded = !isAtMaxNestingLevel && expandedReplyIds.has(comment.id);
   const isRepliesLoading = replyLoadingIds.has(comment.id);
   const canBlockAuthor = isAdmin && comment.author_role === "user" && comment.author_id !== currentUserId;
 
@@ -96,25 +100,9 @@ export function ProductCommentItem(props: ProductCommentItemProps) {
 
         {!isEditing && (
           <div className="product-comment-actions">
-            {canReply && (
+            {canReply && !isAtMaxNestingLevel && (
               <button type="button" className="is-quiet" onClick={() => onStartReply(comment)} disabled={isBusy}>
                 {t("productDetail.reply")}
-              </button>
-            )}
-            {comment.reply_count > 0 && (
-              <button
-                type="button"
-                className="is-quiet product-comment-replies-toggle"
-                onClick={() => onToggleReplies(comment)}
-                aria-expanded={isRepliesExpanded}
-                aria-controls={`comment-replies-${comment.id}`}
-                disabled={isRepliesLoading}
-              >
-                {isRepliesLoading
-                  ? t("productDetail.loadingReplies")
-                  : isRepliesExpanded
-                    ? t("productDetail.hideReplies", { count: comment.reply_count })
-                    : t("productDetail.viewReplies", { count: comment.reply_count })}
               </button>
             )}
             {canManage && (
@@ -145,7 +133,7 @@ export function ProductCommentItem(props: ProductCommentItemProps) {
           </div>
         )}
 
-        {isReplyFormOpen && (
+        {isReplyFormOpen && !isAtMaxNestingLevel && (
           <form className="product-comment-reply-form" onSubmit={(event) => onSubmitReply(event, comment)}>
             <textarea
               value={replyText}
@@ -168,9 +156,34 @@ export function ProductCommentItem(props: ProductCommentItemProps) {
             </div>
           </form>
         )}
+      </div>
 
-        {isRepliesExpanded && (
-          <div className="product-comment-replies" id={`comment-replies-${comment.id}`}>
+      {!isEditing && !isAtMaxNestingLevel && comment.reply_count > 0 && !isRepliesExpanded && (
+        <div className="product-comment-thread-control">
+          <button
+            type="button"
+            className="product-comment-thread-toggle"
+            onClick={() => onToggleReplies(comment)}
+            aria-expanded={false}
+            aria-controls={`comment-replies-${comment.id}`}
+            aria-label={isRepliesLoading
+              ? t("productDetail.loadingReplies")
+              : t("productDetail.viewReplies", { count: comment.reply_count })}
+            disabled={isRepliesLoading}
+          >
+            <span className="product-comment-thread-chevron" aria-hidden="true" />
+            <span>
+              {isRepliesLoading
+                ? t("productDetail.loadingReplies")
+                : t("productDetail.viewReplies", { count: comment.reply_count })}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {isRepliesExpanded && !isAtMaxNestingLevel && (
+        <div className="product-comment-replies" id={`comment-replies-${comment.id}`}>
+          <div className="product-comment-replies-content">
             {isRepliesLoading && replies.length === 0 && (
               <p className="product-comment-replies-status">{t("productDetail.loadingReplies")}</p>
             )}
@@ -179,11 +192,12 @@ export function ProductCommentItem(props: ProductCommentItemProps) {
                 key={reply.id}
                 {...props}
                 comment={reply}
+                depth={props.depth + 1}
                 replies={repliesByParent.get(reply.id) ?? []}
                 canManage={Boolean(isAdmin || reply.author_id === currentUserId)}
               />
             ))}
-            {isRepliesExpanded && hasMoreRepliesByParent[comment.id] && (
+            {hasMoreRepliesByParent[comment.id] && (
               <button
                 type="button"
                 className="product-comment-load-more-replies"
@@ -193,9 +207,20 @@ export function ProductCommentItem(props: ProductCommentItemProps) {
                 {isRepliesLoading ? t("productDetail.loadingReplies") : t("productDetail.loadMoreReplies")}
               </button>
             )}
+            <button
+              type="button"
+              className="product-comment-thread-toggle product-comment-thread-collapse"
+              onClick={() => onToggleReplies(comment)}
+              aria-expanded={true}
+              aria-controls={`comment-replies-${comment.id}`}
+              aria-label={t("productDetail.hideReplies", { count: comment.reply_count })}
+            >
+              <span className="product-comment-thread-chevron" aria-hidden="true" />
+              <span>{t("productDetail.hideReplies", { count: comment.reply_count })}</span>
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </article>
   );
 }

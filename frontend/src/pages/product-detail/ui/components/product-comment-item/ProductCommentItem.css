@@ -1,13 +1,28 @@
 .product-comment-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 13px;
-  padding: 19px 4px;
+  --comment-avatar-size: 40px;
+  --comment-column-gap: 10px;
+  --comment-reply-indent: 11px;
+  display: grid;
+  grid-template-columns: var(--comment-avatar-size) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--comment-column-gap);
+  row-gap: 0;
+  padding: 13px 4px 11px;
   border-bottom: 1px solid rgba(247, 220, 174, .1);
+  box-sizing: border-box;
+}
+
+.product-comment-item > .profile-avatar--medium {
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--comment-avatar-size);
+  height: var(--comment-avatar-size);
+  font-size: calc(var(--comment-avatar-size) * .46);
 }
 
 .product-comment-body {
-  flex: 1;
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
 }
 
@@ -15,7 +30,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 11px;
+  gap: 6px 11px;
 }
 
 .product-comment-meta strong {
@@ -29,10 +44,10 @@
 }
 
 .product-comment-body p {
-  margin: 8px 0 0;
+  margin: 7px 0 0;
   color: var(--color-text-soft);
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -40,13 +55,13 @@
 .product-comment-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 11px;
+  gap: 7px;
+  margin-top: 9px;
 }
 
 .product-comment-actions button {
-  min-height: 29px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 0 9px;
   border: 1px solid rgba(243, 180, 62, .25);
   border-radius: 999px;
   background: rgba(243, 180, 62, .06);
@@ -76,7 +91,7 @@
 .product-comment-edit-form {
   display: grid;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 9px;
 }
 
 .product-comment-edit-form textarea {
@@ -101,8 +116,8 @@
 .product-comment-reply-form {
   display: grid;
   gap: 8px;
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: 10px;
+  padding: 11px;
   border: 1px solid rgba(243, 180, 62, .14);
   border-radius: 12px;
   background: rgba(0, 0, 0, .12);
@@ -127,38 +142,195 @@
   outline: none;
 }
 
+/* Keep thread controls separate from edit/delete actions. */
+.product-comment-thread-control {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  min-width: 0;
+  margin: 5px 0 0;
+}
+
+.product-comment-thread-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 2px 9px 2px 1px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-honey-light);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: color .16s ease, background-color .16s ease;
+}
+
+.product-comment-thread-toggle:hover:not(:disabled),
+.product-comment-thread-toggle:active:not(:disabled) {
+  background: rgba(243, 180, 62, .08);
+  color: var(--color-honey);
+}
+
+.product-comment-thread-toggle:focus-visible {
+  outline: 2px solid rgba(255, 215, 121, .8);
+  outline-offset: 2px;
+}
+
+.product-comment-thread-toggle:disabled {
+  cursor: wait;
+  opacity: .68;
+}
+
+.product-comment-thread-chevron {
+  display: inline-block;
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .16s ease, margin .16s ease;
+}
+
+.product-comment-thread-toggle[aria-expanded="true"] .product-comment-thread-chevron {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
 .product-comment-replies {
-  display: grid;
-  gap: 0;
-  margin: 15px 0 0 2px;
-  padding-left: clamp(12px, 2vw, 22px);
-  border-left: 1px solid rgba(243, 180, 62, .19);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 0 0 0 var(--comment-reply-indent);
+  box-sizing: border-box;
+}
+
+.product-comment-replies-content {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The collapse control sits after the visible reply list. */
+.product-comment-thread-collapse {
+  margin-top: 5px;
+  margin-left: calc(var(--comment-avatar-size) + var(--comment-column-gap) - var(--comment-reply-indent));
 }
 
 .product-comment-item.is-reply {
-  padding-top: 13px;
-  padding-bottom: 13px;
+  --comment-avatar-size: 30px;
+  --comment-column-gap: 8px;
+  --comment-reply-indent: 11px;
+  padding: 8px 0 7px;
 }
 
-.product-comment-item.is-reply:last-child {
+.product-comment-replies-content > .product-comment-item:first-child {
+  padding-top: 1px;
+}
+
+.product-comment-replies-content > .product-comment-item:last-of-type {
+  padding-bottom: 2px;
   border-bottom: 0;
 }
 
-.product-comment-replies > .product-comment-item:first-child {
-  padding-top: 0;
-}
-
-
-.product-comment-replies-toggle {
-    color: var(--color-honey-light);
-}
-
 .product-comment-replies-status {
-    margin: 8px 0;
-    color: var(--color-muted);
-    font-size: 11px;
+  margin: 7px 0;
+  color: var(--color-muted);
+  font-size: 10px;
 }
 
 .product-comment-load-more-replies {
-    margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  margin: 5px 0 4px;
+  padding: 0 10px;
+  border: 1px solid rgba(243, 180, 62, .24);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-honey-light);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.product-comment-load-more-replies:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+@media (max-width: 600px) {
+  .product-comment-item {
+    --comment-avatar-size: 36px;
+    --comment-column-gap: 8px;
+    --comment-reply-indent: 8px;
+    padding: 11px 1px 9px;
+  }
+
+  .product-comment-meta {
+    gap: 5px 8px;
+  }
+
+  .product-comment-body p {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .product-comment-actions {
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .product-comment-actions button {
+    min-height: 31px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .product-comment-thread-control {
+    margin-top: 4px;
+  }
+
+  .product-comment-thread-toggle {
+    min-height: 34px;
+    gap: 8px;
+    padding: 3px 10px 3px 1px;
+    font-size: 11px;
+  }
+
+  .product-comment-replies {
+    padding-left: var(--comment-reply-indent);
+  }
+
+  .product-comment-item.is-reply {
+    --comment-avatar-size: 28px;
+    --comment-column-gap: 7px;
+    --comment-reply-indent: 8px;
+    padding: 7px 0 6px;
+  }
+
+  .product-comment-thread-collapse {
+    margin-top: 5px;
+  }
+
+  .product-comment-reply-form {
+    margin-top: 8px;
+    padding: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-comment-thread-toggle,
+  .product-comment-thread-chevron {
+    transition: none;
+  }
 }

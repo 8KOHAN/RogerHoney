@@ -184,9 +184,25 @@ export function ProductComments({ productId }: ProductCommentsProps) {
     setIsSendingReply(true);
     try {
       const created = await createProductComment(productId, replyText.trim(), parent.id);
-      setComments((current) => [created, ...current.map((item) => item.id === parent.id
-        ? { ...item, reply_count: item.reply_count + 1 }
-        : item)]);
+      setComments((current) => {
+        const commentsById = new Map<number, ProductComment>(
+          current.map((item): [number, ProductComment] => [item.id, item]),
+        );
+        const ancestorIds = new Set<number>();
+        let ancestorId: number | null = parent.id;
+
+        while (ancestorId !== null && !ancestorIds.has(ancestorId)) {
+          ancestorIds.add(ancestorId);
+          ancestorId = commentsById.get(ancestorId)?.parent_id ?? null;
+        }
+
+        return [
+          created,
+          ...current.map((item) => ancestorIds.has(item.id)
+            ? { ...item, reply_count: item.reply_count + 1 }
+            : item),
+        ];
+      });
       setTotalCommentCount((count) => count + 1);
       setExpandedReplyIds((current) => new Set(current).add(parent.id));
       if (!loadedReplyIds.has(parent.id)) {
@@ -322,6 +338,7 @@ export function ProductComments({ productId }: ProductCommentsProps) {
           <ProductCommentItem
             key={comment.id}
             comment={comment}
+            depth={0}
             replies={repliesByParent.get(comment.id) ?? []}
             repliesByParent={repliesByParent}
             expandedReplyIds={expandedReplyIds}
