@@ -1,6 +1,3 @@
-services:
-  - type: web
-    name: rogerhoney
     runtime: python
     region: frankfurt
     plan: free
@@ -21,9 +18,7 @@ services:
       - key: DJANGO_DEBUG
         value: "False"
       - key: DATABASE_URL
-        fromDatabase:
-          name: rogerhoney-db-8kohan
-          property: connectionString
+        sync: false
       - key: SESSION_COOKIE_SECURE
         value: "True"
       - key: CSRF_COOKIE_SECURE
