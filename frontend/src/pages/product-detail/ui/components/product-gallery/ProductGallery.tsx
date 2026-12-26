@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Product, ProductImage } from "../../../../../entities/product/model/types";
 import { ArrowIcon } from "../../../../../shared/ui/icons/ArrowIcon";
+import { ProductImageViewer } from "./components/product-image-viewer/ProductImageViewer";
 import "./ProductGallery.css";
 
 type ProductGalleryProps = {
@@ -23,6 +24,8 @@ export function ProductGallery({ product, productName, categoryLabel }: ProductG
     const gallery = getGallery(product);
     const primaryImageIndex = gallery.findIndex((image) => image.is_primary);
     const [activeImageIndex, setActiveImageIndex] = useState(primaryImageIndex >= 0 ? primaryImageIndex : 0);
+    const [isViewerOpen, setIsViewerOpen] = useState(false);
+    const closeViewer = useCallback(() => setIsViewerOpen(false), []);
 
     const moveGallery = (direction: -1 | 1) => {
         if (gallery.length < 2) return;
@@ -37,10 +40,18 @@ export function ProductGallery({ product, productName, categoryLabel }: ProductG
                     {categoryLabel}
                 </span>
                 {gallery[activeImageIndex]?.image_url ? (
-                    <img
-                        src={gallery[activeImageIndex].image_url}
-                        alt={t("productDetail.photoAlt", { name: productName, index: activeImageIndex + 1 })}
-                    />
+                    <button
+                        type="button"
+                        className="product-detail-image-open"
+                        onClick={() => setIsViewerOpen(true)}
+                        aria-label={t("productDetail.openImageViewer", { name: productName })}
+                        title={t("productDetail.openImageViewer", { name: productName })}
+                    >
+                        <img
+                            src={gallery[activeImageIndex].image_url}
+                            alt={t("productDetail.photoAlt", { name: productName, index: activeImageIndex + 1 })}
+                        />
+                    </button>
                 ) : (
                     <div className="product-detail-placeholder" role="img" aria-label={productName} />
                 )}
@@ -76,6 +87,15 @@ export function ProductGallery({ product, productName, categoryLabel }: ProductG
                         </button>
                     ))}
                 </div>
+            )}
+            {isViewerOpen && gallery.length > 0 && (
+                <ProductImageViewer
+                    images={gallery}
+                    activeIndex={activeImageIndex}
+                    productName={productName}
+                    onActiveIndexChange={setActiveImageIndex}
+                    onClose={closeViewer}
+                />
             )}
         </div>
     );
