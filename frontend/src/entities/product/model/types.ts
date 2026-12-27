@@ -1,3 +1,5 @@
+import type { AvatarBackground, UserRole } from "../../user/model/types";
+
 export interface ProductVariant {
   id: number;
   amount: string;
