@@ -1,6 +1,6 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import "./SiteLayout.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "../../../shared/i18n/ui/LanguageSwitcher";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -37,13 +37,17 @@ function Brand({ footer = false }: { footer?: boolean }) {
 export function SiteLayout() {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const profileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
+    setProfileMenuOpen(false);
     document.documentElement.classList.add("js");
     const header = document.querySelector<HTMLElement>("[data-header]");
     const progressBar = document.querySelector<HTMLElement>("[data-scroll-progress]");
@@ -106,7 +110,12 @@ export function SiteLayout() {
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        const focusWasInProfileMenu = profileMenuRef.current?.contains(document.activeElement) ?? false;
+        setMenuOpen(false);
+        setProfileMenuOpen(false);
+        if (focusWasInProfileMenu) profileMenuTriggerRef.current?.focus();
+      }
     };
     const closeOnDesktop = () => {
       if (window.innerWidth > 900) setMenuOpen(false);
@@ -119,12 +128,36 @@ export function SiteLayout() {
     };
   }, []);
 
+  useEffect(() => {
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
+
   const handleLogout = async () => {
     setLogoutError("");
+    setProfileMenuOpen(false);
+    setMenuOpen(false);
+
+    const currentPath = location.pathname;
+    const isPrivateAccountPage = currentPath === "/account" || currentPath.startsWith("/account/");
+
+    // Leave protected account pages before clearing the user session.
+    // Public pages remain exactly where the user is.
+    if (isPrivateAccountPage) {
+      navigate("/", { replace: true });
+    }
+
     try {
       await logout();
-      navigate("/login", { replace: true });
     } catch {
+      if (isPrivateAccountPage) {
+        navigate(currentPath, { replace: true });
+      }
       setLogoutError(t("common.errorLogout"));
     }
   };
@@ -145,7 +178,10 @@ export function SiteLayout() {
             aria-label={menuOpen ? t("common.closeMenu") : t("common.openMenu")}
             aria-expanded={menuOpen}
             aria-controls="main-navigation"
-            onClick={() => setMenuOpen((value) => !value)}
+            onClick={() => {
+              setMenuOpen((value) => !value);
+              setProfileMenuOpen(false);
+            }}
           >
             <span />
             <span />
@@ -175,21 +211,60 @@ export function SiteLayout() {
                 >{t("nav.admin")}</Link>
               )
             }
-            <Link className="nav-account" to="/account/" onClick={() => setMenuOpen(false)}>
-              <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
-              <span>{t("nav.account")}</span>
-            </Link>
             <LanguageSwitcher className="language-switcher--mobile" />
-            <button className="nav-logout" type="button" onClick={() => void handleLogout()}>{t("nav.logout")} <span><ArrowIcon direction="up-right" /></span></button>
           </nav>
           <div className="header-user-actions">
             <LanguageSwitcher className="language-switcher--desktop" />
-            <Link className="header-profile-link" to="/account/" aria-label={t("nav.accountAria")} title={t("nav.account")}>
-              <UserAvatar background={user?.avatar_background} letter={user?.avatar_letter} size="small" />
-              <span className="header-user-name" title={user?.email}>{user?.first_name || user?.username}</span>
-            </Link>
-            <button className="header-action header-logout" type="button" onClick={() => void handleLogout()}>{t("nav.logoutShort")} <span><ArrowIcon direction="up-right" /></span>
-            </button>
+            <div
+              className={`profile-menu${profileMenuOpen ? " is-open" : ""}`}
+              ref={profileMenuRef}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setProfileMenuOpen(false);
+                }
+              }}
+            >
+              <button
+                className="profile-menu-trigger"
+                ref={profileMenuTriggerRef}
+                type="button"
+                aria-label={t("nav.profileMenuAria")}
+                aria-expanded={profileMenuOpen}
+                aria-controls="profile-menu-dropdown"
+                disabled={isLoading}
+                onClick={() => setProfileMenuOpen((value) => !value)}
+              >
+                <UserAvatar
+                  background={user?.avatar_background ?? (user ? "honey" : "slate")}
+                  letter={user?.avatar_letter ?? (user?.first_name?.slice(0, 1) || user?.username?.slice(0, 1) || "?")}
+                  size="small"
+                />
+                {user && <span className="header-user-name" title={user.email}>{user.first_name || user.username}</span>}
+              </button>
+              {profileMenuOpen && !isLoading && (
+                <div className="profile-menu-dropdown" id="profile-menu-dropdown">
+                  {user ? (
+                    <>
+                      <Link to="/account/" onClick={() => setProfileMenuOpen(false)}>
+                        {t("nav.account")}
+                      </Link>
+                      <button className="profile-menu-signout" type="button" onClick={() => void handleLogout()}>
+                        {t("nav.logout")}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/login" onClick={() => setProfileMenuOpen(false)}>
+                        {t("auth.login")}
+                      </Link>
+                      <Link to="/register" onClick={() => setProfileMenuOpen(false)}>
+                        {t("auth.createAccount")}
+                      </Link>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <main id="main-content">

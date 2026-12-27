@@ -1,21 +1,20 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { readableApiError } from "../../../shared/api/client";
 import { AuthFrame } from "../../../features/auth/ui/AuthFrame";
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { user, isLoading, login } = useAuth();
+  const { isLoading, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (!isLoading && user) return <Navigate to="/" replace />;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -23,7 +22,8 @@ export function LoginPage() {
     setIsSubmitting(true);
     try {
       await login({ identifier: identifier.trim(), password });
-      navigate("/", { replace: true });
+      const redirectPath = (location.state as { from?: string } | null)?.from;
+      navigate(redirectPath?.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/", { replace: true });
     } catch (submitError) {
       setError(readableApiError(submitError));
     } finally {
@@ -35,7 +35,7 @@ export function LoginPage() {
     <AuthFrame
       title={t("auth.loginTitle")}
       subtitle={t("auth.loginSubtitle")}
-      footer={<>{t("auth.loginPrompt")} <Link to="/register">{t("auth.createAccount")} <span><ArrowIcon direction="up-right" /></span></Link></>}
+      footer={<>{t("auth.loginPrompt")} <Link to="/register" state={location.state}>{t("auth.createAccount")} <span><ArrowIcon direction="up-right" /></span></Link></>}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {

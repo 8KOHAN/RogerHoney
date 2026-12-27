@@ -81,7 +81,8 @@
     "logoutShort": "Log out",
     "mainAria": "Main navigation",
     "adminAria": "Administrator navigation",
-    "brandHome": "ROGER HONEY — home page"
+    "brandHome": "ROGER HONEY — home page",
+    "profileMenuAria": "Open account menu"
   },
   "footer": {
     "tagline": "A small apiary. A great love for what we do.",
@@ -256,7 +257,8 @@
     "passwordsMismatch": "Passwords do not match.",
     "loveBeesRequired": "Please confirm that you love bees to create an account.",
     "legal": "A small apiary. A great love for what we do.",
-    "members": "MEMBERS"
+    "members": "MEMBERS",
+    "continueAsGuest": "Continue browsing as a guest"
   },
   "account": {
     "kicker": "YOUR SPACE",
@@ -379,7 +381,8 @@
     "saving": "Saving…",
     "edit": "Edit",
     "delete": "Delete",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "signInToComment": "Sign in or create an account to join the discussion."
   },
   "complaint": {
     "coverTitle": "Feedback",
@@ -422,7 +425,9 @@
     "coverNumber": "03 / YOUR VOICE MATTERS",
     "customerCare": "ROGER HONEY / CUSTOMER CARE",
     "phoneHelp": "Optional. Add a number if you prefer to be contacted by phone.",
-    "rateLimit": "You can send one message per minute. Please wait a moment before trying again."
+    "rateLimit": "You can send one message per minute. Please wait a moment before trying again.",
+    "signInRequiredTitle": "Sign in to send a message",
+    "signInRequiredBody": "Please sign in or create an account before sending feedback."
   },
   "adminLayout": {
     "brandSubtitle": "CONTROL ROOM",

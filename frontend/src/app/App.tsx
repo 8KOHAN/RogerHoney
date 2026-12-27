@@ -49,8 +49,12 @@ function RequireAdmin() {
 
 function GuestOnly({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
+  const location = useLocation();
   if (isLoading) return <LoadingScreen />;
-  if (user) return <Navigate to="/" replace />;
+  if (user) {
+    const redirectPath = (location.state as { from?: string } | null)?.from;
+    return <Navigate to={redirectPath?.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/"} replace />;
+  }
   return children;
 }
 
@@ -81,18 +85,20 @@ export function App() {
       <Routes>
         <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
         <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
-        <Route element={<RequireAuthentication />}>
-          <Route element={<SiteLayout />}>
-            <Route index element={<HomePage />} />
-            <Route path="about/" element={<AboutPage />} />
-            <Route path="contacts/" element={<ContactsPage />} />
+        <Route element={<SiteLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="about/" element={<AboutPage />} />
+          <Route path="contacts/" element={<ContactsPage />} />
+          <Route path="contact/" element={<ContactsPage />} />
+          <Route path="products/" element={<ProductsPage />} />
+          <Route path="products/categories/" element={<Navigate to="/products/" replace />} />
+          <Route path="products/:id/" element={<ProductDetailPage />} />
+          <Route path="complaint/" element={<ComplaintPage />} />
+          <Route element={<RequireAuthentication />}>
             <Route path="account/" element={<AccountPage />} />
-            <Route path="contact/" element={<ContactsPage />} />
-            <Route path="products/" element={<ProductsPage />} />
-            <Route path="products/categories/" element={<Navigate to="/products/" replace />} />
-            <Route path="products/:id/" element={<ProductDetailPage />} />
-            <Route path="complaint/" element={<ComplaintPage />} />
           </Route>
+        </Route>
+        <Route element={<RequireAuthentication />}>
           <Route element={<RequireAdmin />}>
             <Route path="admin/" element={<AdminLayout />}>
               <Route index element={<AdminPage />} />

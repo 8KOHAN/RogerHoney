@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router-dom";
 import type { ProductComment } from "../../../../../entities/product/model/types";
 import { normalizeLanguage } from "../../../../../shared/i18n";
 import { readableApiError } from "../../../../../shared/api/client";
@@ -26,7 +27,8 @@ const REPLY_PAGE_SIZE = 10;
 
 export function ProductComments({ productId }: ProductCommentsProps) {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
+  const location = useLocation();
   const [comments, setComments] = useState<ProductComment[]>([]);
   const [threadReplies, setThreadReplies] = useState<ProductComment[]>([]);
   const [totalCommentCount, setTotalCommentCount] = useState(0);
@@ -66,6 +68,16 @@ export function ProductComments({ productId }: ProductCommentsProps) {
     [comments],
   );
   const activeThread = rootComments.find((comment) => comment.id === activeThreadId) ?? null;
+  const authenticationPrompt = (
+    <div className="product-comments-auth-required" role="status">
+      <p>{t("productDetail.signInToComment")}</p>
+      <div>
+        <Link to="/login" state={{ from: location.pathname }}>{t("auth.login")}</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/register" state={{ from: location.pathname }}>{t("auth.createAccount")}</Link>
+      </div>
+    </div>
+  );
   const replyTarget = replyTargetId === activeThreadId
     ? activeThread
     : threadReplies.find((comment) => comment.id === replyTargetId) ?? null;
@@ -462,16 +474,18 @@ export function ProductComments({ productId }: ProductCommentsProps) {
         <p>{t("productDetail.commentPrompt")}</p>
       </div>
 
-      {activeThreadId === null && (
-        <ProductCommentForm
-          avatarBackground={user?.avatar_background}
-          avatarLetter={user?.avatar_letter}
-          canComment={canComment}
-          commentText={commentText}
-          isSending={isSendingComment}
-          onCommentTextChange={setCommentText}
-          onSubmit={(event) => void submitComment(event)}
-        />
+      {activeThreadId === null && !authLoading && (
+        user ? (
+          <ProductCommentForm
+            avatarBackground={user.avatar_background}
+            avatarLetter={user.avatar_letter}
+            canComment={canComment}
+            commentText={commentText}
+            isSending={isSendingComment}
+            onCommentTextChange={setCommentText}
+            onSubmit={(event) => void submitComment(event)}
+          />
+        ) : authenticationPrompt
       )}
       {user && !canComment && (
         <p className="product-comments-locked" role="status">{t("productDetail.locked")}</p>
@@ -523,6 +537,7 @@ export function ProductComments({ productId }: ProductCommentsProps) {
                 </button>
               )}
             </div>
+            {!authLoading && !user && activeThread && authenticationPrompt}
             {canComment && activeThread && (
               <form className="product-comment-reply-form" onSubmit={(event) => void submitReply(event)}>
                 {replyTarget && (

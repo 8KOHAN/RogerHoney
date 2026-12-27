@@ -1,15 +1,16 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { readableApiError } from "../../../shared/api/client";
 import { AuthFrame } from "../../../features/auth/ui/AuthFrame";
 
 export function RegisterPage() {
   const { t } = useTranslation();
-  const { user, isLoading, register } = useAuth();
+  const { isLoading, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,8 +19,6 @@ export function RegisterPage() {
   const [lovesBees, setLovesBees] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  if (!isLoading && user) return <Navigate to="/" replace />;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,7 +41,8 @@ export function RegisterPage() {
         password_confirm: passwordConfirm,
         loves_bees: lovesBees,
       });
-      navigate("/", { replace: true });
+      const redirectPath = (location.state as { from?: string } | null)?.from;
+      navigate(redirectPath?.startsWith("/") && !redirectPath.startsWith("//") ? redirectPath : "/", { replace: true });
     } catch (submitError) {
       setError(readableApiError(submitError));
     } finally {
@@ -54,7 +54,7 @@ export function RegisterPage() {
     <AuthFrame
       title={t("auth.registerTitle")}
       subtitle={t("auth.registerSubtitle")}
-      footer={<>{t("auth.registerPrompt")} <Link to="/login">{t("auth.login")} <span><ArrowIcon direction="up-right" /></span></Link></>}
+      footer={<>{t("auth.registerPrompt")} <Link to="/login" state={location.state}>{t("auth.login")} <span><ArrowIcon direction="up-right" /></span></Link></>}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {

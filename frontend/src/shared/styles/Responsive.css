@@ -622,10 +622,6 @@
     .header-user-name {
         display: none;
     }
-
-    .header-logout {
-        padding-inline: 12px;
-    }
 }
 
 @media (max-width: 900px) {
@@ -656,8 +652,7 @@
         gap: 6px;
     }
 
-    .site-header .header-user-name,
-    .site-header .header-logout {
+    .site-header .header-user-name {
         display: none;
     }
 
@@ -667,28 +662,6 @@
 
     .site-header .language-switcher--mobile {
         display: none;
-    }
-
-    .nav-account {
-        display: block;
-        padding: 0 0 12px;
-        color: var(--color-muted);
-        font-size: 11px;
-    }
-
-    .nav-logout {
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 23px;
-        padding: 14px 17px;
-        border: 1px solid rgba(243, 180, 62, 0.42);
-        border-radius: 999px;
-        background: transparent;
-        color: var(--color-honey-light);
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
     }
 
     .contacts-layout {
@@ -779,33 +752,6 @@
     }
 }
 
-
-@media (max-width: 900px) {
-    .main-nav .nav-account {
-        display: inline-flex;
-        width: 100%;
-        min-height: 58px;
-        align-items: center;
-        gap: 12px;
-        margin: 16px 0 4px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--color-line);
-        color: var(--color-text-soft);
-        font-family: var(--font-sans);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0;
-        text-decoration: none;
-    }
-
-    .main-nav .nav-account .profile-avatar {
-        width: 36px;
-        height: 36px;
-        font-family: var(--font-serif);
-        font-size: 17px;
-    }
-}
-
 /* Keep the compact header controls usable on very narrow phones. */
 @media (max-width: 380px) {
     .site-header {
@@ -852,7 +798,7 @@
         font-size: 9px;
     }
 
-    .site-header .header-profile-link .profile-avatar {
+    .site-header .profile-menu-trigger .profile-avatar {
         width: 30px;
         height: 30px;
         font-size: 14px;

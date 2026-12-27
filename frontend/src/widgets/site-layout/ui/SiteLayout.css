@@ -326,17 +326,6 @@ button:disabled {
     white-space: nowrap;
 }
 
-.header-logout {
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
-}
-
-.nav-logout,
-.nav-account {
-    display: none;
-}
-
 .logout-error {
     margin-top: 18px;
     margin-bottom: 0;
@@ -434,37 +423,123 @@ button:disabled {
 }
 
 
-.header-profile-link {
-    display: inline-flex;
-    min-width: 0;
-    align-items: center;
-    gap: 9px;
-    text-decoration: none;
+.profile-menu {
+    position: relative;
+    flex: 0 0 auto;
 }
 
-.header-profile-link:hover .profile-avatar {
+/* Keep the guest avatar itself compact; do not add a hover pill around it. */
+.profile-menu-trigger--guest {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-radius: 50%;
+}
+
+.profile-menu-trigger--guest:hover,
+.profile-menu.is-open .profile-menu-trigger--guest {
+    border-color: transparent;
+    background: transparent;
+}
+
+.profile-menu-trigger--guest:hover .profile-avatar,
+.profile-menu.is-open .profile-menu-trigger--guest .profile-avatar {
+    transform: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 14px rgba(0, 0, 0, .2);
+}
+
+.profile-menu-trigger {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 3px 8px 3px 3px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 200ms ease, background 200ms ease;
+}
+
+.profile-menu-trigger:hover,
+.profile-menu.is-open .profile-menu-trigger {
+    border-color: rgba(243, 180, 62, .28);
+    background: rgba(243, 180, 62, .07);
+}
+
+.profile-menu-trigger:focus-visible,
+.profile-menu-dropdown a:focus-visible,
+.profile-menu-dropdown button:focus-visible {
+    outline: 2px solid var(--color-honey-light);
+    outline-offset: 3px;
+}
+
+.profile-menu-trigger .profile-avatar {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.profile-menu-trigger:hover .profile-avatar,
+.profile-menu.is-open .profile-menu-trigger .profile-avatar {
     transform: translateY(-1px);
     box-shadow: 0 0 0 3px rgba(243, 180, 62, .15), 0 6px 18px rgba(0, 0, 0, .25);
 }
 
-.header-profile-link .profile-avatar {
-    transition: transform .2s ease, box-shadow .2s ease;
+.profile-menu-dropdown {
+    position: absolute;
+    z-index: 1005;
+    top: calc(100% + 10px);
+    right: 0;
+    display: grid;
+    min-width: 188px;
+    gap: 3px;
+    padding: 7px;
+    border: 1px solid rgba(243, 180, 62, .24);
+    border-radius: 14px;
+    background: #1b120a;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .38);
 }
 
-@media (max-width: 900px) {
-    .nav-account {
-        display: inline-flex;
-        min-height: 54px;
-        align-items: center;
-        gap: 12px;
-        margin: 18px 0 4px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--color-line);
-        color: var(--color-text-soft);
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
-    }
+.profile-menu-dropdown a,
+.profile-menu-dropdown button {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-soft);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease;
+}
+
+.profile-menu-dropdown a:hover,
+.profile-menu-dropdown button:hover {
+    background: rgba(243, 180, 62, .1);
+    color: var(--color-honey-light);
+}
+
+.profile-menu-dropdown .profile-menu-signout {
+    border-top: 1px solid rgba(247, 220, 174, .1);
+    border-radius: 0 0 8px 8px;
+    color: #e4aaa0;
+}
+
+.profile-menu-dropdown .profile-menu-signout:hover {
+    background: rgba(228, 170, 160, .08);
+    color: #ffd0c7;
 }
 
 .language-switcher--mobile {
@@ -481,4 +556,73 @@ button:disabled {
         align-self: flex-start;
         margin-top: 14px;
     }
+}
+
+
+/* Keep avatar hover feedback subtle when the account name is not displayed. */
+.site-header .profile-menu-trigger--guest:hover,
+.site-header .profile-menu.is-open .profile-menu-trigger--guest {
+    border-color: transparent;
+    background: transparent;
+}
+
+.site-header .profile-menu-trigger--guest:hover .profile-avatar,
+.site-header .profile-menu.is-open .profile-menu-trigger--guest .profile-avatar {
+    transform: none;
+    box-shadow: 0 0 0 2px rgba(243, 180, 62, .07), 0 3px 10px rgba(0, 0, 0, .18);
+}
+
+/* At these widths the username is hidden, so avoid the empty hover pill
+   around registered users' avatars as well. */
+@media (max-width: 1220px) {
+    .site-header .profile-menu-trigger:not(.profile-menu-trigger--guest) {
+        min-height: 34px;
+        padding: 0;
+        gap: 0;
+        border-color: transparent;
+        background: transparent;
+    }
+
+    .site-header .profile-menu-trigger:not(.profile-menu-trigger--guest):hover,
+    .site-header .profile-menu.is-open .profile-menu-trigger:not(.profile-menu-trigger--guest) {
+        border-color: transparent;
+        background: transparent;
+    }
+
+    .site-header .profile-menu-trigger:not(.profile-menu-trigger--guest):hover .profile-avatar,
+    .site-header .profile-menu.is-open .profile-menu-trigger:not(.profile-menu-trigger--guest) .profile-avatar {
+        transform: none;
+        box-shadow: 0 0 0 2px rgba(243, 180, 62, .07), 0 3px 10px rgba(0, 0, 0, .18);
+    }
+}
+
+@media (max-width: 680px) {
+    .site-header .profile-menu-trigger--guest {
+        width: 34px;
+        height: 34px;
+        min-height: 34px;
+    }
+}
+
+/* Keep the guest trigger exactly aligned with its 34px avatar. */
+.site-header .profile-menu-trigger--guest,
+.site-header .profile-menu-trigger--guest:hover,
+.site-header .profile-menu.is-open .profile-menu-trigger--guest {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    transform: none;
+}
+
+/* Hover must not add an outer ring or move the guest avatar. */
+.site-header .profile-menu-trigger--guest:hover .profile-avatar,
+.site-header .profile-menu.is-open .profile-menu-trigger--guest .profile-avatar {
+    transform: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 14px rgba(0, 0, 0, .2);
 }

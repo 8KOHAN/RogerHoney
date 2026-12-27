@@ -44,11 +44,15 @@ export function AdminLayout() {
   }, [isSidebarCollapsed]);
 
   const handleLogout = async () => {
+    // The admin area requires authentication, so leave it for the public site first.
+    // This prevents the authentication guard from redirecting to the login page.
+    navigate("/", { replace: true });
+
     try {
       await logout();
-      navigate("/login", { replace: true });
     } catch {
-      // Keep the admin screen open so the user can retry if the server is unavailable.
+      // Restore the admin screen if the logout request fails.
+      navigate("/admin/", { replace: true });
     }
   };
 

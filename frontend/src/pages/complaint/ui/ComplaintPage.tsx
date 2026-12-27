@@ -1,7 +1,8 @@
 import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router-dom";
 import "./ComplaintPage.css";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { ApiError, api, readableApiError } from "../../../shared/api/client";
 import { PageCover } from "../../../shared/ui/page-cover/PageCover";
@@ -41,7 +42,8 @@ type ComplaintError =
 
 export function ComplaintPage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
   const [form, setForm] = useState<ComplaintInput>({
     ...initialForm,
     full_name: user?.first_name || user?.username || "",
@@ -51,9 +53,19 @@ export function ComplaintPage() {
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!user) return;
+    setForm((current) => ({
+      ...current,
+      full_name: current.full_name || user.first_name || user.username,
+      email: current.email || user.email,
+    }));
+  }, [user]);
+
   const update = (field: keyof ComplaintInput, value: string) => setForm((current) => ({ ...current, [field]: value }));
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!user) return;
     setError(null);
     setSuccess(false);
     setSubmitting(true);
@@ -140,105 +152,122 @@ export function ComplaintPage() {
                 </div>
               )
             }
-            <form className="complaint-form" onSubmit={handleSubmit}>
-              <div className="complaint-field-grid">
-                <div className="complaint-field">
-                  <label htmlFor="complaint-name">{t("complaint.fullName")}</label>
-                  <input
-                    id="complaint-name"
-                    className="complaint-control"
-                    value={form.full_name}
-                    onChange={(event) => update("full_name", event.target.value)}
-                    minLength={2}
-                    maxLength={120}
-                    autoComplete="name"
-                    required
-                  />
+            {isLoading ? (
+              <p className="complaint-auth-loading" role="status">{t("common.loading")}</p>
+            ) : user ? (
+              <form className="complaint-form" onSubmit={handleSubmit}>
+                <div className="complaint-field-grid">
+                  <div className="complaint-field">
+                    <label htmlFor="complaint-name">{t("complaint.fullName")}</label>
+                    <input
+                      id="complaint-name"
+                      className="complaint-control"
+                      value={form.full_name}
+                      onChange={(event) => update("full_name", event.target.value)}
+                      minLength={2}
+                      maxLength={120}
+                      autoComplete="name"
+                      required
+                    />
+                  </div>
+                  <div className="complaint-field">
+                    <label htmlFor="complaint-email">{t("complaint.email")}</label>
+                    <input
+                      id="complaint-email"
+                      className="complaint-control"
+                      type="email"
+                      value={form.email}
+                      onChange={(event) => update("email", event.target.value)}
+                      autoComplete="email"
+                      required
+                    />
+                  </div>
+                  <div className="complaint-field complaint-field--optional">
+                    <label htmlFor="complaint-phone">{t("complaint.phone")}</label>
+                    <input
+                      id="complaint-phone"
+                      className="complaint-control"
+                      type="tel"
+                      value={form.phone}
+                      onChange={(event) => update("phone", event.target.value)}
+                      autoComplete="tel"
+                      maxLength={32}
+                      placeholder="+380 ..."
+                    />
+                    <small className="complaint-help">{t("complaint.phoneHelp")}</small>
+                  </div>
+                  <div className="complaint-field complaint-field--required">
+                    <label id="complaint-topic-label">{t("complaint.topic")}</label>
+                    <DropdownSelect
+                      ariaLabelledBy="complaint-topic-label"
+                      className="complaint-topic-select"
+                      triggerClassName="complaint-topic-select__trigger"
+                      menuClassName="complaint-topic-select__menu"
+                      optionClassName="complaint-topic-select__option"
+                      value={form.topic}
+                      onChange={(value) => update("topic", value)}
+                      required
+                      options={topics.map((value, index) => ({
+                        value,
+                        label: (
+                          <span className="complaint-topic-option-content">
+                            <span className="complaint-topic-option-index">{String(index + 1).padStart(2, "0")}</span>
+                            <span>{t(topicTranslationKeys[value])}</span>
+                          </span>
+                        ),
+                        triggerLabel: t(topicTranslationKeys[value]),
+                      }))}
+                    />
+                  </div>
+                  <div className="complaint-field complaint-field-wide complaint-field--optional">
+                    <label htmlFor="complaint-order">{t("complaint.orderNumber")}</label>
+                    <input
+                      id="complaint-order"
+                      className="complaint-control"
+                      value={form.order_number}
+                      onChange={(event) => update("order_number", event.target.value)}
+                      maxLength={64}
+                      placeholder={t("complaint.orderPlaceholder")}
+                    />
+                    <small className="complaint-help">{t("complaint.orderHelp")}</small>
+                  </div>
+                  <div className="complaint-field complaint-field-wide">
+                    <label htmlFor="complaint-message">{t("complaint.message")}</label>
+                    <textarea
+                      id="complaint-message"
+                      className="complaint-control complaint-textarea"
+                      value={form.message}
+                      onChange={(event) => update("message", event.target.value)}
+                      minLength={10}
+                      rows={6}
+                      required
+                      placeholder={t("complaint.messagePlaceholder")}
+                    />
+                    <small className="complaint-help">{t("complaint.messageHelp")}</small>
+                  </div>
                 </div>
-                <div className="complaint-field">
-                  <label htmlFor="complaint-email">{t("complaint.email")}</label>
-                  <input
-                    id="complaint-email"
-                    className="complaint-control"
-                    type="email"
-                    value={form.email}
-                    onChange={(event) => update("email", event.target.value)}
-                    autoComplete="email"
-                    required
-                  />
+                <div className="complaint-form-bottom">
+                  <p>{t("complaint.privacy")}</p>
+                  <button className="button button-honey complaint-submit" type="submit" disabled={submitting}>
+                    {submitting ? t("complaint.submitting") : t("complaint.submit")}
+                    <span><ArrowIcon direction="up-right" /></span>
+                  </button>
                 </div>
-                <div className="complaint-field complaint-field--optional">
-                  <label htmlFor="complaint-phone">{t("complaint.phone")}</label>
-                  <input
-                    id="complaint-phone"
-                    className="complaint-control"
-                    type="tel"
-                    value={form.phone}
-                    onChange={(event) => update("phone", event.target.value)}
-                    autoComplete="tel"
-                    maxLength={32}
-                    placeholder="+380 ..."
-                  />
-                  <small className="complaint-help">{t("complaint.phoneHelp")}</small>
-                </div>
-                <div className="complaint-field complaint-field--required">
-                  <label id="complaint-topic-label">{t("complaint.topic")}</label>
-                  <DropdownSelect
-                    ariaLabelledBy="complaint-topic-label"
-                    className="complaint-topic-select"
-                    triggerClassName="complaint-topic-select__trigger"
-                    menuClassName="complaint-topic-select__menu"
-                    optionClassName="complaint-topic-select__option"
-                    value={form.topic}
-                    onChange={(value) => update("topic", value)}
-                    required
-                    options={topics.map((value, index) => ({
-                      value,
-                      label: (
-                        <span className="complaint-topic-option-content">
-                          <span className="complaint-topic-option-index">{String(index + 1).padStart(2, "0")}</span>
-                          <span>{t(topicTranslationKeys[value])}</span>
-                        </span>
-                      ),
-                      triggerLabel: t(topicTranslationKeys[value]),
-                    }))}
-                  />
-                </div>
-                <div className="complaint-field complaint-field-wide complaint-field--optional">
-                  <label htmlFor="complaint-order">{t("complaint.orderNumber")}</label>
-                  <input
-                    id="complaint-order"
-                    className="complaint-control"
-                    value={form.order_number}
-                    onChange={(event) => update("order_number", event.target.value)}
-                    maxLength={64}
-                    placeholder={t("complaint.orderPlaceholder")}
-                  />
-                  <small className="complaint-help">{t("complaint.orderHelp")}</small>
-                </div>
-                <div className="complaint-field complaint-field-wide">
-                  <label htmlFor="complaint-message">{t("complaint.message")}</label>
-                  <textarea
-                    id="complaint-message"
-                    className="complaint-control complaint-textarea"
-                    value={form.message}
-                    onChange={(event) => update("message", event.target.value)}
-                    minLength={10}
-                    rows={6}
-                    required
-                    placeholder={t("complaint.messagePlaceholder")}
-                  />
-                  <small className="complaint-help">{t("complaint.messageHelp")}</small>
+              </form>
+            ) : (
+              <div className="complaint-auth-required" role="status">
+                <h3>{t("complaint.signInRequiredTitle")}</h3>
+                <p>{t("complaint.signInRequiredBody")}</p>
+                <div className="complaint-auth-actions">
+                  <Link className="button button-honey" to="/login" state={{ from: location.pathname }}>
+                    {t("auth.login")} <span><ArrowIcon direction="up-right" /></span>
+                  </Link>
+                  <Link className="complaint-auth-register" to="/register" state={{ from: location.pathname }}>
+                    {t("auth.createAccount")}
+                  </Link>
                 </div>
               </div>
-              <div className="complaint-form-bottom">
-                <p>{t("complaint.privacy")}</p>
-                <button className="button button-honey complaint-submit" type="submit" disabled={submitting}>
-                  {submitting ? t("complaint.submitting") : t("complaint.submit")}
-                  <span><ArrowIcon direction="up-right" /></span>
-                </button>
-              </div>
-            </form>
+            )}
           </div>
         </div>
       </section>
