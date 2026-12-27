@@ -92,6 +92,9 @@ export interface ProductComment {
   author_avatar_background: AvatarBackground;
   author_avatar_letter: string;
   parent_id: number | null;
+  reply_to_id: number | null;
+  reply_to_author_name: string;
+  reply_to_text: string;
   reply_count: number;
   text: string;
   created_at: string;

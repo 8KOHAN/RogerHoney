@@ -115,3 +115,97 @@ class CatalogLocalizationMigrationTests(TransactionTestCase):
         self.assertEqual(variant.amount, Decimal("1.000"))
         self.assertEqual(image.external_url, "https://example.com/acacia-honey.jpg")
         self.assertTrue(image.is_primary)
+
+
+class ProductCommentThreadMigrationTests(TransactionTestCase):
+    """Existing nested replies become flat thread messages without losing their target."""
+
+    # Keep the accounts schema in sync with the historical User model used below.
+    # Catalog 0009 depends on accounts 0001, while the test database normally
+    # starts at accounts 0003. Rewind both apps before creating historical rows.
+    migrate_from = [
+        ("accounts", "0001_initial"),
+        ("catalog", "0009_seed_default_catalog_languages_if_missing"),
+    ]
+    migrate_to = [
+        ("accounts", "0003_user_last_complaint_submitted_at"),
+        ("catalog", "0010_productcomment_reply_to"),
+    ]
+
+    def setUp(self):
+        super().setUp()
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.migrate_from)
+        old_apps = executor.loader.project_state(self.migrate_from).apps
+
+        User = old_apps.get_model("accounts", "User")
+        Product = old_apps.get_model("catalog", "Product")
+        ProductComment = old_apps.get_model("catalog", "ProductComment")
+
+        user = User.objects.create(
+            username="thread-migration-user",
+            email="thread-migration@example.com",
+            password="!",
+        )
+        product = Product.objects.create(price=Decimal("100.00"))
+        root = ProductComment.objects.create(
+            product=product,
+            author=user,
+            text="Original comment",
+        )
+        first_reply = ProductComment.objects.create(
+            product=product,
+            author=user,
+            parent=root,
+            text="First reply",
+        )
+        second_reply = ProductComment.objects.create(
+            product=product,
+            author=user,
+            parent=first_reply,
+            text="Second-level reply",
+        )
+        third_reply = ProductComment.objects.create(
+            product=product,
+            author=user,
+            parent=second_reply,
+            text="Third-level reply",
+        )
+
+        self.comment_ids = {
+            "root": root.pk,
+            "first": first_reply.pk,
+            "second": second_reply.pk,
+            "third": third_reply.pk,
+        }
+
+        executor = MigrationExecutor(connection)
+        executor.migrate(self.migrate_to)
+        self.apps = executor.loader.project_state(self.migrate_to).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+        super().tearDown()
+
+    def test_old_nested_replies_are_flattened_and_keep_reply_targets(self):
+        ProductComment = self.apps.get_model("catalog", "ProductComment")
+        root_id = self.comment_ids["root"]
+
+        for key in ("first", "second", "third"):
+            comment = ProductComment.objects.get(pk=self.comment_ids[key])
+            self.assertEqual(comment.parent_id, root_id)
+
+        self.assertEqual(
+            ProductComment.objects.get(pk=self.comment_ids["first"]).reply_to_id,
+            root_id,
+        )
+        self.assertEqual(
+            ProductComment.objects.get(pk=self.comment_ids["second"]).reply_to_id,
+            self.comment_ids["first"],
+        )
+        self.assertEqual(
+            ProductComment.objects.get(pk=self.comment_ids["third"]).reply_to_id,
+            self.comment_ids["second"],
+        )
+        self.assertEqual(ProductComment.objects.count(), 4)

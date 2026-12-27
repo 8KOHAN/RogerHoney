@@ -1,28 +1,21 @@
 .product-comment-item {
-  --comment-avatar-size: 40px;
-  --comment-column-gap: 10px;
-  --comment-reply-indent: 11px;
+  scroll-margin-block: 28px;
   display: grid;
-  grid-template-columns: var(--comment-avatar-size) minmax(0, 1fr);
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: start;
-  column-gap: var(--comment-column-gap);
-  row-gap: 0;
-  padding: 13px 4px 11px;
+  column-gap: 10px;
+  padding: 14px 4px 13px;
   border-bottom: 1px solid rgba(247, 220, 174, .1);
   box-sizing: border-box;
 }
 
 .product-comment-item > .profile-avatar--medium {
-  grid-column: 1;
-  grid-row: 1;
-  width: var(--comment-avatar-size);
-  height: var(--comment-avatar-size);
-  font-size: calc(var(--comment-avatar-size) * .46);
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
 }
 
 .product-comment-body {
-  grid-column: 2;
-  grid-row: 1;
   min-width: 0;
 }
 
@@ -30,7 +23,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 11px;
+  gap: 5px 10px;
 }
 
 .product-comment-meta strong {
@@ -43,8 +36,8 @@
   font-size: 9px;
 }
 
-.product-comment-body p {
-  margin: 7px 0 0;
+.product-comment-text {
+  margin: 6px 0 0;
   color: var(--color-text-soft);
   font-size: 12px;
   line-height: 1.7;
@@ -55,16 +48,17 @@
 .product-comment-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 9px;
+  align-items: center;
+  gap: 5px 9px;
+  margin-top: 7px;
 }
 
 .product-comment-actions button {
-  min-height: 28px;
-  padding: 0 9px;
-  border: 1px solid rgba(243, 180, 62, .25);
+  min-height: 25px;
+  padding: 0 7px;
+  border: 1px solid rgba(243, 180, 62, .2);
   border-radius: 999px;
-  background: rgba(243, 180, 62, .06);
+  background: rgba(243, 180, 62, .045);
   color: var(--color-honey-light);
   font: inherit;
   font-size: 9px;
@@ -72,7 +66,7 @@
 }
 
 .product-comment-actions button.is-quiet {
-  border-color: var(--color-line-strong);
+  border-color: transparent;
   background: transparent;
   color: var(--color-muted);
 }
@@ -86,6 +80,104 @@
 .product-comment-actions button:disabled {
   opacity: .5;
   cursor: wait;
+}
+
+.product-comment-open-thread {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--color-honey-light) !important;
+  font-weight: 650 !important;
+}
+
+.product-comment-open-thread span {
+  font-size: 12px;
+  transition: transform .16s ease;
+}
+
+.product-comment-open-thread:hover span {
+  transform: translateX(3px);
+}
+
+.product-comment-reply-reference {
+  --reply-reference-accent: var(--color-honey-light);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 3px;
+  width: min(100%, 520px);
+  margin-top: 8px;
+  padding: 6px 9px;
+  border: 0;
+  border-left: 2px solid var(--reply-reference-accent);
+  border-radius: 0 6px 6px 0;
+  background: rgba(243, 180, 62, .055);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.product-comment-reply-reference[data-reply-color="0"] {
+  --reply-reference-accent: #83a9f2;
+}
+
+.product-comment-reply-reference[data-reply-color="1"] {
+  --reply-reference-accent: #bd91e8;
+}
+
+.product-comment-reply-reference[data-reply-color="2"] {
+  --reply-reference-accent: #65c5ad;
+}
+
+.product-comment-reply-reference[data-reply-color="3"] {
+  --reply-reference-accent: #e2a36e;
+}
+
+.product-comment-reply-reference[data-reply-color="4"] {
+  --reply-reference-accent: #df91ad;
+}
+
+.product-comment-reply-reference[data-reply-color="5"] {
+  --reply-reference-accent: #b0bd70;
+}
+
+.product-comment-reply-reference:hover:not([aria-disabled="true"]) {
+  border-left-color: var(--reply-reference-accent);
+  background: rgba(243, 180, 62, .12);
+}
+
+.product-comment-reply-reference:focus-visible {
+  outline: 2px solid var(--reply-reference-accent);
+  outline-offset: 2px;
+}
+
+.product-comment-reply-reference[aria-disabled="true"] {
+  cursor: wait;
+  opacity: .65;
+}
+
+.product-comment-reply-reference-author {
+  display: block;
+  color: var(--reply-reference-accent);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.product-comment-reply-reference-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .product-comment-edit-form {
@@ -113,224 +205,83 @@
   outline: none;
 }
 
-.product-comment-reply-form {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 11px;
-  border: 1px solid rgba(243, 180, 62, .14);
+.product-comment-item.is-navigation-target {
+  position: relative;
+  z-index: 1;
+  border-radius: 10px;
+  animation: product-comment-target-highlight 2.3s ease-out both;
+}
+
+@keyframes product-comment-target-highlight {
+  0%, 14% {
+    background-color: rgba(243, 180, 62, .17);
+  }
+  36% {
+    background-color: rgba(243, 180, 62, .12);
+  }
+  64% {
+    background-color: rgba(243, 180, 62, .06);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.product-comment-item.is-thread-root {
+  margin: 8px 0 9px;
+  padding: 15px 13px;
+  border: 1px solid rgba(243, 180, 62, .16);
   border-radius: 12px;
-  background: rgba(0, 0, 0, .12);
-}
-
-.product-comment-reply-form textarea {
-  width: 100%;
-  min-height: 58px;
-  padding: 10px 11px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 9px;
-  background: rgba(0, 0, 0, .16);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 11px;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-.product-comment-reply-form textarea:focus {
-  border-color: rgba(243, 180, 62, .62);
-  outline: none;
-}
-
-/* Keep thread controls separate from edit/delete actions. */
-.product-comment-thread-control {
-  grid-column: 2;
-  grid-row: 2;
-  display: flex;
-  min-width: 0;
-  margin: 5px 0 0;
-}
-
-.product-comment-thread-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 2px 9px 2px 1px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--color-honey-light);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: left;
-  cursor: pointer;
-  transition: color .16s ease, background-color .16s ease;
-}
-
-.product-comment-thread-toggle:hover:not(:disabled),
-.product-comment-thread-toggle:active:not(:disabled) {
-  background: rgba(243, 180, 62, .08);
-  color: var(--color-honey);
-}
-
-.product-comment-thread-toggle:focus-visible {
-  outline: 2px solid rgba(255, 215, 121, .8);
-  outline-offset: 2px;
-}
-
-.product-comment-thread-toggle:disabled {
-  cursor: wait;
-  opacity: .68;
-}
-
-.product-comment-thread-chevron {
-  display: inline-block;
-  flex: 0 0 6px;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform .16s ease, margin .16s ease;
-}
-
-.product-comment-thread-toggle[aria-expanded="true"] .product-comment-thread-chevron {
-  margin-top: 3px;
-  transform: rotate(225deg);
-}
-
-.product-comment-replies {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  min-width: 0;
-  width: 100%;
-  margin: 2px 0 0;
-  padding: 0 0 0 var(--comment-reply-indent);
-  box-sizing: border-box;
-}
-
-.product-comment-replies-content {
-  width: 100%;
-  min-width: 0;
-}
-
-/* The collapse control sits after the visible reply list. */
-.product-comment-thread-collapse {
-  margin-top: 5px;
-  margin-left: calc(var(--comment-avatar-size) + var(--comment-column-gap) - var(--comment-reply-indent));
+  background: rgba(243, 180, 62, .045);
 }
 
 .product-comment-item.is-reply {
-  --comment-avatar-size: 30px;
-  --comment-column-gap: 8px;
-  --comment-reply-indent: 11px;
-  padding: 8px 0 7px;
-}
-
-.product-comment-replies-content > .product-comment-item:first-child {
-  padding-top: 1px;
-}
-
-.product-comment-replies-content > .product-comment-item:last-of-type {
-  padding-bottom: 2px;
-  border-bottom: 0;
-}
-
-.product-comment-replies-status {
-  margin: 7px 0;
-  color: var(--color-muted);
-  font-size: 10px;
-}
-
-.product-comment-load-more-replies {
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  margin: 5px 0 4px;
-  padding: 0 10px;
-  border: 1px solid rgba(243, 180, 62, .24);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-honey-light);
-  font: inherit;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.product-comment-load-more-replies:disabled {
-  cursor: wait;
-  opacity: .65;
+  padding: 12px 4px;
 }
 
 @media (max-width: 600px) {
   .product-comment-item {
-    --comment-avatar-size: 36px;
-    --comment-column-gap: 8px;
-    --comment-reply-indent: 8px;
-    padding: 11px 1px 9px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 12px 1px;
   }
 
-  .product-comment-meta {
-    gap: 5px 8px;
+  .product-comment-item > .profile-avatar--medium {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
   }
 
-  .product-comment-body p {
-    margin-top: 6px;
+  .product-comment-text {
     font-size: 12px;
     line-height: 1.65;
   }
 
   .product-comment-actions {
-    gap: 5px;
-    margin-top: 8px;
+    gap: 4px 7px;
   }
 
   .product-comment-actions button {
-    min-height: 31px;
-    padding: 0 8px;
+    min-height: 29px;
+    padding-inline: 7px;
     font-size: 10px;
   }
 
-  .product-comment-thread-control {
-    margin-top: 4px;
-  }
-
-  .product-comment-thread-toggle {
-    min-height: 34px;
-    gap: 8px;
-    padding: 3px 10px 3px 1px;
-    font-size: 11px;
-  }
-
-  .product-comment-replies {
-    padding-left: var(--comment-reply-indent);
-  }
-
-  .product-comment-item.is-reply {
-    --comment-avatar-size: 28px;
-    --comment-column-gap: 7px;
-    --comment-reply-indent: 8px;
-    padding: 7px 0 6px;
-  }
-
-  .product-comment-thread-collapse {
-    margin-top: 5px;
-  }
-
-  .product-comment-reply-form {
-    margin-top: 8px;
-    padding: 9px;
+  .product-comment-item.is-thread-root {
+    padding: 12px 9px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .product-comment-thread-toggle,
-  .product-comment-thread-chevron {
+  .product-comment-open-thread span,
+  .product-comment-reply-reference {
     transition: none;
+  }
+
+  .product-comment-item.is-navigation-target {
+    animation: none;
+    border-radius: 10px;
+    background-color: rgba(243, 180, 62, .12);
+    box-shadow: none;
   }
 }

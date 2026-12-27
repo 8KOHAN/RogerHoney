@@ -48,52 +48,72 @@ class ProductCommentApiTests(TestCase):
         self.assertEqual(listed.data["count"], 1)
         self.assertEqual(len(listed.data["results"]), 1)
 
-    def test_authenticated_user_can_reply_to_comment(self):
+    def test_authenticated_user_can_reply_in_a_flat_thread_and_reference_any_message(self):
         self.client.force_authenticate(user=self.user)
-        parent_response = self.client.post(
-            f"/api/products/{self.product.pk}/comments/",
+        url = f"/api/products/{self.product.pk}/comments/"
+        root_response = self.client.post(
+            url,
             {"text": "Основний коментар"},
             format="json",
         )
-        self.assertEqual(parent_response.status_code, 201, parent_response.data)
+        self.assertEqual(root_response.status_code, 201, root_response.data)
+        root_id = root_response.data["id"]
 
-        reply_response = self.client.post(
-            f"/api/products/{self.product.pk}/comments/",
-            {"text": "Відповідь на коментар", "parent_id": parent_response.data["id"]},
+        first_reply = self.client.post(
+            url,
+            {"text": "Перша відповідь", "parent_id": root_id},
             format="json",
         )
-        self.assertEqual(reply_response.status_code, 201, reply_response.data)
-        self.assertEqual(reply_response.data["parent_id"], parent_response.data["id"])
-        self.assertEqual(reply_response.data["author_role"], User.Role.USER)
-        self.assertTrue(reply_response.data["author_can_comment"])
+        self.assertEqual(first_reply.status_code, 201, first_reply.data)
+        self.assertEqual(first_reply.data["parent_id"], root_id)
+        self.assertEqual(first_reply.data["reply_to_id"], root_id)
 
-        listed = self.client.get(f"/api/products/{self.product.pk}/comments/")
+        second_reply = self.client.post(
+            url,
+            {
+                "text": "Відповідь на першу відповідь",
+                "parent_id": root_id,
+                "reply_to_id": first_reply.data["id"],
+            },
+            format="json",
+        )
+        self.assertEqual(second_reply.status_code, 201, second_reply.data)
+        self.assertEqual(second_reply.data["parent_id"], root_id)
+        self.assertEqual(second_reply.data["reply_to_id"], first_reply.data["id"])
+        self.assertEqual(second_reply.data["reply_to_author_name"], "commenter")
+        self.assertEqual(second_reply.data["reply_to_text"], "Перша відповідь")
+
+        listed = self.client.get(url)
         self.assertEqual(listed.status_code, 200)
         self.assertEqual(listed.data["count"], 1)
-        self.assertEqual(len(listed.data["results"]), 1)
-        self.assertEqual(listed.data["results"][0]["reply_count"], 1)
+        self.assertEqual(listed.data["total_count"], 3)
+        self.assertEqual(listed.data["results"][0]["reply_count"], 2)
 
-        replies = self.client.get(
-            f"/api/products/{self.product.pk}/comments/",
-            {"parent_id": parent_response.data["id"]},
-        )
+        replies = self.client.get(url, {"parent_id": root_id})
         self.assertEqual(replies.status_code, 200)
-        self.assertEqual(replies.data["count"], 1)
-        self.assertEqual(replies.data["results"][0]["id"], reply_response.data["id"])
+        self.assertEqual(replies.data["count"], 2)
+        self.assertEqual({item["parent_id"] for item in replies.data["results"]}, {root_id})
+        self.assertEqual(replies.data["results"][0]["reply_to_id"], first_reply.data["id"])
 
-
-    def test_reply_count_includes_all_nested_descendants(self):
+    def test_reply_count_counts_flat_thread_messages_only(self):
         root = self.product.comments.create(author=self.user, text="Початковий коментар")
-        reply = self.product.comments.create(author=self.user, parent=root, text="Відповідь першого рівня")
-        nested_reply = self.product.comments.create(
+        first_reply = self.product.comments.create(
             author=self.user,
-            parent=reply,
-            text="Відповідь другого рівня",
+            parent=root,
+            reply_to=root,
+            text="Перша відповідь",
+        )
+        second_reply = self.product.comments.create(
+            author=self.user,
+            parent=root,
+            reply_to=first_reply,
+            text="Відповідь на першу відповідь",
         )
         self.product.comments.create(
             author=self.user,
-            parent=nested_reply,
-            text="Відповідь третього рівня",
+            parent=root,
+            reply_to=second_reply,
+            text="Ще одна відповідь у тій самій гілці",
         )
 
         root_page = self.client.get(f"/api/products/{self.product.pk}/comments/")
@@ -101,68 +121,45 @@ class ProductCommentApiTests(TestCase):
         self.assertEqual(root_page.data["results"][0]["id"], root.pk)
         self.assertEqual(root_page.data["results"][0]["reply_count"], 3)
 
-        first_level_page = self.client.get(
+        replies_page = self.client.get(
             f"/api/products/{self.product.pk}/comments/",
             {"parent_id": root.pk},
         )
-        self.assertEqual(first_level_page.status_code, 200)
-        self.assertEqual(first_level_page.data["results"][0]["reply_count"], 2)
-
-        second_level_page = self.client.get(
-            f"/api/products/{self.product.pk}/comments/",
-            {"parent_id": reply.pk},
-        )
-        self.assertEqual(second_level_page.status_code, 200)
-        self.assertEqual(second_level_page.data["results"][0]["reply_count"], 1)
-
-    def test_product_comments_are_paginated_and_replies_are_requested_separately(self):
-        parent = self.product.comments.create(author=self.user, text="Кореневий коментар")
-        for index in range(25):
-            self.product.comments.create(author=self.user, text=f"Коментар {index}")
-        for index in range(12):
-            self.product.comments.create(author=self.user, parent=parent, text=f"Відповідь {index}")
-
-        first_page = self.client.get(f"/api/products/{self.product.pk}/comments/")
-        self.assertEqual(first_page.status_code, 200)
-        self.assertEqual(first_page.data["count"], 26)
-        self.assertEqual(first_page.data["total_count"], 38)
-        self.assertEqual(len(first_page.data["results"]), 20)
-        self.assertIsNotNone(first_page.data["next"])
-
-        replies_page = self.client.get(
-            f"/api/products/{self.product.pk}/comments/",
-            {"parent_id": parent.pk, "page_size": 10},
-        )
         self.assertEqual(replies_page.status_code, 200)
-        self.assertEqual(replies_page.data["count"], 12)
-        self.assertEqual(len(replies_page.data["results"]), 10)
-        self.assertIsNotNone(replies_page.data["next"])
+        self.assertEqual(replies_page.data["count"], 3)
+        self.assertEqual(replies_page.data["results"][1]["reply_to_id"], first_reply.pk)
 
-
-    def test_comment_thread_is_limited_to_four_levels(self):
+    def test_reply_target_must_belong_to_the_selected_root_thread(self):
+        root = self.product.comments.create(author=self.user, text="Основний коментар")
+        reply = self.product.comments.create(author=self.user, parent=root, reply_to=root, text="Відповідь")
+        another_root = self.product.comments.create(author=self.user, text="Інша гілка")
         self.client.force_authenticate(user=self.user)
-        url = f"/api/products/{self.product.pk}/comments/"
-        parent_id = None
 
-        # Level 1 is the root comment; three nested replies bring the thread to level 4.
-        for level in range(4):
-            payload = {"text": f"Comment level {level + 1}"}
-            if parent_id is not None:
-                payload["parent_id"] = parent_id
-
-            response = self.client.post(url, payload, format="json")
-            self.assertEqual(response.status_code, 201, response.data)
-            parent_id = response.data["id"]
-
-        too_deep_response = self.client.post(
-            url,
-            {"text": "Fifth level must be rejected", "parent_id": parent_id},
+        response = self.client.post(
+            f"/api/products/{self.product.pk}/comments/",
+            {
+                "text": "Спроба відповісти в чужій гілці",
+                "parent_id": another_root.pk,
+                "reply_to_id": reply.pk,
+            },
             format="json",
         )
-        self.assertEqual(too_deep_response.status_code, 400, too_deep_response.data)
-        self.assertIn("parent_id", too_deep_response.data)
-        self.assertEqual(self.product.comments.count(), 4)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("reply_to_id", response.data)
 
+    def test_replies_cannot_create_nested_comment_records(self):
+        root = self.product.comments.create(author=self.user, text="Основний коментар")
+        reply = self.product.comments.create(author=self.user, parent=root, reply_to=root, text="Відповідь")
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.post(
+            f"/api/products/{self.product.pk}/comments/",
+            {"text": "Некоректне вкладене повідомлення", "parent_id": reply.pk},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertIn("parent_id", response.data)
+        self.assertEqual(self.product.comments.count(), 2)
 
     def test_reply_cannot_target_a_comment_from_another_product(self):
         other_product = create_product(
@@ -287,6 +284,7 @@ class ProductCommentApiTests(TestCase):
         reply = self.product.comments.create(
             author=reply_author,
             parent=parent,
+            reply_to=parent,
             text="Відповідь іншого користувача",
         )
         self.client.force_authenticate(user=self.user)
@@ -296,6 +294,7 @@ class ProductCommentApiTests(TestCase):
         self.assertEqual(response.status_code, 204)
         reply.refresh_from_db()
         self.assertIsNone(reply.parent_id)
+        self.assertIsNone(reply.reply_to_id)
         self.assertTrue(self.product.comments.filter(pk=reply.pk).exists())
 
     def test_another_user_cannot_edit_or_delete_comment(self):

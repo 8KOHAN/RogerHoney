@@ -16,11 +16,19 @@ export const getProductComments = (productId: number, page = 1, pageSize = 20) =
 export const getProductCommentReplies = (productId: number, parentId: number, page = 1, pageSize = 10) =>
   api.get<ProductCommentPage>(`/products/${productId}/comments/?parent_id=${parentId}&page=${page}&page_size=${pageSize}`);
 
-export const createProductComment = (productId: number, text: string, parentId?: number) =>
-  api.post<ProductComment>(`/products/${productId}/comments/`, {
-    text,
-    ...(parentId === undefined ? {} : { parent_id: parentId }),
-  });
+export const getProductCommentById = (commentId: number) =>
+  api.get<ProductComment>(`/comments/${commentId}/`);
+
+export const createProductComment = (
+  productId: number,
+  text: string,
+  parentId?: number,
+  replyToId?: number,
+) => api.post<ProductComment>(`/products/${productId}/comments/`, {
+  text,
+  ...(parentId === undefined ? {} : { parent_id: parentId }),
+  ...(replyToId === undefined ? {} : { reply_to_id: replyToId }),
+});
 
 export const updateProductComment = (commentId: number, text: string) =>
   api.patch<ProductComment>(`/comments/${commentId}/`, { text });

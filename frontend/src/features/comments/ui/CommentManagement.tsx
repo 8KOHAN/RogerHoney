@@ -80,7 +80,20 @@ export function CommentManagement() {
             await deleteProductComment(comment.id);
             setComments((current) => current
                 .filter((item) => item.id !== comment.id)
-                .map((item) => item.parent_id === comment.id ? { ...item, parent_id: null } : item));
+                .map((item) => {
+                    if (comment.parent_id === null && item.parent_id === comment.id) {
+                        return {
+                            ...item,
+                            parent_id: null,
+                            reply_to_id: null,
+                            reply_to_author_name: "",
+                            reply_to_text: "",
+                        };
+                    }
+                    return item.reply_to_id === comment.id
+                        ? { ...item, reply_to_id: null, reply_to_author_name: "", reply_to_text: "" }
+                        : item;
+                }));
             setNotice(t("adminComments.deleted"));
         } catch (requestError) {
             setError(readableApiError(requestError));

@@ -47,32 +47,21 @@ class ProductCommentPagination(PageNumberPagination):
     max_page_size = 50
 
 
-def get_comment_descendant_counts(product_id, comment_ids):
-    """Count all descendants for a page of comments without loading comment text."""
+def get_comment_reply_counts(product_id, comment_ids):
+    """Count direct thread replies for a page without loading reply text."""
     if not comment_ids:
         return {}
 
     table = connection.ops.quote_name(ProductComment._meta.db_table)
     placeholders = ", ".join(["%s"] * len(comment_ids))
     sql = f"""
-        WITH RECURSIVE comment_descendants(root_id, descendant_id) AS (
-            SELECT id, id
-            FROM {table}
-            WHERE id IN ({placeholders}) AND product_id = %s
-
-            UNION ALL
-
-            SELECT tree.root_id, child.id
-            FROM comment_descendants AS tree
-            INNER JOIN {table} AS child ON child.parent_id = tree.descendant_id
-            WHERE child.product_id = %s
-        )
-        SELECT root_id, COUNT(*) - 1 AS descendant_count
-        FROM comment_descendants
-        GROUP BY root_id
+        SELECT parent_id, COUNT(*)
+        FROM {table}
+        WHERE parent_id IN ({placeholders}) AND product_id = %s
+        GROUP BY parent_id
     """
     with connection.cursor() as cursor:
-        cursor.execute(sql, [*comment_ids, product_id, product_id])
+        cursor.execute(sql, [*comment_ids, product_id])
         return {comment_id: count for comment_id, count in cursor.fetchall()}
 
 
@@ -182,9 +171,9 @@ class ProductViewSet(viewsets.ModelViewSet):
     def comments(self, request, pk=None):
         product = self.get_object()
         if request.method == "GET":
-            comments = product.comments.select_related("author", "product").prefetch_related(
-                "product__translations__language"
-            )
+            comments = product.comments.select_related(
+                "author", "product", "reply_to__author"
+            ).prefetch_related("product__translations__language")
             parent_param = request.query_params.get("parent_id")
             if parent_param is None:
                 comments = comments.filter(parent__isnull=True).order_by("-created_at", "-id")
@@ -193,21 +182,21 @@ class ProductViewSet(viewsets.ModelViewSet):
                     parent_id = int(parent_param)
                 except (TypeError, ValueError) as exc:
                     raise ValidationError({"parent_id": _("Вкажіть коректний ID коментаря.")}) from exc
-                if not product.comments.filter(pk=parent_id).exists():
-                    raise ValidationError({"parent_id": _("Коментар не належить цьому товару.")})
-                comments = comments.filter(parent_id=parent_id).order_by("created_at", "id")
+                if not product.comments.filter(pk=parent_id, parent__isnull=True).exists():
+                    raise ValidationError({"parent_id": _("Основний коментар цієї гілки не знайдено.")})
+                comments = comments.filter(parent_id=parent_id).order_by("-created_at", "-id")
 
             paginator = ProductCommentPagination()
             page = paginator.paginate_queryset(comments, request, view=self)
             page_comment_ids = [comment.pk for comment in page] if page else []
-            descendant_counts = get_comment_descendant_counts(product.pk, page_comment_ids)
+            reply_counts = get_comment_reply_counts(product.pk, page_comment_ids)
             serializer = ProductCommentSerializer(
                 page,
                 many=True,
                 context={
                     "request": request,
                     "product": product,
-                    "descendant_counts": descendant_counts,
+                    "reply_counts": reply_counts,
                 },
             )
             response = paginator.get_paginated_response(serializer.data)
@@ -237,9 +226,11 @@ class ProductCommentViewSet(
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
-    queryset = ProductComment.objects.select_related("product", "author").prefetch_related(
-        "product__translations__language"
-    ).annotate(reply_count=Count("replies", distinct=True))
+    queryset = ProductComment.objects.select_related(
+        "product", "author", "reply_to__author"
+    ).prefetch_related("product__translations__language").annotate(
+        reply_count=Count("replies", distinct=True)
+    )
     serializer_class = ProductCommentSerializer
 
     def get_permissions(self):
@@ -248,6 +239,11 @@ class ProductCommentViewSet(
         if self.action in ("update", "partial_update", "destroy"):
             return [IsCommentAuthorOrAdmin()]
         return [IsAdminRole()]
+
+    def perform_destroy(self, instance):
+        if instance.parent_id is None:
+            instance.replies.update(reply_to=None)
+        instance.delete()
 
     def get_queryset(self):
         queryset = super().get_queryset()

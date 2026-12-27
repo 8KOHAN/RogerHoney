@@ -7,9 +7,6 @@ from catalog.localization import get_requested_catalog_language_code
 from catalog.models import ProductComment
 
 
-MAX_COMMENT_NESTING_LEVEL = 4
-
-
 class ProductCommentSerializer(serializers.ModelSerializer):
     product_id = serializers.IntegerField(source="product.id", read_only=True)
     product_name = serializers.SerializerMethodField()
@@ -25,6 +22,14 @@ class ProductCommentSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+    reply_to_id = serializers.PrimaryKeyRelatedField(
+        source="reply_to",
+        queryset=ProductComment.objects.select_related("product", "parent", "author"),
+        required=False,
+        allow_null=True,
+    )
+    reply_to_author_name = serializers.SerializerMethodField()
+    reply_to_text = serializers.SerializerMethodField()
     reply_count = serializers.SerializerMethodField()
     text = serializers.CharField(max_length=2000, trim_whitespace=True)
 
@@ -33,20 +38,20 @@ class ProductCommentSerializer(serializers.ModelSerializer):
         fields = (
             "id", "product_id", "product_name", "author_id", "author_name",
             "author_avatar_background", "author_avatar_letter", "author_role",
-            "author_can_comment", "parent_id", "reply_count", "text", "created_at",
+            "author_can_comment", "parent_id", "reply_to_id", "reply_to_author_name",
+            "reply_to_text", "reply_count", "text", "created_at",
         )
         read_only_fields = (
             "id", "product_id", "product_name", "author_id", "author_name",
             "author_avatar_background", "author_avatar_letter", "author_role",
-            "author_can_comment", "created_at",
+            "author_can_comment", "reply_to_author_name", "reply_to_text", "created_at",
         )
 
     def get_fields(self):
         fields = super().get_fields()
-        # Replies are assigned on creation only; editing text must not move a comment
-        # into another thread or create a cycle.
         if self.instance is not None:
             fields["parent_id"].read_only = True
+            fields["reply_to_id"].read_only = True
         return fields
 
     def validate_parent_id(self, parent):
@@ -58,28 +63,44 @@ class ProductCommentSerializer(serializers.ModelSerializer):
             product = self.instance.product
         if product is not None and parent.product_id != product.pk:
             raise serializers.ValidationError(_("Відповідь має стосуватися того самого товару."))
-
-        # Count the parent itself as level 1 so the complete thread has at most
-        # four levels, including the original comment.
-        parent_level = 1
-        ancestor = parent.parent
-        visited_ids = {parent.pk}
-        while ancestor is not None and ancestor.pk not in visited_ids:
-            parent_level += 1
-            visited_ids.add(ancestor.pk)
-            ancestor = ancestor.parent
-
-        if parent_level >= MAX_COMMENT_NESTING_LEVEL:
+        if parent.parent_id is not None:
             raise serializers.ValidationError(
-                _("Максимальна глибина вкладеності коментарів — 4 рівні.")
+                _("Відповідати можна лише в гілці основного коментаря.")
             )
         return parent
 
+    def validate_reply_to_id(self, reply_to):
+        if reply_to is None:
+            return reply_to
+
+        product = self.context.get("product")
+        if product is None and self.instance is not None:
+            product = self.instance.product
+        if product is not None and reply_to.product_id != product.pk:
+            raise serializers.ValidationError(_("Повідомлення належить іншому товару."))
+        return reply_to
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        parent = attrs.get("parent")
+        reply_to = attrs.get("reply_to")
+
+        if reply_to is not None:
+            if parent is None:
+                raise serializers.ValidationError({"parent_id": _("Для відповіді потрібно вказати гілку.")})
+            if reply_to.pk != parent.pk and reply_to.parent_id != parent.pk:
+                raise serializers.ValidationError(
+                    {"reply_to_id": _("Можна відповідати лише на повідомлення з цієї гілки.")}
+                )
+        elif parent is not None:
+            attrs["reply_to"] = parent
+
+        return attrs
 
     def get_reply_count(self, instance):
-        descendant_counts = self.context.get("descendant_counts")
-        if descendant_counts is not None:
-            return descendant_counts.get(instance.pk, 0)
+        reply_counts = self.context.get("reply_counts")
+        if reply_counts is not None:
+            return reply_counts.get(instance.pk, 0)
 
         annotated_count = getattr(instance, "reply_count", None)
         if annotated_count is not None:
@@ -94,6 +115,17 @@ class ProductCommentSerializer(serializers.ModelSerializer):
 
     def get_author_name(self, instance):
         return instance.author.first_name.strip() or instance.author.username
+
+    def get_reply_to_author_name(self, instance):
+        if instance.reply_to_id is None:
+            return ""
+        author = instance.reply_to.author
+        return author.first_name.strip() or author.username
+
+    def get_reply_to_text(self, instance):
+        if instance.reply_to_id is None:
+            return ""
+        return instance.reply_to.text[:180]
 
     def validate_text(self, value):
         value = value.strip()
