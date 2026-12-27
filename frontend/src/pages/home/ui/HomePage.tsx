@@ -1,10 +1,37 @@
-import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
-import { useTranslation } from "react-i18next";
-import "./HomePage.css";
+import type { MouseEvent as ReactMouseEvent } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowIcon } from "../../../shared/ui/icons/ArrowIcon";
+import { HomeProductCarousel } from "./HomeProductCarousel";
+import "./HomePage.css";
 
 export function HomePage() {
   const { t } = useTranslation();
+
+  const handleScrollToCatalog = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    const catalogSection = document.getElementById("products-preview");
+    if (!catalogSection) return;
+
+    event.preventDefault();
+
+    const sectionTop = window.scrollY + catalogSection.getBoundingClientRect().top;
+    const sectionPaddingTop = Number.parseFloat(window.getComputedStyle(catalogSection).paddingTop) || 0;
+    const headerHeight = Number.parseFloat(
+      window.getComputedStyle(document.documentElement).getPropertyValue("--header-height"),
+    ) || 96;
+    const contentTopGap = 24;
+    const destination = sectionTop + sectionPaddingTop - headerHeight - contentTopGap;
+    const maxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollTop = Math.max(0, Math.min(destination, maxScrollTop));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (window.location.hash !== "#products-preview") {
+      window.history.pushState(window.history.state, "", "#products-preview");
+    }
+
+    window.scrollTo({ top: scrollTop, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
   return (
     <>
       <section className="home-hero">
@@ -15,52 +42,54 @@ export function HomePage() {
           <h1 className="reveal">{t("home.heroTitleStart")}<br />{t("home.heroTitleMiddle")}<br /><em>{t("home.heroTitleEmphasis")}</em></h1>
           <p className="hero-description reveal">{t("home.heroDescription")}</p>
           <div className="hero-actions reveal">
-            <a href="#our-world" className="button button-honey">{t("home.openWorld")} <span><ArrowIcon direction="down-right" /></span></a>
-            <Link to="/about/" className="hero-text-link">{t("home.ourApiary")} <span><ArrowIcon direction="up-right" /></span></Link>
+            <Link to="/products/" className="button button-honey">{t("common.viewCatalog")} <span><ArrowIcon direction="up-right" /></span></Link>
           </div>
         </div>
         <div className="hero-vertical">{t("home.heroSide")}</div>
         <div className="hero-bottom wrap">
           <span>{t("home.heroTags")}</span>
-          <a href="#our-world" className="scroll-indicator">{t("home.scroll")} <span><ArrowIcon direction="down" /></span></a>
+          <a href="#products-preview" onClick={handleScrollToCatalog} className="scroll-indicator">{t("home.scroll")} <span><ArrowIcon direction="down" /></span></a>
           <span>{t("home.copyright", { year: new Date().getFullYear() })}</span>
         </div>
         <div className="hero-orb hero-orb-one" />
         <div className="hero-orb hero-orb-two" />
       </section>
+
+      <HomeProductCarousel />
+
       <section className="intro-section section-space" id="our-world">
         <div className="wrap">
-          <div className="section-label reveal"><span>01</span> / {t("home.philosophyLabel")}</div>
+          <div className="section-label reveal"><span>02</span> / {t("home.philosophyLabel")}</div>
           <div className="intro-layout">
             <h2 className="reveal">{t("home.philosophyTitleStart")}<br />{t("home.philosophyTitleMiddle")}<br /><em>{t("home.philosophyTitleEmphasis")}</em></h2>
             <div className="intro-copy reveal">
               <span className="intro-small">{t("home.brandLine")}</span>
               <p className="intro-lead">{t("home.philosophyLead")}</p>
               <p>{t("home.philosophyBody")}</p>
-              <Link to="/about/" className="underlined-link">{t("home.moreAbout")} <span><ArrowIcon direction="up-right" /></span></Link>
             </div>
           </div>
           <div className="intro-bottom-line">
-            <span>01 / {t("home.worldLabel")}</span>
+            <span>02 / {t("home.worldLabel")}</span>
             <span>{t("home.region")}</span>
           </div>
         </div>
       </section>
+
       <section className="apiary-film">
         <div className="apiary-film-overlay" />
         <div className="apiary-film-content wrap reveal">
-          <span className="film-label">02 / {t("home.filmLabel")}</span>
+          <span className="film-label">03 / {t("home.filmLabel")}</span>
           <h2>{t("home.filmTitleStart")}<br /><em>{t("home.filmTitleEmphasis")}</em></h2>
           <p>{t("home.filmBody")}</p>
-          <Link to="/about/" className="underlined-link">{t("home.moreAboutApiary")} <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
         <div className="film-caption">{t("home.filmCaption")}</div>
       </section>
-      <section className="products-section section-space">
+
+      <section className="products-section section-space" id="apiary-products">
         <div className="wrap">
           <div className="section-heading reveal">
             <div>
-              <div className="section-label"><span>03</span> / {t("home.treasuresLabel")}</div>
+              <div className="section-label"><span>04</span> / {t("home.treasuresLabel")}</div>
               <h2>{t("home.treasuresTitleStart")}<br /><em>{t("home.treasuresTitleEmphasis")}</em></h2>
             </div>
             <p>{t("home.treasuresBody")}</p>
@@ -84,7 +113,7 @@ export function HomePage() {
                 <b><ArrowIcon direction="up-right" /></b>
               </div>
             </Link>
-            <Link to="/about/" className="product-card product-bees reveal">
+            <Link to="/products/" className="product-card product-bees reveal">
               <span className="product-index">03 / {t("home.beesIndex")}</span>
               <div className="product-card-content">
                 <span>{t("home.beesLabel")}</span>
@@ -94,16 +123,20 @@ export function HomePage() {
               </div>
             </Link>
           </div>
-          <p className="products-note">{t("home.seasonNote")}</p>
+          <div className="products-section-footer">
+            <p className="products-note">{t("home.seasonNote")}</p>
+            <Link to="/products/" className="button button-honey">{t("common.viewCatalog")} <span><ArrowIcon direction="up-right" /></span></Link>
+          </div>
         </div>
       </section>
+
       <section className="bee-story">
         <div className="bee-story-overlay" />
         <div className="bee-story-content wrap reveal">
-          <span className="film-label">04 / {t("home.beeStoryLabel")}</span>
+          <span className="film-label">05 / {t("home.beeStoryLabel")}</span>
           <h2>{t("home.beeStoryTitleStart")}<br /><em>{t("home.beeStoryTitleEmphasis")}</em></h2>
           <p>{t("home.beeStoryBody")}</p>
-          <Link to="/about/" className="button button-light">{t("home.learnMore")} <span><ArrowIcon direction="up-right" /></span></Link>
+          <Link to="/products/" className="button button-light">{t("common.viewCatalog")} <span><ArrowIcon direction="up-right" /></span></Link>
         </div>
       </section>
     </>

@@ -473,3 +473,29 @@
 }
 
 /* Final home image */
+
+/* Keep the catalog visible and actionable before the longer brand story. */
+.products-section-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.products-section-footer .products-note {
+    max-width: 650px;
+    margin: 0;
+}
+
+.products-section-footer .button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+    .products-section-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+    }
+}

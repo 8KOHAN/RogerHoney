@@ -6,8 +6,8 @@ export interface NavigationItem {
 
 export const publicNavigation: NavigationItem[] = [
   { labelKey: "nav.home", to: "/", activeRoot: "/" },
-  { labelKey: "nav.about", to: "/about/", activeRoot: "/about" },
   { labelKey: "nav.products", to: "/products/", activeRoot: "/products" },
-  { labelKey: "nav.contacts", to: "/contacts/", activeRoot: "/contacts" },
   { labelKey: "nav.complaint", to: "/complaint/", activeRoot: "/complaint" },
+  { labelKey: "nav.about", to: "/about/", activeRoot: "/about" },
+  { labelKey: "nav.contacts", to: "/contacts/", activeRoot: "/contacts" },
 ];
