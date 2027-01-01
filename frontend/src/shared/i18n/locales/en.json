@@ -82,7 +82,9 @@
     "mainAria": "Main navigation",
     "adminAria": "Administrator navigation",
     "brandHome": "ROGER HONEY — home page",
-    "profileMenuAria": "Open account menu"
+    "profileMenuAria": "Open account and cart menu",
+    "cart": "Cart",
+    "profileMenuCartCount": "Open account and cart menu. {{count}} items in cart"
   },
   "footer": {
     "tagline": "A small apiary. A great love for what we do.",
@@ -321,7 +323,10 @@
   },
   "productCard": {
     "readMore": "Read more",
-    "readMoreAria": "Read more about {{name}}"
+    "readMoreAria": "Read more about {{name}}",
+    "chooseVariant": "Size / package",
+    "chooseVariantAria": "Choose a size for {{name}}",
+    "addToCartAria": "Add {{name}} to cart"
   },
   "productDetail": {
     "notFound": "Product not found.",
@@ -337,13 +342,10 @@
     "photos": "Product photos",
     "showPhoto": "Show photo {{index}}",
     "purchaseAria": "Choose a size and place an order",
-    "yourChoice": "YOUR CHOICE",
     "chooseVariant": "Choose a size",
-    "chooseVariantBody": "Choose the size that suits you — the price updates automatically.",
     "selected": "Selected",
     "price": "Product price",
     "quantity": "Quantity",
-    "quantityHelp": "How many items to add",
     "quantityAria": "Product quantity",
     "decreaseQuantity": "Decrease quantity",
     "increaseQuantity": "Increase quantity",
@@ -771,5 +773,41 @@
     "noResultsDescription": "No incomplete translation matches the selected filters.",
     "clearFilters": "Clear filters",
     "focusTargetMissing": "The selected catalog item could not be found. Refresh the report and try again."
+  },
+  "cart": {
+    "coverNumber": "04 / YOUR SELECTION",
+    "coverTitle": "Your",
+    "coverEmphasis": "basket.",
+    "coverDescription": "Review your selected products and quantities before getting in touch with our apiary.",
+    "sectionLabel": "YOUR SELECTION",
+    "sectionTitle": "Products you picked.",
+    "clearCart": "Clear cart",
+    "clearConfirm": "Remove all products from your cart?",
+    "emptyTitle": "Your cart is waiting for something good.",
+    "emptyDescription": "Explore the apiary catalog, choose a product and its size, and add it here. Your cart is saved in this browser.",
+    "openCatalog": "Explore the catalog",
+    "itemsAria": "Products in your cart",
+    "summaryLabel": "ORDER OVERVIEW",
+    "summaryTitle": "Your selection",
+    "products": "Items ({{count}})",
+    "perItem": "per item",
+    "remove": "Remove",
+    "removeItemAria": "Remove {{name}} from cart",
+    "quantityAria": "Quantity of {{name}}",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "subtotal": "Estimated total",
+    "contactToOrder": "Contact us to order",
+    "orderNote": "The cart does not place an order automatically. Please confirm availability and final details with us.",
+    "continueShopping": "Continue shopping",
+    "addToCart": "Add to cart",
+    "addedToCart": "Added to cart",
+    "openDrawerAria": "Open cart. Items: {{count}}",
+    "closeDrawerAria": "Close cart",
+    "drawerTitle": "Your cart",
+    "viewCart": "View full cart",
+    "addAndCheckout": "Proceed to checkout",
+    "addToCartAria": "Add this product to your cart",
+    "addedToCartAria": "Added to cart"
   }
 }

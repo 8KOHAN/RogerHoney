@@ -13,27 +13,13 @@
     margin-bottom: 19px;
 }
 
-.product-purchase-kicker {
-    color: var(--color-honey);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .18em;
-}
-
 .product-purchase-heading h2 {
-    margin: 7px 0 7px;
+    margin: 0 0 7px;
     font-size: clamp(25px, 2.7vw, 33px);
     line-height: 1.12;
     letter-spacing: -.035em;
 }
 
-.product-purchase-heading p {
-    max-width: 320px;
-    margin: 0;
-    color: var(--color-muted);
-    font-size: 11px;
-    line-height: 1.7;
-}
 
 .product-detail-variant-options {
     display: grid;
@@ -175,10 +161,6 @@
     font-size: 12px;
 }
 
-.product-detail-quantity>div:first-child span {
-    color: var(--color-muted);
-    font-size: 10px;
-}
 
 .product-detail-quantity-stepper {
     display: grid;
@@ -311,6 +293,151 @@
     }
 
     .product-variant-details strong {
+        font-size: 11px;
+    }
+}
+.product-detail-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.product-detail-actions .product-detail-checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0 20px;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.product-detail-checkout-arrow {
+    display: block;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    transition: transform 220ms ease;
+}
+
+.product-detail-checkout:hover .product-detail-checkout-arrow {
+    transform: translate(2px, -2px);
+}
+
+.product-detail-checkout:focus-visible,
+.product-detail-add-button:focus-visible {
+    outline: 2px solid var(--color-honey-light);
+    outline-offset: 3px;
+}
+
+.product-detail-actions .product-detail-add-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    min-height: 49px;
+    padding: 0 18px;
+    border: 1px solid rgba(247, 220, 174, .24);
+    border-radius: 999px;
+    background: rgba(16, 10, 6, .2);
+    color: var(--color-text-soft);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .015em;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+        border-color 220ms ease,
+        background 220ms ease,
+        color 220ms ease,
+        transform 280ms var(--ease-out);
+}
+
+.product-detail-actions .product-detail-add-button:hover {
+    border-color: rgba(243, 180, 62, .58);
+    background: rgba(243, 180, 62, .07);
+    color: var(--color-honey-light);
+}
+
+.product-detail-add-button-icon {
+    display: block;
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    overflow: visible;
+}
+
+.product-detail-add-plus-glyph,
+.product-detail-add-check-glyph {
+    transform-origin: center;
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.product-detail-add-plus-glyph {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+    transform-origin: center;
+}
+
+.product-detail-add-check-glyph {
+    opacity: 0;
+    transform: scale(.65) rotate(-12deg);
+}
+
+.product-detail-add-button.is-added {
+    border-color: rgba(154, 190, 125, .48);
+    background: rgba(115, 154, 91, .1);
+    color: #c4dfa9;
+}
+
+.product-detail-add-button.is-added .product-detail-add-plus-glyph {
+    opacity: 0;
+    transform: scale(.65) rotate(10deg);
+}
+
+.product-detail-add-button.is-added .product-detail-add-check-glyph {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-detail-checkout-arrow,
+    .product-detail-add-button,
+    .product-detail-add-plus-glyph,
+    .product-detail-add-check-glyph {
+        transition-duration: 0.01ms;
+    }
+}
+
+@media (max-width: 420px) {
+    .product-detail-actions {
+        gap: 8px;
+    }
+
+    .product-detail-actions .product-detail-checkout {
+        min-height: 52px;
+        gap: 9px;
+        padding-inline: 14px;
+        font-size: 11px;
+    }
+
+    .product-detail-checkout-arrow {
+        flex-basis: 15px;
+        width: 15px;
+        height: 15px;
+    }
+
+    .product-detail-actions .product-detail-add-button {
+        min-height: 47px;
         font-size: 11px;
     }
 }

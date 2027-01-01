@@ -626,3 +626,50 @@ button:disabled {
     transform: none;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 14px rgba(0, 0, 0, .2);
 }
+
+.profile-menu-avatar-wrap {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.profile-cart-count {
+    position: absolute;
+    top: -5px;
+    right: -7px;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    place-items: center;
+    padding: 0 4px;
+    border: 2px solid #1b120a;
+    border-radius: 999px;
+    background: var(--color-honey);
+    color: #1b1006;
+    font-size: 8px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-menu-dropdown .profile-menu-cart-link {
+    justify-content: space-between;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(247, 220, 174, .1);
+    border-radius: 8px 8px 5px 5px;
+    color: var(--color-honey-light);
+}
+
+.profile-menu-dropdown .profile-menu-cart-total {
+    display: inline-grid;
+    min-width: 21px;
+    height: 21px;
+    place-items: center;
+    padding-inline: 5px;
+    border: 1px solid rgba(243, 180, 62, .26);
+    border-radius: 999px;
+    background: rgba(243, 180, 62, .08);
+    color: var(--color-honey-light);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}

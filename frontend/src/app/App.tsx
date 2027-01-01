@@ -13,6 +13,7 @@ import { AdminPage } from "../pages/admin/ui/AdminPage";
 import { AccountPage } from "../pages/account/ui/AccountPage";
 import { ProductDetailPage } from "../pages/product-detail/ui/ProductDetailPage";
 import { ProductsPage } from "../pages/products/ui/ProductPage";
+import { CartPage } from "../pages/cart/ui/CartPage";
 import { AdminLayout } from "../widgets/admin-layout/ui/AdminLayout";
 import { SiteLayout } from "../widgets/site-layout/ui/SiteLayout";
 
@@ -91,6 +92,7 @@ export function App() {
           <Route path="contacts/" element={<ContactsPage />} />
           <Route path="contact/" element={<ContactsPage />} />
           <Route path="products/" element={<ProductsPage />} />
+          <Route path="cart/" element={<CartPage />} />
           <Route path="products/categories/" element={<Navigate to="/products/" replace />} />
           <Route path="products/:id/" element={<ProductDetailPage />} />
           <Route path="complaint/" element={<ComplaintPage />} />

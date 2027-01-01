@@ -7,6 +7,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../features/auth/model/AuthProvider";
 import { publicNavigation } from "../../../shared/config/navigation";
 import { UserAvatar } from "../../../shared/ui/data-display/UserAvatar";
+import { useCart } from "../../../features/cart/model/CartProvider";
 
 function Brand({ footer = false }: { footer?: boolean }) {
   const { t } = useTranslation();
@@ -40,6 +41,7 @@ export function SiteLayout() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const { user, isLoading, logout } = useAuth();
+  const { itemCount } = useCart();
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const profileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
@@ -228,21 +230,30 @@ export function SiteLayout() {
                 className="profile-menu-trigger"
                 ref={profileMenuTriggerRef}
                 type="button"
-                aria-label={t("nav.profileMenuAria")}
+                aria-label={itemCount > 0 ? t("nav.profileMenuCartCount", { count: itemCount }) : t("nav.profileMenuAria")}
                 aria-expanded={profileMenuOpen}
                 aria-controls="profile-menu-dropdown"
                 disabled={isLoading}
                 onClick={() => setProfileMenuOpen((value) => !value)}
               >
-                <UserAvatar
-                  background={user?.avatar_background ?? (user ? "honey" : "slate")}
-                  letter={user?.avatar_letter ?? (user?.first_name?.slice(0, 1) || user?.username?.slice(0, 1) || "?")}
-                  size="small"
-                />
+                <span className="profile-menu-avatar-wrap">
+                  <UserAvatar
+                    background={user?.avatar_background ?? (user ? "honey" : "slate")}
+                    letter={user?.avatar_letter ?? (user?.first_name?.slice(0, 1) || user?.username?.slice(0, 1) || "?")}
+                    size="small"
+                  />
+                  {itemCount > 0 && (
+                    <span className="profile-cart-count" aria-hidden="true">{itemCount > 99 ? "99+" : itemCount}</span>
+                  )}
+                </span>
                 {user && <span className="header-user-name" title={user.email}>{user.first_name || user.username}</span>}
               </button>
               {profileMenuOpen && !isLoading && (
                 <div className="profile-menu-dropdown" id="profile-menu-dropdown">
+                  <Link className="profile-menu-cart-link" to="/cart/" onClick={() => setProfileMenuOpen(false)}>
+                    <span>{t("nav.cart")}</span>
+                    <span className="profile-menu-cart-total">{itemCount}</span>
+                  </Link>
                   {user ? (
                     <>
                       <Link to="/account/" onClick={() => setProfileMenuOpen(false)}>

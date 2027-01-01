@@ -82,7 +82,9 @@
     "mainAria": "Головна навігація",
     "adminAria": "Навігація адміністратора",
     "brandHome": "ROGER HONEY — головна сторінка",
-    "profileMenuAria": "Відкрити меню профілю"
+    "profileMenuAria": "Відкрити меню профілю та кошика",
+    "cart": "Кошик",
+    "profileMenuCartCount": "Відкрити меню профілю та кошика. Товарів у кошику: {{count}}"
   },
   "footer": {
     "tagline": "Маленька пасіка. Велика любов до своєї справи.",
@@ -323,7 +325,10 @@
   },
   "productCard": {
     "readMore": "Читати докладніше",
-    "readMoreAria": "Читати докладніше про {{name}}"
+    "readMoreAria": "Читати докладніше про {{name}}",
+    "chooseVariant": "Фасування",
+    "chooseVariantAria": "Оберіть фасування товару «{{name}}»",
+    "addToCartAria": "Додати товар «{{name}}» до кошика"
   },
   "productDetail": {
     "notFound": "Товар не знайдено.",
@@ -339,13 +344,10 @@
     "photos": "Фотографії товару",
     "showPhoto": "Показати фото {{index}}",
     "purchaseAria": "Вибір фасування та замовлення",
-    "yourChoice": "ВАШ ВИБІР",
     "chooseVariant": "Оберіть фасування",
-    "chooseVariantBody": "Виберіть зручний об’єм — вартість оновиться автоматично.",
     "selected": "Обрано",
     "price": "Ціна товару",
     "quantity": "Кількість",
-    "quantityHelp": "Скільки одиниць додати",
     "quantityAria": "Кількість товару",
     "decreaseQuantity": "Зменшити кількість",
     "increaseQuantity": "Збільшити кількість",
@@ -779,5 +781,41 @@
     "noResultsDescription": "За вибраними фільтрами немає неповних перекладів.",
     "clearFilters": "Скинути фільтри",
     "focusTargetMissing": "Не вдалося знайти вибраний запис каталогу. Оновіть звіт і спробуйте ще раз."
+  },
+  "cart": {
+    "coverNumber": "04 / ВАШ ВИБІР",
+    "coverTitle": "Ваш",
+    "coverEmphasis": "кошик.",
+    "coverDescription": "Перевірте обрані товари та їхню кількість перед тим, як зв’язатися з пасікою.",
+    "sectionLabel": "ВАШ ВИБІР",
+    "sectionTitle": "Обрані товари.",
+    "clearCart": "Очистити кошик",
+    "clearConfirm": "Видалити всі товари з кошика?",
+    "emptyTitle": "Кошик поки порожній.",
+    "emptyDescription": "Перегляньте каталог пасіки, оберіть товар і фасування та додайте його сюди. Кошик зберігається в цьому браузері.",
+    "openCatalog": "Переглянути каталог",
+    "itemsAria": "Товари у кошику",
+    "summaryLabel": "ПІДСУМОК ЗАМОВЛЕННЯ",
+    "summaryTitle": "Ваш вибір",
+    "products": "Позиції ({{count}})",
+    "perItem": "за одиницю",
+    "remove": "Видалити",
+    "removeItemAria": "Видалити товар «{{name}}» із кошика",
+    "quantityAria": "Кількість товару «{{name}}»",
+    "decreaseQuantity": "Зменшити кількість",
+    "increaseQuantity": "Збільшити кількість",
+    "subtotal": "Попередня сума",
+    "contactToOrder": "Зв’язатися для замовлення",
+    "orderNote": "Кошик не оформлює замовлення автоматично. Будь ласка, уточніть наявність і остаточні умови перед покупкою.",
+    "continueShopping": "Продовжити покупки",
+    "addToCart": "Додати до кошика",
+    "addedToCart": "Додано до кошика",
+    "openDrawerAria": "Відкрити кошик. Товарів: {{count}}",
+    "closeDrawerAria": "Закрити кошик",
+    "drawerTitle": "Ваш кошик",
+    "viewCart": "Перейти до кошика",
+    "addAndCheckout": "Оформити замовлення",
+    "addToCartAria": "Додати цей товар до кошика",
+    "addedToCartAria": "Товар додано до кошика"
   }
 }
