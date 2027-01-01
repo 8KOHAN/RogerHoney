@@ -299,7 +299,7 @@
 .product-detail-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
+    gap: 13px;
     margin-top: 16px;
 }
 
@@ -325,6 +325,13 @@
     width: 16px;
     height: 16px;
     transition: transform 220ms ease;
+}
+
+.product-detail-actions .product-detail-checkout:hover,
+.product-detail-actions .product-detail-add-button:hover,
+.product-detail-actions .product-detail-checkout:active,
+.product-detail-actions .product-detail-add-button:active {
+    transform: none;
 }
 
 .product-detail-checkout:hover .product-detail-checkout-arrow {
@@ -358,8 +365,7 @@
     transition:
         border-color 220ms ease,
         background 220ms ease,
-        color 220ms ease,
-        transform 280ms var(--ease-out);
+        color 220ms ease;
 }
 
 .product-detail-actions .product-detail-add-button:hover {
@@ -420,7 +426,7 @@
 
 @media (max-width: 420px) {
     .product-detail-actions {
-        gap: 8px;
+        gap: 11px;
     }
 
     .product-detail-actions .product-detail-checkout {
